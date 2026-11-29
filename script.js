@@ -1860,22 +1860,65 @@ function serverSlug(t){
     .slice(0,42).replace(/-+$/g,"") || "";
 }
 
-/* --- Modo --- */
+/* --- Modo + Live Password Match --- */
 function setAuthMode(mode){
   authMode = mode;
+
   byId("bLogin")?.classList.toggle("on", mode === "login");
   byId("bSignup")?.classList.toggle("on", mode === "signup");
+
   document.querySelectorAll("#authGate .signup-only").forEach(el=>{
     el.style.display = mode === "signup" ? "" : "none";
   });
+
   const sub = byId("bSubmit");
-  if(sub){ sub.textContent = mode === "signup" ? "Crear cuenta" : "Iniciar sesión"; sub.disabled = false; }
+  if(sub){
+    sub.textContent = mode === "signup" ? "Crear cuenta" : "Iniciar sesión";
+    sub.disabled = false;
+  }
+
   const fp = byId("bForgot");
   if(fp) fp.style.display = mode === "login" ? "" : "none";
+
   if(mode === "login"){
     const st = byId("slugStatus");
-    if(st){ st.textContent = ""; st.className = "slug-status"; }
+    if(st){
+      st.textContent = "";
+      st.className = "slug-status";
+    }
   }
+
+  const pw1 = byId("authPassword");
+  const pw2 = byId("authPassword2");
+  const match = byId("pwMatchStatus");
+
+  if(pw1 && pw2 && match){
+    const updateMatch = ()=>{
+      const first = pw1.value;
+      const second = pw2.value;
+
+      if(mode !== "signup" || !second){
+        match.style.display = "none";
+        match.textContent = "";
+        return;
+      }
+
+      match.style.display = "block";
+
+      if(first === second){
+        match.textContent = "✓ Las contraseñas coinciden";
+        match.style.color = "#16c784";
+      }else{
+        match.textContent = "✕ Las contraseñas no coinciden";
+        match.style.color = "#ff5252";
+      }
+    };
+
+    pw1.oninput = updateMatch;
+    pw2.oninput = updateMatch;
+    updateMatch();
+  }
+
   setTimeout(()=>{
     if(mode === "signup") byId("storeName")?.focus();
     else byId("emailLocal")?.focus();
