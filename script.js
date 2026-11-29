@@ -719,22 +719,30 @@ async function finishCloudLogin(session){
   if(cloudLoadingUserId===userId)return;
   cloudLoadingUserId=userId;
   cloudUser=session.user;
+
+  // Clean the ugly token from the URL bar
+  if(location.hash.includes("access_token") || location.hash.includes("error_description")){
+    history.replaceState(null, "", location.pathname);
+  }
+
   document.getElementById("bSignOut").style.display="inline-block";
   showAuth(false);
   try{await loadOrCreateCloudStore(session.user);}
   catch(err){cloudReady=false;showAuth(true);setAuthMessage("No se pudo cargar la tienda: "+(err.message||err),true);setCloudStatus("Error de conexión",true);}
   finally{cloudLoadingUserId=null;}
 }
-async function initCloudAuth(){
+async function initCloudAuthasync function initCloudAuth(){
   if(!window.supabase?.createClient){setAuthMessage("No se pudo cargar la librería de Supabase.",true);return;}
   supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  const {data,error}=await supabaseClient.auth.getSession();
-  if(error){setAuthMessage(error.message,true);return;}
-  if(data.session)await finishCloudLogin(data.session);
-  else{showAuth(true);setAuthMessage("Iniciá sesión o creá tu cuenta para continuar.");setCloudStatus("Sin iniciar sesión");}
   supabaseClient.auth.onAuthStateChange((event,session)=>{
-    if(event==="SIGNED_IN"&&session){
+    if(event==="INITIAL_SESSION"){
+      if(session) setTimeout(()=>finishCloudLogin(session),0);
+      else { showAuth(true); setAuthMessage("Iniciá sesión o creá tu cuenta para continuar."); setCloudStatus("Sin iniciar sesión"); }
+      return;
+    }
+    if(event==="SIGNED_IN" && session){
       setTimeout(()=>finishCloudLogin(session),0);
+      return;
     }
     if(event==="SIGNED_OUT"){
       cloudReady=false;
@@ -1970,7 +1978,15 @@ authAction = async function(){
     if(raw.length < 2){ setAuthMessage("Poné un nombre para tu tienda (mínimo 2 letras).", true); byId("storeName")?.focus(); return; }
     const slug = serverSlug(raw);
     if(!slug){ setAuthMessage("Ese nombre no es válido. Usá letras y números.", true); return; }
-    
+
+    // ✅ MOVIDO ACÁ: chequeo de contraseñas ANTES de cualquier RPC
+    const password2 = byId("authPassword2")?.value || "";
+    if(password !== password2){
+      setAuthMessage("Las contraseñas no coinciden.", true);
+      byId("authPassword2")?.focus();
+      return;
+    }
+
     const avail = await checkSlugAvailability(slug);
     if(avail === "taken"){ setAuthMessage(`El nombre "${slug}.tiendaonline.site" ya está en uso. Probá otro.`, true); return; }
 
@@ -1985,19 +2001,12 @@ authAction = async function(){
         authBusy = false;
         return;
       }
-      authBusy = false; // <--- AGREGAR ESTA LÍNEA
+      authBusy = false;
     } catch (e) {
       console.warn("Fallo el RPC de chequeo, usaremos el Plan B", e);
-      authBusy = false; // <--- AGREGAR ESTA LÍNEA
+      authBusy = false;
     }
 
-    const password2 = byId("authPassword2")?.value || "";
-    if(password !== password2){ 
-      setAuthMessage("Las contraseñas no coinciden.", true); 
-      byId("authPassword2")?.focus(); 
-      authBusy = false;
-      return; 
-    }
     pendingStoreName = raw;
   }
 
@@ -2011,7 +2020,11 @@ authAction = async function(){
     }
 
     const result = authMode === "signup"
-      ? await supabaseClient.auth.signUp({ email, password })
+      ? await supabaseClient.auth.signUp({ 
+          email, 
+          password, 
+          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        })
       : await supabaseClient.auth.signInWithPassword({ email, password });
 
     if(result.error){ 
