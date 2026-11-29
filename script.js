@@ -1987,24 +1987,25 @@ authAction = async function(){
 
   let pendingStoreName = "";
 
-  if(authMode === "signup"){
+   if(authMode === "signup"){
     const raw = byId("storeName")?.value.trim() || "";
     if(raw.length < 2){ setAuthMessage("Poné un nombre para tu tienda (mínimo 2 letras).", true); byId("storeName")?.focus(); return; }
     const slug = serverSlug(raw);
     if(!slug){ setAuthMessage("Ese nombre no es válido. Usá letras y números.", true); return; }
 
-    // ✅ MOVIDO ACÁ: chequeo de contraseñas ANTES de cualquier RPC
+    // 🔥 ACÁ VALIDA LA CONTRASEÑA ANTES DE CUALQUIER OTRA COSA
     const password2 = byId("authPassword2")?.value || "";
-    if(password !== password2){
-      setAuthMessage("Las contraseñas no coinciden.", true);
-      byId("authPassword2")?.focus();
-      return;
+    if(password !== password2){ 
+      setAuthMessage("Las contraseñas no coinciden. Revisalas.", true); 
+      byId("authPassword2")?.focus(); 
+      return; 
     }
 
+    // Si pasan las contraseñas, chequea el slug
     const avail = await checkSlugAvailability(slug);
     if(avail === "taken"){ setAuthMessage(`El nombre "${slug}.tiendaonline.site" ya está en uso. Probá otro.`, true); return; }
 
-    // 🔥 Plan A: Consultamos a Supabase si el email existe (RPC)
+    // Chequea el email
     authBusy = true;
     setAuthMessage("Verificando email...");
     try {
@@ -2017,7 +2018,6 @@ authAction = async function(){
       }
       authBusy = false;
     } catch (e) {
-      console.warn("Fallo el RPC de chequeo, usaremos el Plan B", e);
       authBusy = false;
     }
 
