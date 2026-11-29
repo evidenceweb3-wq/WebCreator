@@ -731,18 +731,14 @@ async function finishCloudLogin(session){
   catch(err){cloudReady=false;showAuth(true);setAuthMessage("No se pudo cargar la tienda: "+(err.message||err),true);setCloudStatus("Error de conexión",true);}
   finally{cloudLoadingUserId=null;}
 }
-async function initCloudAuthasync function initCloudAuth(){
+async function initCloudAuth(){
   if(!window.supabase?.createClient){setAuthMessage("No se pudo cargar la librería de Supabase.",true);return;}
   supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  
+  // 1. Escuchamos eventos
   supabaseClient.auth.onAuthStateChange((event,session)=>{
-    if(event==="INITIAL_SESSION"){
-      if(session) setTimeout(()=>finishCloudLogin(session),0);
-      else { showAuth(true); setAuthMessage("Iniciá sesión o creá tu cuenta para continuar."); setCloudStatus("Sin iniciar sesión"); }
-      return;
-    }
     if(event==="SIGNED_IN" && session){
       setTimeout(()=>finishCloudLogin(session),0);
-      return;
     }
     if(event==="SIGNED_OUT"){
       cloudReady=false;
@@ -759,6 +755,24 @@ async function initCloudAuthasync function initCloudAuth(){
       setAuthMessage("Iniciá sesión o creá tu cuenta para continuar.");
     }
   });
+
+  // 2. Revisamos si ya hay sesión (o si venimos del link del email)
+  try {
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error){
+      setAuthMessage(error.message,true);
+      return;
+    }
+    if(data.session){
+      await finishCloudLogin(data.session);
+    }else{
+      showAuth(true);
+      setAuthMessage("Iniciá sesión o creá tu cuenta para continuar.");
+      setCloudStatus("Sin iniciar sesión");
+    }
+  } catch(err) {
+    setAuthMessage("Error de conexión: " + err.message, true);
+  }
 }
 
 async function authAction(mode){
