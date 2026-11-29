@@ -112,13 +112,14 @@
     </div>
 
     <!-- Confirmar contraseña (solo al crear) -->
-    <div class="authField signup-only" style="display:none">
-      <span>Confirmá la contraseña</span>
-      <div class="pw-row">
-        <input id="authPassword2" type="password" placeholder="Repetí la contraseña" autocomplete="new-password">
-        <button type="button" class="eye" id="togglePw2" aria-label="Mostrar contraseña"></button>
-      </div>
-    </div>
+<div class="authField signup-only" style="display:none">
+  <span>Confirmá la contraseña</span>
+  <div class="pw-row">
+    <input id="authPassword2" type="password" placeholder="Repetí la contraseña" autocomplete="new-password">
+    <button type="button" class="eye" id="togglePw2" aria-label="Mostrar contraseña"></button>
+  </div>
+  <small id="pwMatchStatus" style="display:none;margin-top:7px;font-size:12px;font-weight:700;" aria-live="polite"></small>
+</div>
 
     <div class="authActions">
       <button type="button" class="b pri" id="bSubmit">Iniciar sesión</button>
