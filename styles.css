@@ -418,3 +418,10 @@ button.st{cursor:pointer}
   .brand .cart{height:32px}
   .authCard .sub{font-size:10.5px}
 }
+
+#authGate .brand img.cart {
+  width: 78px;
+  height: 65px;
+  object-fit: contain;
+  display: block;
+}
