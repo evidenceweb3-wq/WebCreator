@@ -2023,7 +2023,7 @@ authAction = async function(){
   const email = composeEmail();
   const password = byId("authPassword")?.value || "";
 
-  if(!email){ setAuthMessage("Completá tu email.", true); byId("emailLocal")?.focus(); return; }
+  if(!email){ setAuthMessage("Completá tu email.", true); byId("authEmail")?.focus(); return; }
   if(password.length < 6){ setAuthMessage("La contraseña debe tener al menos 6 caracteres.", true); byId("authPassword")?.focus(); return; }
 
   let pendingStoreName = "";
