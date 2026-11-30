@@ -343,7 +343,7 @@ function buildSite(s){
   const css=`:root{--bg:${c.bg};--tx:${c.tx};--ac:${c.ac};--ac2:${c.ac2};--acf:${acf};--cd:${c.card};--ink:${ink(c.ac)};--r:${R};--br:${BR};--mu:color-mix(in srgb,var(--tx) 62%,transparent);--ln:color-mix(in srgb,var(--tx) 14%,transparent)}
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--tx);font-family:${f.b};line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative}
-${s.fx==="aurora"?`.fx-aurora{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 40% at 20% 10%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 60%),radial-gradient(ellipse 50% 50% at 80% 80%,color-mix(in srgb,var(--ac2) 15%,transparent),transparent 60%);animation:auroraMove 18s ease infinite alternate}@keyframes auroraMove{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-5%,5%) scale(1.1)}`:""}
+${s.fx==="aurora"?`.fx-aurora{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 40% at 20% 10%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 60%),radial-gradient(ellipse 50% 50% at 80% 80%,color-mix(in srgb,var(--ac2) 15%,transparent),transparent 60%);animation:auroraMove 18s ease infinite alternate}@keyframes auroraMove{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-5%,5%) scale(1.1)}}`:""}
 ${s.fx==="grid"?`.fx-grid{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(color-mix(in srgb,var(--ac) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ac) 8%,transparent) 1px,transparent 1px);background-size:40px 40px}`:""}
 ${s.fx==="spotlight"?`.fx-spotlight{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 50% 30% at 50% 0%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%)}`:""}
 ${s.grain?`body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}`:""}
@@ -553,17 +553,20 @@ const foot=`
 
   // RADAR DE VISITAS
   const analyticsScript = `<script>
+  (function(){
     try {
+      if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
       fetch('${SUPABASE_URL}/rest/v1/wb_analytics', {
         method: 'POST',
         headers: {
           'apikey': '${SUPABASE_ANON_KEY}',
-          'Authorization': 'Bearer ${SUPABASE_ANON_KEY}',
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
         },
         body: JSON.stringify({ store_id: '${DB.cur}', event_type: 'visit' })
-      }).catch(()=>{});
+      }).catch(function(){});
     } catch(e) {}
+  })();
   <\/script>`;
    
   return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(s.seoT||s.name)}</title><meta name="description" content="${e(s.seoD||s.tagline)}"><meta name="theme-color" content="${e(c.bg)}"><meta property="og:title" content="${e(s.seoT||s.name)}"><meta property="og:description" content="${e(s.seoD||s.tagline)}"><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,${fav}">${gfLink}<style>${css}${s.css}</style></head><body class="${s.layout} skin-${s.skin}">${fxLayer}${ann}${top}${mid}${foot}${fab}${anim}${s.html}${scriptMP}${analyticsScript}</body></html>`;
@@ -774,25 +777,6 @@ async function initCloudAuth(){
       setAuthMessage("Iniciá sesión o creá tu cuenta para continuar.");
     }
   });
-
-  // 2. Revisamos si ya hay sesión (o si venimos del link del email)
-  try {
-    const {data,error}=await supabaseClient.auth.getSession();
-    if(error){
-      setAuthMessage(error.message,true);
-      return;
-    }
-    if(data.session){
-      await finishCloudLogin(data.session);
-    }else{
-      showAuth(true);
-      setAuthMessage("Iniciá sesión o creá tu cuenta para continuar.");
-      setCloudStatus("Sin iniciar sesión");
-    }
-  } catch(err) {
-    setAuthMessage("Error de conexión: " + err.message, true);
-  }
-}
 
   // 2. Revisamos si ya hay sesión (o si venimos del link del email)
   try {
