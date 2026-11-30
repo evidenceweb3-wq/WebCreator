@@ -148,5 +148,118 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
 <script src="editor-v8.js"></script>
+  <!-- PANEL DE ADMIN + MÉTRICAS -->
+<script>
+(function(){
+  let isAdminView = false;
+  let isMetricsView = false;
+
+  // 1. Inyectamos los botones en el menú de editor-v8
+  const _origRenderTabs = renderTabs;
+  renderTabs = function(){
+    _origRenderTabs(); // Dibuja el menú normal de 4 pasos
+    
+    const tabsContainer = document.getElementById('tabs');
+    if (!tabsContainer) return;
+
+    // Botón de Admin (Solo si es tu cuenta)
+    if (window.IS_GLOBAL_ADMIN && !tabsContainer.querySelector('[data-admin-view]')) {
+      const btnAdmin = document.createElement('button');
+      btnAdmin.className = 'rb' + (isAdminView ? ' act' : '');
+      btnAdmin.setAttribute('data-admin-view', 'true');
+      btnAdmin.innerHTML = '<i>👑</i><span>Admin</span>';
+      tabsContainer.appendChild(btnAdmin);
+    }
+
+    // Botón de Métricas (Para todos los usuarios)
+    if (!tabsContainer.querySelector('[data-metrics-view]')) {
+      const btnMetrics = document.createElement('button');
+      btnMetrics.className = 'rb' + (isMetricsView ? ' act' : '');
+      btnMetrics.setAttribute('data-metrics-view', 'true');
+      btnMetrics.innerHTML = '<i>📊</i><span>Métricas</span>';
+      tabsContainer.appendChild(btnMetrics);
+    }
+  };
+
+  // 2. Interceptamos el panel para mostrar las pantallas
+  const _origRenderPanel = renderPanel;
+  renderPanel = async function(){
+    const panel = document.getElementById('panel');
+
+    // VISTA ADMIN
+    if (isAdminView) {
+      panel.innerHTML = '<div class="lz"><h3>Cargando Admin...</h3></div>';
+      try {
+        const { data: stores, error } = await supabaseClient.rpc('admin_get_all_stores');
+        if (error) throw error;
+        const total = stores ? stores.length : 0;
+        const pub = stores ? stores.filter(s => s.status === 'published').length : 0;
+        
+        panel.innerHTML = `
+          <div class="vhead"><h2>👑 Admin Global</h2></div>
+          <div class="lz" style="background:linear-gradient(135deg, #1e3a8a, #0f172a); margin-top:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div style="background:rgba(255,255,255,0.1); padding:15px; border-radius:12px;">
+                <h4 style="margin:0; font-size:24px; color:#fff;">${total}</h4>
+                <span style="font-size:12px; opacity:0.8; color:#fff;">Tiendas Totales</span>
+              </div>
+              <div style="background:rgba(255,255,255,0.1); padding:15px; border-radius:12px;">
+                <h4 style="margin:0; font-size:24px; color:#fff;">${pub}</h4>
+                <span style="font-size:12px; opacity:0.8; color:#fff;">Publicadas</span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
+            ${(stores||[]).map(s => `<div style="background:var(--bg3); padding:15px; border-radius:12px; border:1px solid var(--ln);"><b style="color:var(--tx);">${s.name}</b><br><span style="font-size:12px; color:var(--mut);">${s.slug||''}</span></div>`).join('')}
+          </div>`;
+      } catch(e) { panel.innerHTML = `<div class="lz" style="color:red">Error: ${e.message}</div>`; }
+      return;
+    }
+
+    // VISTA MÉTRICAS DEL USUARIO
+    if (isMetricsView) {
+      panel.innerHTML = '<div class="lz"><h3>Cargando tus métricas...</h3></div>';
+      try {
+        const { count, error } = await supabaseClient.from('wb_analytics').select('*', { count: 'exact', head: true }).eq('store_id', cloudStoreId);
+        if (error) throw error;
+        panel.innerHTML = `
+          <div class="vhead"><h2>📊 Tus Métricas</h2><p>Rendimiento de tu tienda.</p></div>
+          <div class="lz" style="background:linear-gradient(135deg, #16c78422, transparent); margin-top:10px; border-color:#16c784;">
+            <h3 style="color:#16c784;">¡Buen trabajo!</h3>
+            <p>Tu tienda ha recibido:</p>
+            <h1 style="font-size:48px; margin:0; color:#fff;">${count || 0}</h1>
+            <span style="color:#ccc;">Visitas totales</span>
+          </div>
+          <p class="small" style="margin-top:20px;">Publicá tu tienda y compartí el link para empezar a sumar visitas. Las visitas a la vista previa no cuentan.</p>
+        `;
+      } catch(e) { panel.innerHTML = `<div class="lz" style="color:red">Error: ${e.message}</div>`; }
+      return;
+    }
+
+    // Si no es admin ni métricas, carga el editor normal (V7)
+    return _origRenderPanel();
+  };
+
+  // 3. Escuchamos los clics de nuestros botones
+  document.addEventListener('click', ev => {
+    if (ev.target.closest('[data-admin-view]')) {
+      isAdminView = true; isMetricsView = false;
+      renderTabs(); renderPanel();
+      return;
+    }
+    if (ev.target.closest('[data-metrics-view]')) {
+      isAdminView = false; isMetricsView = true;
+      renderTabs(); renderPanel();
+      return;
+    }
+    // Si tocan otra pestaña, apagamos los modos
+    if (ev.target.closest('[data-view]')) {
+      isAdminView = false; isMetricsView = false;
+      renderTabs(); // Redibuja para quitar el estado "activo"
+    }
+  });
+
+})();
+</script>
 </body>
 </html>
