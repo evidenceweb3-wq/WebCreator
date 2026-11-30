@@ -83,20 +83,13 @@
   <small id="slugStatus" class="slug-status"></small>
 </div>
 
-    <!-- Email con dominio fijo -->
-   <div class="authField">
-  <span>Email</span>
-  <div class="email-row">
-    <input id="emailLocal" type="text" placeholder="tu" autocomplete="username" autocapitalize="none" spellcheck="false">
-    <select id="emailDomain" aria-label="Dominio">
-      <option value="gmail.com">@gmail.com</option>
-      <option value="hotmail.com">@hotmail.com</option>
-      <option value="icloud.com">@icloud.com</option>
-      <option value="outlook.com">@outlook.com</option>
-    </select>
-  </div>
-</div>
-
+    <!-- Email completo -->
+    <div class="authField">
+      <span>Email</span>
+      <div class="email-row" style="padding:0; border:none;">
+        <input id="authEmail" type="email" placeholder="tu@email.com" autocomplete="username" autocapitalize="none" spellcheck="false" style="width:100%;">
+      </div>
+    </div>
     <!-- Contraseña -->
     <div class="authField">
       <span>Contraseña</span>
