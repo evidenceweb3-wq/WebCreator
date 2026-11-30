@@ -1614,7 +1614,7 @@ $("bExport").className="b";$("bExport").before(bp);
 const st=document.createElement("style");
 st.textContent=`.pbc{display:flex;align-items:center;gap:12px;border:1px solid var(--ln2);border-radius:14px;padding:14px;background:var(--bg)}
 .pbc .dot{width:12px;height:12px;border-radius:50%;background:var(--mut);flex-shrink:0}.pbc.on .dot{background:var(--ac);box-shadow:0 0 12px var(--ac)}
-.pbc a{color:var(--ac);font-weight:700}.pbg{padding:15px!important;font-size:16px!important;width:100%}`;
+.pbc a{color:#5ee7ff;font-weight:800;font-size:16px;letter-spacing:-.01em;text-shadow:0 0 18px #2f8cff66}.pbc a:hover{text-decoration:underline}.pbg{padding:15px!important;font-size:16px!important;width:100%}`;
 document.head.appendChild(st);
 
 function drawPub(){
