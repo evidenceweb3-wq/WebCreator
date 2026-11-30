@@ -550,7 +550,23 @@ const foot=`
     if(btn){btn.innerText=txt;btn.disabled=false;}
   }
   <\/script>`;
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(s.seoT||s.name)}</title><meta name="description" content="${e(s.seoD||s.tagline)}"><meta name="theme-color" content="${e(c.bg)}"><meta property="og:title" content="${e(s.seoT||s.name)}"><meta property="og:description" content="${e(s.seoD||s.tagline)}"><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,${fav}">${gfLink}<style>${css}${s.css}</style></head><body class="${s.layout} skin-${s.skin}">${fxLayer}${ann}${top}${mid}${foot}${fab}${anim}${s.html}${scriptMP}</body></html>`;
+
+  // RADAR DE VISITAS
+  const analyticsScript = `<script>
+    try {
+      fetch('${SUPABASE_URL}/rest/v1/wb_analytics', {
+        method: 'POST',
+        headers: {
+          'apikey': '${SUPABASE_ANON_KEY}',
+          'Authorization': 'Bearer ${SUPABASE_ANON_KEY}',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ store_id: '${DB.cur}', event_type: 'visit' })
+      }).catch(()=>{});
+    } catch(e) {}
+  <\/script>`;
+   
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(s.seoT||s.name)}</title><meta name="description" content="${e(s.seoD||s.tagline)}"><meta name="theme-color" content="${e(c.bg)}"><meta property="og:title" content="${e(s.seoT||s.name)}"><meta property="og:description" content="${e(s.seoD||s.tagline)}"><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,${fav}">${gfLink}<style>${css}${s.css}</style></head><body class="${s.layout} skin-${s.skin}">${fxLayer}${ann}${top}${mid}${foot}${fab}${anim}${s.html}${scriptMP}${analyticsScript}</body></html>`;
 }
 
 /* ============================================================
