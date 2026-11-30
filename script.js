@@ -401,7 +401,7 @@ ${skinCss}`;
   const pbtn=(p, index)=>{
     if(p.link) return `<a class="btn sm" href="${e(p.link)}" target="_blank" rel="noopener">Comprar</a>`;
     if(p.p && p.p.toLowerCase().includes("gratis")) return `<a class="btn sm" href="${wa("Hola! Quiero info de: "+p.n)}" target="_blank" rel="noopener">Consultar</a>`;
-    return `<button class="btn sm" onclick="pagarConMP('${DB.cur}', ${index}, this)">Comprar</button>`;
+    return `<button class="btn sm" onclick="pagarConMP('${(typeof cloudStoreId !== "undefined" && cloudStoreId) || DB.cur}', ${index}, this)">Comprar</button>`;
   };
   const badge=p=>p.badge?`<span style="position:absolute;top:10px;left:10px;background:var(--acf);color:var(--ink);font-size:12px;font-weight:800;padding:4px 10px;border-radius:var(--br)">${e(p.badge)}</span>`:"";
   const priceH=p=>`<span class="pr">${p.old?`<s class="mu" style="font-weight:400;font-size:.8em;margin-right:6px">${e(p.old)}</s>`:""}${e(p.p)}</span>`;
@@ -551,7 +551,8 @@ const foot=`
   }
   <\/script>`;
 
-  // RADAR DE VISITAS
+   // RADAR DE VISITAS
+  const sid = (typeof cloudStoreId !== "undefined" && cloudStoreId) || DB.cur;
   const analyticsScript = `<script>
   (function(){
     try {
@@ -563,7 +564,7 @@ const foot=`
           'Content-Type': 'application/json',
           'Prefer': 'return=minimal'
         },
-        body: JSON.stringify({ store_id: '${DB.cur}', event_type: 'visit' })
+        body: JSON.stringify({ store_id: '${sid}', event_type: 'visit' })
       }).catch(function(){});
     } catch(e) {}
   })();
