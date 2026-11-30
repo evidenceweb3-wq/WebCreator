@@ -778,6 +778,25 @@ async function initCloudAuth(){
   }
 }
 
+  // 2. Revisamos si ya hay sesión (o si venimos del link del email)
+  try {
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error){
+      setAuthMessage(error.message,true);
+      return;
+    }
+    if(data.session){
+      await finishCloudLogin(data.session);
+    }else{
+      showAuth(true);
+      setAuthMessage("Iniciá sesión o creá tu cuenta para continuar.");
+      setCloudStatus("Sin iniciar sesión");
+    }
+  } catch(err) {
+    setAuthMessage("Error de conexión: " + err.message, true);
+  }
+}
+
 async function authAction(mode){
   if(!supabaseClient){setAuthMessage("Supabase todavía está cargando.",true);return;}
   const email=document.getElementById("authEmail").value.trim();
