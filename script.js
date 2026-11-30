@@ -557,6 +557,15 @@ const foot=`
   (function(){
     try {
       if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+      var k = 'wb_v_${sid}', now = Date.now(), last = 0;
+      try { last = +localStorage.getItem(k) || 0; } catch(e) {}
+      if (!last) {
+        var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=(\\\\d+)'));
+        if (m) last = +m[1];
+      }
+      if (now - last < 86400000) return;
+      try { localStorage.setItem(k, String(now)); } catch(e) {}
+      try { document.cookie = k + '=' + now + '; max-age=86400; path=/; SameSite=Lax'; } catch(e) {}
       fetch('${SUPABASE_URL}/rest/v1/wb_analytics', {
         method: 'POST',
         headers: {
@@ -565,7 +574,11 @@ const foot=`
           'Prefer': 'return=minimal'
         },
         body: JSON.stringify({ store_id: '${sid}', event_type: 'visit' })
-      }).catch(function(){});
+      }).then(function(r){
+        if (!r.ok) { try { localStorage.removeItem(k); document.cookie = k + '=; max-age=0; path=/'; } catch(e) {} }
+      }).catch(function(){
+        try { localStorage.removeItem(k); document.cookie = k + '=; max-age=0; path=/'; } catch(e) {}
+      });
     } catch(e) {}
   })();
   <\/script>`;
