@@ -1620,7 +1620,7 @@ document.head.appendChild(st);
 function drawPub(){
   const s=S();if(!s)return;const p=s.pub;
   $("panel").innerHTML=`<section class="ac open"><div class="ach" style="cursor:default"><span>Tu sitio en internet</span><em>${p?"publicado":"sin publicar"}</em></div><div class="acb">
-<div class="pbc ${p?"on":""}"><span class="dot"></span><div style="flex:1;min-width:0"><b>${p?"Tu web está online":"Todavía no publicaste"}</b><div class="small" style="overflow-wrap:anywhere">${p?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a><br>Última vez: ${new Date(p.at).toLocaleString("es-AR")}`:"Con un click queda online, con link propio y HTTPS."}</div></div></div>
+<div class="pbc ${p?"on":""}"><span class="dot"></span><div style="flex:1;min-width:0"><b>${p?"Tu web está online":"Todavía no publicaste"}</b><div class="small" style="overflow-wrap:anywhere">${p?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(String(p.url).replace(/^https?:\/\//i,"").replace(/\/+$/,""))}</a><br>Última vez: ${new Date(p.at).toLocaleString("es-AR")}`:"Con un click queda online, con link propio y HTTPS."}</div></div></div>
 <button class="b pri pbg" data-pub="go" ${PUB.busy?"disabled":""}>${PUB.busy?"Publicando…":p?"🚀 Actualizar sitio":"🚀 Publicar sitio"}</button>
 ${PUB.msg?`<p class="small">${esc(PUB.msg)}</p>`:""}${PUB.err?`<p class="small" style="color:var(--dng)">${esc(PUB.err)}</p>`:""}
 ${p?`<div class="seg"><button data-pub="copy">Copiar link</button><button data-pub="open">Abrir</button><button data-pub="off" style="color:var(--dng)">Despublicar</button></div>`:""}
