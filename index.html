@@ -153,6 +153,7 @@
 (function(){
   let isAdminView = false;
   let isMetricsView = false;
+  const cleanUrl = u => String(u || "").replace(/^https?:\/\//i, "").replace(/\/+$/, "");
 
   // 1. Inyectamos los botones en el menú de editor-v8
   const _origRenderTabs = renderTabs;
@@ -190,8 +191,13 @@
     if (isAdminView) {
       panel.innerHTML = '<div class="lz"><h3>Cargando Admin...</h3></div>';
       try {
-        const { data: stores, error } = await supabaseClient.rpc('admin_get_all_stores');
-        if (error) throw error;
+        const [{ data: stores, error }, { data: links }] = await Promise.all([
+  supabaseClient.rpc('admin_get_all_stores'),
+  supabaseClient.rpc('admin_get_store_links')
+]);
+if (error) throw error;
+if (!isAdminView) return;
+const linkBy = Object.fromEntries((links || []).map(l => [l.store_id, cleanUrl(l.pub_url)]));
         const total = stores ? stores.length : 0;
         const pub = stores ? stores.filter(s => s.status === 'published').length : 0;
         
@@ -210,7 +216,15 @@
             </div>
           </div>
           <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
-            ${(stores||[]).map(s => `<div style="background:var(--bg3); padding:15px; border-radius:12px; border:1px solid var(--ln);"><b style="color:var(--tx);">${s.name}</b><br><span style="font-size:12px; color:var(--mut);">${s.slug||''}</span></div>`).join('')}
+          ${(stores||[]).map(s => {
+  const link = linkBy[s.id || s.store_id] || (s.status === 'published' && s.slug ? s.slug + ".tiendaonline.site" : "");
+  return `<div style="background:var(--bg3);padding:15px;border-radius:12px;border:1px solid var(--ln);">
+    <b style="color:var(--tx);">${esc(s.name)}</b><br>
+    ${link
+      ? `<a href="https://${esc(link)}" target="_blank" rel="noopener" style="font-size:13px;color:#5ee7ff;">${esc(link)}</a>`
+      : `<span style="font-size:12px;color:var(--mut);">sin publicar</span>`}
+  </div>`;
+}).join('')}
           </div>`;
       } catch(e) { panel.innerHTML = `<div class="lz" style="color:red">Error: ${e.message}</div>`; }
       return;
@@ -222,6 +236,7 @@
       try {
         const { count, error } = await supabaseClient.from('wb_analytics').select('*', { count: 'exact', head: true }).eq('store_id', cloudStoreId);
         if (error) throw error;
+        if (!isMetricsView) return;
         panel.innerHTML = `
           <div class="vhead"><h2>📊 Tus Métricas</h2><p>Rendimiento de tu tienda.</p></div>
           <div class="lz" style="background:linear-gradient(135deg, #16c78422, transparent); margin-top:10px; border-color:#16c784;">
@@ -253,10 +268,10 @@
       return;
     }
     // Si tocan otra pestaña, apagamos los modos
-    if (ev.target.closest('[data-view]')) {
-      isAdminView = false; isMetricsView = false;
-      renderTabs(); // Redibuja para quitar el estado "activo"
-    }
+    if (ev.target.closest('[data-tab],[data-view]')) {
+  isAdminView = false; isMetricsView = false;
+  renderTabs(); renderPanel();
+}
   });
 
 })();
