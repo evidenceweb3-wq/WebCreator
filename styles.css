@@ -425,3 +425,17 @@ button.st{cursor:pointer}
   object-fit: contain;
   display: block;
 }
+
+/* TIENDAONLINE · Ocultar cursor de escritura fuera de campos */
+html,
+body {
+  caret-color: transparent;
+}
+
+/* Mantener cursor en campos editables */
+input,
+textarea,
+[contenteditable="true"],
+[contenteditable=""] {
+  caret-color: auto !important;
+}
