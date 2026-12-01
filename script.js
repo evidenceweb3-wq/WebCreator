@@ -671,7 +671,7 @@ async function saveCloudConfig(){
 }
 async function loadOrCreateCloudStore(user){
   // 1. Capture the local "pending" name in case this is a brand-new user
-  const pendingName = (S()?.name || "Mi negocio").trim();
+  const pendingName = ((user.user_metadata && user.user_metadata.store_name) || S()?.name || "Mi negocio").trim();
 
   // 2. Wipe any state left over from a previous user on this browser
   DB = { cur: null, list: {} };
@@ -2114,7 +2114,10 @@ authAction = async function(){
       ? await supabaseClient.auth.signUp({ 
           email, 
           password, 
-          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname,
+            data: { store_name: pendingStoreName, store_slug: serverSlug(pendingStoreName) }
+          }
         })
       : await supabaseClient.auth.signInWithPassword({ email, password });
 
