@@ -144,3 +144,19 @@ body.m-create #panel{padding-bottom:0!important}
 .wzf{position:sticky;bottom:0;margin:auto -24px 0;padding:16px 24px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(180deg,transparent,var(--panel,#030509) 38%);z-index:4}
 .wzf .b{padding:12px 22px;font-size:15px}
 @media(max-width:900px){.wzf{margin:auto -12px 0;padding:14px 12px}}
+
+
+/* Sol de login */
+#authGate .authCard .sol{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  transform:translateY(-12px);
+}
+#authGate .authCard .sol img{
+  width:34px;
+  height:34px;
+  object-fit:contain;
+  flex:none;
+  display:block;
+}
