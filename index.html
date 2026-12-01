@@ -258,11 +258,14 @@ const linkBy = Object.fromEntries((links || []).map(l => [l.store_id, cleanUrl(l
           </div>
           <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
           ${(stores||[]).map(s => {
-  const link = linkBy[s.id || s.store_id] || (s.status === 'published' && s.slug ? s.slug + ".tiendaonline.site" : "");
+  const isPub = s.status === 'published';
+  const link = linkBy[s.id || s.store_id] || (s.slug ? s.slug + ".tiendaonline.site" : "");
   return `<div style="background:var(--bg3);padding:15px;border-radius:12px;border:1px solid var(--ln);">
     <b style="color:var(--tx);">${esc(s.name)}</b><br>
     ${link
-      ? `<a href="https://${esc(link)}" target="_blank" rel="noopener" style="font-size:13px;color:#5ee7ff;">${esc(link)}</a>`
+      ? (isPub
+          ? `<a href="https://${esc(link)}" target="_blank" rel="noopener" style="font-size:13px;color:#5ee7ff;">${esc(link)}</a>`
+          : `<span style="font-size:13px;color:var(--mut);">${esc(link)}</span> <span style="font-size:11px;margin-left:6px;opacity:.7;">(sin publicar)</span>`)
       : `<span style="font-size:12px;color:var(--mut);">sin publicar</span>`}
   </div>`;
 }).join('')}
