@@ -95,7 +95,8 @@ function pProd(s){
 }
 function pSec(s){
   return head("Secciones","Elegí cuáles mostrar y en qué orden. ✎ edita su contenido.")
-  +`<div class="t9ls">${s.order.map((k,i)=>`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="sections.${k}" ${s.sections[k]?"checked":""}> ${SL[k]}</label><button class="b" data-t9="${route(k)}" title="Editar">✎</button><button class="b" data-mvs="${i}:-1" ${i?"":"disabled"}>↑</button><button class="b" data-mvs="${i}:1" ${i===s.order.length-1?"disabled":""}>↓</button></div>`).join("")}</div>`;
+  +`<div class="t9ls">${s.order.map((k,i)=>`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="sections.${k}" ${s.sections[k]?"checked":""}> ${SL[k]}</label><button class="b" data-t9="${route(k)}" title="Editar">✎</button><button class="b" data-mvs="${i}:-1" ${i?"":"disabled"}>↑</button><button class="b" data-mvs="${i}:1" ${i===s.order.length-1?"disabled":""}>↓</button></div>`).join("")}`
+  +`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="announce.on" ${s.announce.on?"checked":""}> Barra de anuncio</label><button class="b" data-t9="sec:announce" title="Editar">✎</button><span style="width:82px;flex:none"></span></div></div>`;
 }
 function pSecEd(s,k){
   let b="";
@@ -104,13 +105,16 @@ function pSecEd(s,k){
   else if(k==="gal")b=F("Título","galT",s.galT)+`<div class="t9gal">${s.gallery.map((g,i)=>`<div><img src="${safeHref(g)}" alt=""><button data-galrm="${i}">✕</button></div>`).join("")}</div><button class="b pri" data-upgal="1">+ Agregar fotos</button>`;
   else if(k==="test")b=F("Título","testT",s.testT)+s.testimonials.map((t,i)=>`<div class="t9card">${A("testimonials",i,"n","Nombre",t.n)}${AT("testimonials",i,"t","Opinión",t.t)}<button class="b dng" data-rm="testimonials:${i}">Quitar</button></div>`).join("")+`<button class="b" data-add="testimonials">+ Agregar opinión</button>`;
   else if(k==="faq")b=F("Título","faqT",s.faqT)+s.faq.map((q,i)=>`<div class="t9card">${A("faq",i,"q","Pregunta",q.q)}${AT("faq",i,"a","Respuesta",q.a)}<button class="b dng" data-rm="faq:${i}">Quitar</button></div>`).join("")+`<button class="b" data-add="faq">+ Agregar pregunta</button>`;
-  return `<button class="t9bk" data-t9="sec">← Secciones</button>`+head(SL[k]||"Sección","")+TOG("Mostrar esta sección","sections."+k,s.sections[k])+b;
+  if(k==="announce")b=F("Texto del anuncio","announce.text",s.announce.text)+F("Link (opcional)","announce.link",s.announce.link,"url");
+  return `<button class="t9bk" data-t9="sec">← Secciones</button>`+head(k==="announce"?"Barra de anuncio":(SL[k]||"Sección"),"")+(k==="announce"?TOG("Mostrar la barra arriba","announce.on",s.announce.on):TOG("Mostrar esta sección","sections."+k,s.sections[k]))+b;
 }
+const ICWA='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11 11 0 0 0 3.2 17.3L2 22l4.8-1.2A11 11 0 1 0 20.5 3.5zM12 20.2a9 9 0 0 1-4.6-1.3l-.3-.2-2.8.7.8-2.7-.2-.3A9 9 0 1 1 12 20.2zm5-6.7c-.3-.1-1.6-.8-1.8-.9s-.4-.1-.6.1-.7.9-.8 1.1-.3.2-.6.1a7.4 7.4 0 0 1-3.7-3.2c-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg>';
+const ICIG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
 function pContact(s){
-  return head("Contacto","Cómo te encuentran tus clientes.")+F("WhatsApp (con código de país, sin +)","wa",s.wa,"tel","5493462123456")
-  +TOG("Botón flotante de WhatsApp","fab.on",s.fab.on)+F("Teléfono","tel",s.tel,"tel")+F("Email","mail",s.mail,"email")
-  +F("Instagram","ig",s.ig,"text","@usuario")+F("Facebook","fb",s.fb,"url")+F("TikTok","tt",s.tt,"url")+F("YouTube","yt",s.yt,"url")
-  +F("Dirección (arma el mapa)","dir",s.dir)+T("Horarios","horarios",s.horarios,3);
+  return head("Contacto","Aparecen como íconos en el pie de tu web.")
+  +`<label class="f"><span>WhatsApp (código de país, sin +)</span><div class="t9in"><i class="t9ic wa">${ICWA}</i><input type="tel" data-k="wa" value="${esc(s.wa)}" placeholder="5493462123456"></div></label>`
+  +TOG("Botón flotante de WhatsApp","fab.on",s.fab.on)
+  +`<label class="f"><span>Instagram</span><div class="t9in"><i class="t9ic ig">${ICIG}</i><input data-k="ig" value="${esc(s.ig)}" placeholder="@usuario"></div></label>`;
 }
 function pPay(s){
   const on=mp9.on,k=mp9.known;
@@ -121,8 +125,7 @@ function pPay(s){
 function pPub(s){
   const p=s.pub;
   return head("Publicar","Tu web online con un click.")
-  +`<div class="t9card pub${p?" on":""}"><b>${p?"Tu web está online":"Todavía no publicaste"}</b>${p?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a><small>Actualizada: ${new Date(p.at).toLocaleString("es-AR")}</small>`:`<small>Queda online con link propio y HTTPS.</small>`}<button class="b pri" data-pub="go" id="t9go">${p?"Actualizar sitio":"Publicar sitio"}</button>${p?`<div class="t9act"><button class="b" data-pub="copy">Copiar link</button><button class="b" data-pub="open">Abrir</button><button class="b dng" data-pub="off">Despublicar</button></div>`:""}</div>`
-  +`<details class="t9m"><summary>Más opciones</summary><div class="t9mb">${F("Título en Google","seoT",s.seoT,"text",s.name)}${T("Descripción en Google","seoD",s.seoD,2)}${TOG("Barra de anuncio arriba","announce.on",s.announce.on)}${F("Texto del anuncio","announce.text",s.announce.text)}${T("CSS extra","css",s.css,3,"code")}${T("HTML extra (al final)","html",s.html,3,"code")}<div class="t9act">${[["bDup","Duplicar proyecto"],["bExport","Descargar .html"],["bJson","Guardar .json"],["bDel","Borrar proyecto"]].map(x=>`<button class="b${x[0]==="bDel"?" dng":""}" data-prj="${x[0]}">${x[1]}</button>`).join("")}</div></div></details>`;
+  +`<div class="t9card pub${p?" on":""}"><b>${p?"Tu web está online":"Todavía no publicaste"}</b>${p?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a><small>Actualizada: ${new Date(p.at).toLocaleString("es-AR")}</small>`:`<small>Queda online con link propio y HTTPS.</small>`}<button class="b pri" data-pub="go" id="t9go">${p?"Actualizar sitio":"Publicar sitio"}</button>${p?`<div class="t9act"><button class="b" data-pub="copy">Copiar link</button><button class="b" data-pub="open">Abrir</button><button class="b dng" data-pub="off">Despublicar</button></div>`:""}</div>`;
 }
 
 /* ---------- 4) Rail + render ---------- */
@@ -155,7 +158,7 @@ async function mpLoad(){
   }catch(e){}
 }
 function open9(v,i){
-  v9=v;if(i!=null)O.add(String(i));
+  v9=v;if(i!=null){O.clear();O.add(String(i));}
   setOff(false);renderTabs();renderPanel();
   if(i!=null){const el=$("panel").querySelector('[data-t9p="'+i+'"]');if(el)el.scrollIntoView({block:"center",behavior:"smooth"});}
 }
@@ -176,7 +179,7 @@ document.addEventListener("click",ev=>{
 document.addEventListener("click",ev=>{
   if(ev.target.closest('[data-add="productos"]')){
     const s=S();if(!s)return;
-    O.add(String(s.productos.length-1));renderPanel();
+    O.clear();O.add(String(s.productos.length-1));renderPanel();
     const p=$("panel");if(p)p.scrollTo({top:p.scrollHeight,behavior:"smooth"});
   }
   if(ev.target.closest('[data-act="mpon"],[data-act="mpoff"]'))[1500,4000,9000].forEach(t=>setTimeout(mpLoad,t));
@@ -188,7 +191,11 @@ document.addEventListener("click",ev=>{
 });
 document.addEventListener("toggle",ev=>{
   const d=ev.target;
-  if(d&&d.classList&&d.classList.contains("t9r2")){const i=d.getAttribute("data-t9p");d.open?O.add(i):O.delete(i);}
+  if(d&&d.classList&&d.classList.contains("t9r2")){
+    const i=d.getAttribute("data-t9p");
+    if(d.open){O.clear();O.add(i);document.querySelectorAll(".t9r2[open]").forEach(x=>{if(x!==d)x.open=false;});}
+    else O.delete(i);
+  }
 },true);
 const _toast=window.UIToast;
 window.UIToast=function(m){
@@ -331,6 +338,14 @@ function __cat(cats){
 const _b9=buildSite;
 buildSite=function(s){
   let h=_b9(s);
+  try{
+    const wn=String(s.wa||"").replace(/\D/g,""),ig=String(s.ig||"").replace(/^.*instagram\.com\//i,"").replace(/[^A-Za-z0-9._]/g,"");
+    if(wn||ig){
+      const lk=(u,l,c,i)=>'<a href="'+u+'" target="_blank" rel="noopener" aria-label="'+l+'" style="width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:'+c+';color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25)">'+i.replace("<svg",'<svg style="width:24px;height:24px"')+'</a>';
+      const row='<div style="display:flex;justify-content:center;gap:14px;margin:6px 0 18px;position:relative;z-index:1">'+(wn?lk("https://wa.me/"+wn,"WhatsApp","#25d366",ICWA):"")+(ig?lk("https://instagram.com/"+ig,"Instagram","linear-gradient(45deg,#f9ce34,#ee2a7b 50%,#6228d7)",ICIG):"")+'</div>';
+      h=h.replace('<div class="wh-footer-copy">',()=>row+'<div class="wh-footer-copy">');
+    }
+  }catch(e){console.error("social:",e);}
   try{
     const cs=(s.productos||[]).map(p=>p.cat||"");
     if(cs.some(Boolean)&&s.sections.prod){
@@ -511,7 +526,19 @@ body.t9-off #t9-tg svg{transform:rotate(180deg)}
 #panel .row2{align-items:end}
 #panel .b{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 #panel .tog{min-height:46px}
-#tabs .rb{min-height:64px}
+body #tabs .rb{min-height:0!important;flex:1 1 0!important;max-height:78px;padding:6px 2px!important}
+body #tabs.tabs{scrollbar-width:none}
+body #tabs.tabs::-webkit-scrollbar{display:none}
+body .pane-edit::after{left:0!important;right:0!important;height:240px!important;background:radial-gradient(75% 100% at 50% 125%,#0a4fb555,transparent)!important}
+#panel .t9ls{gap:6px}
+#panel .t9sr{min-height:46px}
+#panel .t9sr .b{min-height:34px}
+.t9in{display:flex;align-items:center;gap:10px}
+.t9in input{flex:1;min-width:0}
+.t9ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;font-style:normal}
+.t9ic svg{width:24px;height:24px}
+.t9ic.wa{background:#25d366}
+.t9ic.ig{background:linear-gradient(45deg,#f9ce34,#ee2a7b 50%,#6228d7)}
 .t9seg button{min-height:36px}
 .t9g .t9s{height:100%}
 .t9r2>summary{min-height:62px}
