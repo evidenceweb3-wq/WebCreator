@@ -202,6 +202,7 @@
   const _origRenderTabs = renderTabs;
   renderTabs = function(){
     _origRenderTabs(); // Dibuja el menú normal de 4 pasos
+    if (isAdminView || isMetricsView) document.querySelectorAll('#tabs .rb.act').forEach(b => b.classList.remove('act'));
     
     const tabsContainer = document.getElementById('tabs');
     if (!tabsContainer) return;
@@ -314,7 +315,7 @@ const linkBy = Object.fromEntries((links || []).map(l => [l.store_id, cleanUrl(l
       return;
     }
     // Si tocan otra pestaña, apagamos los modos
-    if (ev.target.closest('[data-tab],[data-view]')) {
+    if (ev.target.closest('[data-tab],[data-view],#bPub')) {
   isAdminView = false; isMetricsView = false;
   renderTabs(); renderPanel();
 }
