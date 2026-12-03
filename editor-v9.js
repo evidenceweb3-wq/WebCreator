@@ -491,24 +491,24 @@ addEventListener("message",ev=>{
 const css=document.createElement("style");css.id="t9-css";
 css.textContent=`
 body.t9-ready .main{transition:grid-template-columns .28s ease}
-body #tabs .rb{flex:none!important;height:56px!important;max-height:none!important}
 @media(min-width:901px){
 body .main{grid-template-columns:clamp(520px,38vw,680px) minmax(0,1fr)!important}
 body .pane-edit{height:100%!important;align-items:stretch!important}
+body #tabs .rb{flex:1 1 0!important;height:auto!important;min-height:52px!important;max-height:110px!important;padding:4px 2px!important}
 body #tabs.tabs{width:84px!important;flex:none!important;height:100%!important;align-self:stretch!important;gap:4px!important;padding:14px 6px!important;overflow-y:auto!important}
 body.t9-off .main{grid-template-columns:106px minmax(0,1fr)!important}
 body.t9-off .pane-edit{width:84px!important;min-width:84px!important}
 body.t9-off .pane-edit #panel{display:none!important}}
-body #tabs .rb{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:5px!important;text-align:center!important;padding:11px 2px!important}
+body #tabs .rb{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:5px!important;text-align:center!important}
 body #tabs .rb span{font-size:11px;line-height:1.1;white-space:nowrap}
 body #tabs .rb.act::before{left:-6px}
-@media(max-width:900px){#t9-tg{display:none}}
+@media(max-width:900px){#t9-tg{display:none}body #tabs .rb{flex:none!important;height:auto!important;min-height:52px!important;min-width:64px!important}}
 #t9-tg{position:fixed;z-index:70;top:50%;margin-top:-18px;width:34px;height:34px;border-radius:50%;border:0;background:linear-gradient(135deg,#0a5cff,#1ea0ff 55%,#7fdcff);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 0 4px rgba(30,160,255,.18),0 8px 24px -4px #1ea0ff}
 body.t9-off #t9-tg{margin-top:0;width:22px;border-radius:0 14px 14px 0;box-shadow:0 0 24px -4px #1ea0ff}
 #t9-tg:hover{filter:brightness(1.15)}
 #t9-tg svg{width:18px;height:18px;transition:transform .28s}
 body.t9-off #t9-tg svg{transform:rotate(180deg)}
-#tabs .rb{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;padding:11px 2px!important;border:0!important;border-radius:14px!important;background:transparent!important;color:var(--mut,#6b7a94)!important;font-family:inherit;font-size:11px!important;font-weight:600!important;line-height:1.1;cursor:pointer;position:relative}
+#tabs .rb{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;border:0!important;border-radius:14px!important;background:transparent!important;color:var(--mut,#6b7a94)!important;font-family:inherit;font-size:11px!important;font-weight:600!important;line-height:1.1;cursor:pointer;position:relative}
 #tabs .rb svg{width:22px;height:22px}
 #tabs .rb i{font-style:normal;font-size:20px}
 #tabs .rb:hover{color:var(--tx,#eef3ff)!important}
@@ -597,7 +597,6 @@ body.t9-off #t9-tg svg{transform:rotate(180deg)}
 #panel .row2{align-items:end}
 #panel .b{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 #panel .tog{min-height:46px}
-body #tabs .rb{min-height:0!important;padding:6px 2px!important}
 body #tabs.tabs{scrollbar-width:none}
 body #tabs.tabs::-webkit-scrollbar{display:none}
 body .pane-edit::after{left:0!important;right:0!important;height:240px!important;background:radial-gradient(75% 100% at 50% 125%,#0a4fb555,transparent)!important}
@@ -648,7 +647,7 @@ document.head.appendChild(css);
 try{if(localStorage.getItem("t9_off")==="1")document.body.classList.add("t9-off");}catch(e){}
 tg.title=document.body.classList.contains("t9-off")?"Mostrar panel":"Ocultar panel";tg.setAttribute("aria-label",tg.title);
 place();
-renderTabs();renderPanel();renderPrev();
+renderPrev();
 
 /* Carga: skeleton en el panel y barra sobre la vista previa */
 (function(){
@@ -669,9 +668,17 @@ renderTabs();renderPanel();renderPrev();
   addEventListener("message",onMsg);
   setTimeout(hide,12000);
   /* menú final con Admin ya incluido, cuando llega la tienda */
-  let n=0;const iv=setInterval(()=>{
-    if(typeof cloudReady!=="undefined"&&cloudReady){clearInterval(iv);renderTabs();renderPanel();}
-    else if(++n>80)clearInterval(iv);
-  },150);
+  let n=0;
+  const reveal=()=>{
+    renderTabs();renderPanel();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>
+      document.documentElement.classList.add("t9-ui")));
+  };
+  const iv=setInterval(()=>{
+    if(typeof cloudReady!=="undefined"&&cloudReady){
+      clearInterval(iv);
+      setTimeout(reveal,150);
+    }else if(++n>80){clearInterval(iv);reveal();}
+  },50);
 })();
 })();
