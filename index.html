@@ -216,6 +216,11 @@
       tabsContainer.appendChild(btnAdmin);
     }
 
+    // Mantener resaltado el botón activo
+    const _a=tabsContainer.querySelector('[data-admin-view]'),_m=tabsContainer.querySelector('[data-metrics-view]');
+    if(_a)_a.classList.toggle('act',isAdminView);
+    if(_m)_m.classList.toggle('act',isMetricsView);
+
     // Botón de Métricas (Para todos los usuarios)
     if (!tabsContainer.querySelector('[data-metrics-view]')) {
       const btnMetrics = document.createElement('button');
