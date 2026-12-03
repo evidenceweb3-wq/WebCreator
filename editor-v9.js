@@ -641,4 +641,16 @@ try{if(localStorage.getItem("t9_off")==="1")document.body.classList.add("t9-off"
 tg.title=document.body.classList.contains("t9-off")?"Mostrar panel":"Ocultar panel";tg.setAttribute("aria-label",tg.title);
 place();
 renderTabs();renderPanel();renderPrev();
+
+/* Mostrar el menú recién cuando terminó de armarse (incluye Admin y Métricas) */
+(function(){
+  const tb=$("tabs");
+  let t=null,done=false;
+  const show=()=>{if(done)return;done=true;if(mo)mo.disconnect();document.body.classList.add("t9-ready");};
+  const arm=()=>{clearTimeout(t);t=setTimeout(show,600);};
+  const mo=("MutationObserver" in window&&tb)?new MutationObserver(arm):null;
+  if(mo)mo.observe(tb,{childList:true,subtree:true});
+  arm();
+  setTimeout(show,3500);
+})();
 })();
