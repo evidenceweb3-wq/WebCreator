@@ -95,7 +95,7 @@ const catCard=s=>`<div class="t9card"><b>Categorías</b><div class="t9chips">${c
 function pProd(s){
   const n=s.productos.length;
   const rows=s.productos.map((p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div>${A("productos",i,"link","Link de pago",p.link,"Opcional")}<div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b" data-mv="productos:${i}:-1" ${i?"":"disabled"}>↑</button><button class="b" data-mv="productos:${i}:1" ${i===n-1?"disabled":""}>↓</button><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`).join("");
-  return head("Productos","Creá categorías y asignalas. La web muestra filtros.")+catCard(s)+rows
+  return head("Productos","Creá categorías y asignalas. La web muestra filtros.")+F("Nombre de la sección y del filtro principal","prodT",s.prodT,"text","Ej: Colección")+catCard(s)+rows
   +`<button class="b pri" data-add="productos">+ Agregar producto</button><p class="t9n">Con Mercado Pago conectado, el botón “Comprar” cobra directo. Si cargás un link de pago, abre ese link.</p>`;
 }
 function pSec(s){
@@ -334,7 +334,7 @@ function __th(cfg){
     },true);
   }
 }
-function __cat(cats){
+function __cat(cats,all){
   var d=document,P=d.getElementById("productos");
   if(!P)return;
   var hs=P.querySelectorAll("h3"),els=[],cc=cats.map(function(c){return String(c||"").trim();});
@@ -354,7 +354,7 @@ function __cat(cats){
     els.forEach(function(el,i){el.style.display=(!c||cc[i]===c)?"":"none";});
     [].forEach.call(bar.children,function(b){b.classList.toggle("on",(b.getAttribute("data-c")||"")===(c||""));});
   }
-  ["Todos"].concat(list).forEach(function(n,i){
+  [all||"Todos"].concat(list).forEach(function(n,i){
     var b=d.createElement("button");b.type="button";b.textContent=n;b.setAttribute("data-c",i?n:"");
     b.addEventListener("click",function(){show(i?n:"");});
     bar.appendChild(b);
@@ -402,7 +402,7 @@ const mi=h.indexOf("animation:mq 32s linear infinite");
   try{
     const cs=(s.productos||[]).map(p=>p.cat||"");
     if(cs.some(Boolean)&&s.sections.prod){
-      const sc2="<script>("+__cat.toString()+")("+JSON.stringify(cs)+")<\/script>",j=h.lastIndexOf("</body>");
+      const sc2="<script>("+__cat.toString()+")("+JSON.stringify(cs)+","+JSON.stringify(String(s.prodT||"Todos")).replace(/</g,"\\u003c")+")<\/script>",j=h.lastIndexOf("</body>");
       h=j>-1?h.slice(0,j)+sc2+h.slice(j):h+sc2;
     }
   }catch(e){console.error("cats:",e);}
