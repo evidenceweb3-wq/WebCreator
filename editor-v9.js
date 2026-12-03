@@ -103,6 +103,7 @@ function pSec(s){
   const ks=s.order.filter(k=>k!=="gal");
   return head("Secciones","Elegí cuáles mostrar y en qué orden. ✎ edita su contenido.")
   +`<div class="t9ls">${ks.map((k,i)=>`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="sections.${k}" ${s.sections[k]?"checked":""}> ${SL[k]}</label><button class="b" data-t9="${route(k)}" title="Editar">✎</button><button class="b" data-mvs="${s.order.indexOf(k)}:-1" ${i?"":"disabled"}>↑</button><button class="b" data-mvs="${s.order.indexOf(k)}:1" ${i===ks.length-1?"disabled":""}>↓</button></div>`).join("")}`
+  +`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="marqOn" ${s.marqOn!==false?"checked":""}> Cinta animada</label><button class="b" data-t9="sec:marq" title="Editar">✎</button><span style="width:82px;flex:none"></span></div>`
   +`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="announce.on" ${s.announce.on?"checked":""}> Barra de anuncio</label><button class="b" data-t9="sec:announce" title="Editar">✎</button><span style="width:82px;flex:none"></span></div></div>`;
 }
 function pSecEd(s,k){
@@ -114,8 +115,9 @@ function pSecEd(s,k){
   else if(k==="faq")b=F("Título","faqT",s.faqT)+s.faq.map((q,i)=>`<div class="t9card">${A("faq",i,"q","Pregunta",q.q)}${AT("faq",i,"a","Respuesta",q.a)}<button class="b dng" data-rm="faq:${i}">Quitar</button></div>`).join("")+`<button class="b" data-add="faq">+ Agregar pregunta</button>`;
   if(k==="map")b=F("Dirección (se muestra en Google Maps)","dir",s.dir,"text","Ej: Av. Belgrano 123, Venado Tuerto")+`<p class="t9n">Escribí la dirección completa. Si queda vacía, el mapa no se muestra.</p>`;
   else if(k==="cont")b=F("Título","contT",s.contT)+F("Teléfono","tel",s.tel,"tel")+F("Email","mail",s.mail,"email")+F("Dirección","dir",s.dir)+T("Horarios","horarios",s.horarios,3);
+  if(k==="marq")b=F("Texto de la cinta","marqT",s.marqT,"text",s.tagline)+`<p class="t9n">Se repite en movimiento. Si lo dejás vacío, usa tu frase principal. Se muestra en la estructura Editorial.</p>`;
   if(k==="announce")b=F("Texto del anuncio","announce.text",s.announce.text)+F("Link (opcional)","announce.link",s.announce.link,"url");
-  return `<button class="t9bk" data-t9="sec">← Secciones</button>`+head(k==="announce"?"Barra de anuncio":(SL[k]||"Sección"),"")+(k==="announce"?TOG("Mostrar la barra arriba","announce.on",s.announce.on):TOG("Mostrar esta sección","sections."+k,s.sections[k]))+b;
+  return `<button class="t9bk" data-t9="sec">← Secciones</button>`+head(k==="announce"?"Barra de anuncio":k==="marq"?"Cinta animada":(SL[k]||"Sección"),"")+(k==="announce"?TOG("Mostrar la barra arriba","announce.on",s.announce.on):k==="marq"?TOG("Mostrar la cinta","marqOn",s.marqOn!==false):TOG("Mostrar esta sección","sections."+k,s.sections[k]))+b;
 }
 const ICWA='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11 11 0 0 0 3.2 17.3L2 22l4.8-1.2A11 11 0 1 0 20.5 3.5zM12 20.2a9 9 0 0 1-4.6-1.3l-.3-.2-2.8.7.8-2.7-.2-.3A9 9 0 1 1 12 20.2zm5-6.7c-.3-.1-1.6-.8-1.8-.9s-.4-.1-.6.1-.7.9-.8 1.1-.3.2-.6.1a7.4 7.4 0 0 1-3.7-3.2c-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg>';
 const ICIG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
@@ -368,6 +370,23 @@ buildSite=function(s){
   if(s.fab&&s.fab.label!=="WhatsApp")s.fab.label="WhatsApp";
   s.sections.gal=false;
   let h=_b9(s);
+  try{
+    h=h.split("grid-template-columns:repeat(4,1fr);gap:14px;grid-auto-rows:minmax(160px,auto)").join("grid-template-columns:repeat(4,1fr);gap:14px;grid-auto-rows:minmax(160px,auto);grid-auto-flow:dense");
+  }catch(e){console.error("mosaic:",e);}
+  try{
+const mi=h.indexOf("animation:mq 32s linear infinite");
+    if(mi>-1&&(s.marqOn===false||String(s.marqT||"").trim())){
+      const st2=h.lastIndexOf("<div",mi),out=h.lastIndexOf("<div",st2-1),gt=h.indexOf(">",mi),cl=h.indexOf("</div>",gt);
+      if(st2>-1&&out>-1&&cl>-1){
+        const end=cl+"</div></div>".length;
+        if(s.marqOn===false)h=h.slice(0,out)+h.slice(end);
+        else{
+          const tk=Array(8).fill(esc(String(s.marqT).trim())).join(" &nbsp;✦&nbsp; ");
+          h=h.slice(0,gt+1)+tk+" &nbsp;✦&nbsp; "+tk+h.slice(cl);
+        }
+      }
+    }
+  }catch(e){console.error("marq:",e);}
   try{
     h=h.split('style="height:38px;width:auto"').join('style="height:54px;width:auto;max-width:200px;object-fit:contain"');
     h=h.replace("</body>",()=>PAYCSS+"</body>");
