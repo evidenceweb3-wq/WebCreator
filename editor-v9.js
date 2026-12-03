@@ -41,7 +41,7 @@ const catOf=v=>v.cat==="Simple"?"Simple":(v.cat==="Diseñador"||v.cat==="Autor")
 /* ---------- 2) Estado y helpers ---------- */
 let v9="style",f9="Todos",mp9={known:false,on:false,id:""};
 const O=new Set();
-const route=k=>({prod:"prod",about:"brand",brand:"brand",cont:"contact",map:"contact"})[k]||"sec:"+k;
+const route=k=>({prod:"prod",about:"brand",brand:"brand"})[k]||"sec:"+k;
 const IC={
  style:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/>',
  brand:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
@@ -83,19 +83,26 @@ function pStyle(s){
 }
 const upRow=(k,lb,v)=>`<div class="t9up"><div class="t9th">${v?`<img src="${safeHref(v)}" alt="">`:lb[0]}</div><span>${lb}</span><button class="b" data-up="${k}">${v?"Cambiar":"Subir"}</button>${v?`<button class="b dng" data-clr="${k}">Quitar</button>`:""}</div>`;
 function pBrand(s){
-  return head("Marca","Nombre, frase e imágenes principales.")+F("Nombre","name",s.name)+F("Frase principal","tagline",s.tagline)+F("Texto del botón","cta",s.cta)
-  +upRow("logo","Logo",s.logo)+upRow("hero","Portada",s.hero)
+  return head("Marca","Tu identidad: portada, logo y textos.")
+  +`<div class="t9hero${s.hero?" has":""}" ${s.hero?`style="background-image:url('${safeCssUrl(s.hero)}')"`:""}>${s.hero?"":`<div class="ph"><b>Portada</b><span>Ideal horizontal, 1600×600</span></div>`}<div class="bar"><button class="b" data-up="hero">${s.hero?"Cambiar portada":"Subir portada"}</button>${s.hero?`<button class="b dng" data-clr="hero">Quitar</button>`:""}</div></div>`
+  +`<div class="t9lg"><div class="t9lgi">${s.logo?`<img src="${safeHref(s.logo)}" alt="">`:`<span>Logo</span>`}</div><div class="t9lgb"><b>Logo</b><small>Se muestra grande arriba en tu web.</small><div class="t9act"><button class="b" data-up="logo">${s.logo?"Cambiar":"Subir logo"}</button>${s.logo?`<button class="b dng" data-clr="logo">Quitar</button>`:""}</div></div></div>`
+  +F("Nombre","name",s.name)+F("Frase principal","tagline",s.tagline)+F("Texto del botón","cta",s.cta)
   +F("Título de “Quiénes somos”","aboutT",s.aboutT)+T("Quiénes somos","about",s.about,4);
 }
+const catList=s=>[...new Set([...(s.cats||[]),...s.productos.map(p=>p.cat).filter(Boolean)])];
+const catSel=(s,i,p)=>`<label class="f"><span>Categoría</span><select data-a="productos" data-i="${i}" data-f="cat"><option value="">Sin categoría</option>${catList(s).map(c=>`<option value="${esc(c)}" ${c===p.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`;
+const catCard=s=>`<div class="t9card"><b>Categorías</b><div class="t9chips">${catList(s).map(c=>`<button class="on" data-act="catrm" data-c="${esc(c)}" title="Quitar">${esc(c)} ✕</button>`).join("")||"<small>Todavía no creaste categorías.</small>"}</div><div class="t9in"><input id="t9catin" placeholder="Nueva categoría (Ej: Remeras)" maxlength="24"><button class="b pri" data-act="catadd">+ Agregar</button></div></div>`;
 function pProd(s){
   const n=s.productos.length;
-  const rows=s.productos.map((p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${A("productos",i,"cat","Categoría",p.cat,"Ej: Remeras").replace("<input ",'<input list="t9cats" ')}</div>${A("productos",i,"link","Link de pago",p.link,"Opcional")}<div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b" data-mv="productos:${i}:-1" ${i?"":"disabled"}>↑</button><button class="b" data-mv="productos:${i}:1" ${i===n-1?"disabled":""}>↓</button><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`).join("");
-  return head("Productos","Tocá uno para editarlo. Asigná una categoría y la web muestra filtros.")+`<datalist id="t9cats">${[...new Set(s.productos.map(p=>p.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`+rows
+  const rows=s.productos.map((p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div>${A("productos",i,"link","Link de pago",p.link,"Opcional")}<div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b" data-mv="productos:${i}:-1" ${i?"":"disabled"}>↑</button><button class="b" data-mv="productos:${i}:1" ${i===n-1?"disabled":""}>↓</button><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`).join("");
+  return head("Productos","Creá categorías y asignalas. La web muestra filtros.")+catCard(s)+rows
   +`<button class="b pri" data-add="productos">+ Agregar producto</button><p class="t9n">Con Mercado Pago conectado, el botón “Comprar” cobra directo. Si cargás un link de pago, abre ese link.</p>`;
 }
 function pSec(s){
+  if(s.order.indexOf("gal")!==s.order.length-1){s.order=s.order.filter(k=>k!=="gal");s.order.push("gal");}
+  const ks=s.order.filter(k=>k!=="gal");
   return head("Secciones","Elegí cuáles mostrar y en qué orden. ✎ edita su contenido.")
-  +`<div class="t9ls">${s.order.map((k,i)=>`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="sections.${k}" ${s.sections[k]?"checked":""}> ${SL[k]}</label><button class="b" data-t9="${route(k)}" title="Editar">✎</button><button class="b" data-mvs="${i}:-1" ${i?"":"disabled"}>↑</button><button class="b" data-mvs="${i}:1" ${i===s.order.length-1?"disabled":""}>↓</button></div>`).join("")}`
+  +`<div class="t9ls">${ks.map((k,i)=>`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="sections.${k}" ${s.sections[k]?"checked":""}> ${SL[k]}</label><button class="b" data-t9="${route(k)}" title="Editar">✎</button><button class="b" data-mvs="${s.order.indexOf(k)}:-1" ${i?"":"disabled"}>↑</button><button class="b" data-mvs="${s.order.indexOf(k)}:1" ${i===ks.length-1?"disabled":""}>↓</button></div>`).join("")}`
   +`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="announce.on" ${s.announce.on?"checked":""}> Barra de anuncio</label><button class="b" data-t9="sec:announce" title="Editar">✎</button><span style="width:82px;flex:none"></span></div></div>`;
 }
 function pSecEd(s,k){
@@ -105,6 +112,8 @@ function pSecEd(s,k){
   else if(k==="gal")b=F("Título","galT",s.galT)+`<div class="t9gal">${s.gallery.map((g,i)=>`<div><img src="${safeHref(g)}" alt=""><button data-galrm="${i}">✕</button></div>`).join("")}</div><button class="b pri" data-upgal="1">+ Agregar fotos</button>`;
   else if(k==="test")b=F("Título","testT",s.testT)+s.testimonials.map((t,i)=>`<div class="t9card">${A("testimonials",i,"n","Nombre",t.n)}${AT("testimonials",i,"t","Opinión",t.t)}<button class="b dng" data-rm="testimonials:${i}">Quitar</button></div>`).join("")+`<button class="b" data-add="testimonials">+ Agregar opinión</button>`;
   else if(k==="faq")b=F("Título","faqT",s.faqT)+s.faq.map((q,i)=>`<div class="t9card">${A("faq",i,"q","Pregunta",q.q)}${AT("faq",i,"a","Respuesta",q.a)}<button class="b dng" data-rm="faq:${i}">Quitar</button></div>`).join("")+`<button class="b" data-add="faq">+ Agregar pregunta</button>`;
+  if(k==="map")b=F("Dirección (se muestra en Google Maps)","dir",s.dir,"text","Ej: Av. Belgrano 123, Venado Tuerto")+`<p class="t9n">Escribí la dirección completa. Si queda vacía, el mapa no se muestra.</p>`;
+  else if(k==="cont")b=F("Título","contT",s.contT)+F("Teléfono","tel",s.tel,"tel")+F("Email","mail",s.mail,"email")+F("Dirección","dir",s.dir)+T("Horarios","horarios",s.horarios,3);
   if(k==="announce")b=F("Texto del anuncio","announce.text",s.announce.text)+F("Link (opcional)","announce.link",s.announce.link,"url");
   return `<button class="t9bk" data-t9="sec">← Secciones</button>`+head(k==="announce"?"Barra de anuncio":(SL[k]||"Sección"),"")+(k==="announce"?TOG("Mostrar la barra arriba","announce.on",s.announce.on):TOG("Mostrar esta sección","sections."+k,s.sections[k]))+b;
 }
@@ -125,7 +134,7 @@ function pPay(s){
 function pPub(s){
   const p=s.pub;
   return head("Publicar","Tu web online con un click.")
-  +`<div class="t9card pub${p?" on":""}"><b>${p?"Tu web está online":"Todavía no publicaste"}</b>${p?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a><small>Actualizada: ${new Date(p.at).toLocaleString("es-AR")}</small>`:`<small>Queda online con link propio y HTTPS.</small>`}<button class="b pri" data-pub="go" id="t9go">${p?"Actualizar sitio":"Publicar sitio"}</button>${p?`<div class="t9act"><button class="b" data-pub="copy">Copiar link</button><button class="b" data-pub="open">Abrir</button><button class="b dng" data-pub="off">Despublicar</button></div>`:""}</div>`;
+  +`<div class="t9card pub${p?" on":""}"><b>${p?"Tu web está online":"Todavía no publicaste"}</b>${p?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(String(p.url).replace(/^https?:\/\//i,"").replace(/\/+$/,""))}</a><small>Actualizada: ${new Date(p.at).toLocaleString("es-AR")}</small>`:`<small>Queda online con link propio y HTTPS.</small>`}<button class="b pri" data-pub="go" id="t9go">${p?"Actualizar sitio":"Publicar sitio"}</button>${p?`<div class="t9act"><button class="b" data-pub="copy">Copiar link</button><button class="b" data-pub="open">Abrir</button><button class="b dng" data-pub="off">Despublicar</button></div>`:""}</div>`;
 }
 
 /* ---------- 4) Rail + render ---------- */
@@ -188,6 +197,24 @@ document.addEventListener("click",ev=>{
     if(g){g.disabled=true;g.textContent="Publicando…";}
     const iv=setInterval(()=>{n++;const c=S();if(((c&&c.pub&&c.pub.at)!==at)||n>90){clearInterval(iv);if(v9==="pub")renderPanel();}},1000);
   }
+});
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest('[data-act="catadd"],[data-act="catrm"]');if(!b)return;
+  const s=S();if(!s)return;
+  s.cats=catList(s);
+  if(b.dataset.act==="catadd"){
+    const inp=$("t9catin"),v=(inp&&inp.value||"").trim();
+    if(!v)return;
+    if(!s.cats.includes(v))s.cats.push(v);
+  }else{
+    const c=b.dataset.c;
+    s.cats=s.cats.filter(x=>x!==c);
+    s.productos.forEach(p=>{if(p.cat===c)p.cat="";});
+  }
+  commit(true);
+});
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="Enter"&&ev.target&&ev.target.id==="t9catin"){ev.preventDefault();const a=document.querySelector('[data-act="catadd"]');if(a)a.click();}
 });
 document.addEventListener("toggle",ev=>{
   const d=ev.target;
@@ -335,9 +362,16 @@ function __cat(cats){
   else host.parentNode.insertBefore(bar,host);
   show("");
 }
+const PAYCSS='<style>.wh-site-footer .wh-pay-head{font-size:14px!important;gap:10px!important}.wh-site-footer .wh-pay-head img{height:34px!important}.wh-site-footer .wh-pay-logos{gap:9px!important;max-width:640px}.wh-site-footer .wh-pay-chip{height:40px!important;min-width:60px!important;padding:5px 11px!important}.wh-site-footer .wh-pay-chip img{max-height:28px!important;max-width:72px!important}.wh-site-footer .wh-pay-chip.sq{padding:2px!important}.wh-site-footer .wh-pay-chip.sq img{max-height:100%!important;max-width:100%!important}@media(max-width:520px){.wh-site-footer .wh-pay-logos{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:7px!important;width:100%;max-width:360px}.wh-site-footer .wh-pay-chip{min-width:0!important;width:100%!important;height:40px!important;padding:4px 6px!important}.wh-site-footer .wh-pay-chip img{max-height:24px!important;max-width:100%!important}.wh-site-footer .wh-pay-head img{height:30px!important}}</style>';
 const _b9=buildSite;
 buildSite=function(s){
+  if(s.fab&&s.fab.label!=="WhatsApp")s.fab.label="WhatsApp";
+  s.sections.gal=false;
   let h=_b9(s);
+  try{
+    h=h.split('style="height:38px;width:auto"').join('style="height:54px;width:auto;max-width:200px;object-fit:contain"');
+    h=h.replace("</body>",()=>PAYCSS+"</body>");
+  }catch(e){console.error("pay css:",e);}
   try{
     const wn=String(s.wa||"").replace(/\D/g,""),ig=String(s.ig||"").replace(/^.*instagram\.com\//i,"").replace(/[^A-Za-z0-9._]/g,"");
     if(wn||ig){
@@ -389,7 +423,7 @@ async function prodAct(s,i,op){
   }
 }
 function pickSec(s){
-  const hid=s.order.filter(k=>!s.sections[k]);
+  const hid=s.order.filter(k=>!s.sections[k]&&k!=="gal");
   if(!hid.length){UIToast("Ya están todas las secciones en tu página.","info");return;}
   let m=$("t9-pop");if(m)m.remove();
   m=document.createElement("div");m.id="t9-pop";
@@ -530,9 +564,10 @@ body #tabs .rb{min-height:0!important;flex:1 1 0!important;max-height:78px;paddi
 body #tabs.tabs{scrollbar-width:none}
 body #tabs.tabs::-webkit-scrollbar{display:none}
 body .pane-edit::after{left:0!important;right:0!important;height:240px!important;background:radial-gradient(75% 100% at 50% 125%,#0a4fb555,transparent)!important}
-#panel .t9ls{gap:6px}
-#panel .t9sr{min-height:46px}
-#panel .t9sr .b{min-height:34px}
+#panel .t9ls{gap:5px}
+#panel .t9sr{min-height:40px;padding:2px 8px}
+#panel .t9sr .tog{min-height:34px}
+#panel .t9sr .b{min-height:30px}
 .t9in{display:flex;align-items:center;gap:10px}
 .t9in input{flex:1;min-width:0}
 .t9ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;font-style:normal}
@@ -547,6 +582,19 @@ body .pane-edit::after{left:0!important;right:0!important;height:240px!important
 .t9sr .b{width:38px;padding:0!important}
 .t9card>.b{width:100%}
 .t9act{justify-content:flex-start}
+.t9card.pub .t9act{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.t9card.pub .t9act .b{width:100%;padding:0 6px}
+.t9hero{position:relative;width:100%;aspect-ratio:16/6;border-radius:16px;border:1.5px dashed var(--ln2,#1e283d);background:var(--bg2,#080b14) center/cover no-repeat;overflow:hidden;display:grid;place-items:center}
+.t9hero.has{border:1px solid var(--ln2,#1e283d)}
+.t9hero .ph{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut,#6b7a94);font-size:12.5px}
+.t9hero .ph b{font-size:15px;color:var(--tx,#eef3ff)}
+.t9hero .bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.t9hero:not(.has) .bar{position:static;background:none}
+.t9lg{display:flex;align-items:center;gap:16px;padding:14px;border:1px solid var(--ln2,#1e283d);border-radius:16px;background:var(--bg2,#080b14)}
+.t9lgi{width:104px;height:104px;border-radius:18px;background:var(--bg3,#0d121e);border:1px solid var(--ln2,#1e283d);display:grid;place-items:center;overflow:hidden;flex:none;color:var(--mut,#6b7a94);font-weight:700}
+.t9lgi img{width:100%;height:100%;object-fit:contain;padding:8px}
+.t9lgb{display:flex;flex-direction:column;gap:6px;min-width:0}
+.t9lgb small{color:var(--mut,#6b7a94);font-size:12.5px}
 @media(prefers-reduced-motion:reduce){.main,#t9-tg svg{transition:none}}
 `;
 document.head.appendChild(css);
