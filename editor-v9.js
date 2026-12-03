@@ -91,16 +91,17 @@ function pBrand(s){
 }
 const catList=s=>[...new Set([...(s.cats||[]),...s.productos.map(p=>p.cat).filter(Boolean)])];
 const catSel=(s,i,p)=>`<label class="f"><span>Categoría</span><select data-a="productos" data-i="${i}" data-f="cat"><option value="">Sin categoría</option>${catList(s).map(c=>`<option value="${esc(c)}" ${c===p.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`;
-const catCard=s=>`<div class="t9card"><b>Categorías</b><div class="t9chips">${catList(s).map(c=>`<button class="on" data-act="catrm" data-c="${esc(c)}" title="Quitar">${esc(c)} ✕</button>`).join("")||"<small>Todavía no creaste categorías.</small>"}</div><div class="t9in"><input id="t9catin" placeholder="Nueva categoría (Ej: Remeras)" maxlength="24"><button class="b pri" data-act="catadd">+ Agregar</button></div></div>`;
+const catCard=s=>`<div class="t9card"><b>Nueva categoría</b><div class="t9in"><input id="t9catin" placeholder="Ej: Remeras" maxlength="24"><button class="b pri" data-act="catadd">+ Agregar</button></div><small>Cada categoría es un grupo como “${esc(s.prodT||"Colección")}”: agregás los productos adentro.</small></div>`;
 function pProd(s){
   const n=s.productos.length;
-  const rows=s.productos.map((p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div>${A("productos",i,"link","Link de pago",p.link,"Opcional")}<div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b" data-mv="productos:${i}:-1" ${i?"":"disabled"}>↑</button><button class="b" data-mv="productos:${i}:1" ${i===n-1?"disabled":""}>↓</button><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`).join("");
-  return head("Productos","Creá categorías y asignalas. La web muestra filtros.")+F("Nombre de la sección y del filtro principal","prodT",s.prodT,"text","Ej: Colección")+catCard(s)+rows
-  +`<button class="b pri" data-add="productos">+ Agregar producto</button><p class="t9n">Con Mercado Pago conectado, el botón “Comprar” cobra directo. Si cargás un link de pago, abre ese link.</p>`;
+  const row=(p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div>${A("productos",i,"link","Link de pago",p.link,"Opcional")}<div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`;
+  const grp=(title,cat,rm)=>{const idx=s.productos.map((p,i)=>[p,i]).filter(x=>(x[0].cat||"")===cat);return `<div class="t9grp"><div class="t9gh"><b>${esc(title)}</b><span>${idx.length} prod.</span>${rm?`<button class="b dng" data-act="catrm" data-c="${esc(cat)}" title="Quitar categoría">✕</button>`:""}</div>${idx.map(x=>row(x[0],x[1])).join("")}<button class="b" data-act="addin" data-c="${esc(cat)}">+ Agregar producto</button></div>`;};
+  return head("Productos","Cada categoría es un grupo. Agregá productos adentro.")+F("Nombre de la sección y del filtro principal","prodT",s.prodT,"text","Ej: Colección")+grp(s.prodT||"Colección","",false)+catList(s).map(c=>grp(c,c,true)).join("")+catCard(s)
+  +`<p class="t9n">Con Mercado Pago conectado, el botón “Comprar” cobra directo. Si cargás un link de pago, abre ese link.</p>`;
 }
 function pSec(s){
   if(s.order.indexOf("gal")!==s.order.length-1){s.order=s.order.filter(k=>k!=="gal");s.order.push("gal");}
-  const ks=s.order.filter(k=>k!=="gal");
+  const ks=s.order.filter(k=>k!=="gal"&&!(k==="pts"&&s.steps==="ticker"));
   return head("Secciones","Elegí cuáles mostrar y en qué orden. ✎ edita su contenido.")
   +`<div class="t9ls">${ks.map((k,i)=>`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="sections.${k}" ${s.sections[k]?"checked":""}> ${SL[k]}</label><button class="b" data-t9="${route(k)}" title="Editar">✎</button><button class="b" data-mvs="${s.order.indexOf(k)}:-1" ${i?"":"disabled"}>↑</button><button class="b" data-mvs="${s.order.indexOf(k)}:1" ${i===ks.length-1?"disabled":""}>↓</button></div>`).join("")}`
   +`<div class="t9sr"><label class="tog"><input type="checkbox" data-k="marqOn" ${s.marqOn!==false?"checked":""}> Cinta animada</label><button class="b" data-t9="sec:marq" title="Editar">✎</button><span style="width:82px;flex:none"></span></div>`
@@ -115,7 +116,7 @@ function pSecEd(s,k){
   else if(k==="faq")b=F("Título","faqT",s.faqT)+s.faq.map((q,i)=>`<div class="t9card">${A("faq",i,"q","Pregunta",q.q)}${AT("faq",i,"a","Respuesta",q.a)}<button class="b dng" data-rm="faq:${i}">Quitar</button></div>`).join("")+`<button class="b" data-add="faq">+ Agregar pregunta</button>`;
   if(k==="map")b=F("Dirección (se muestra en Google Maps)","dir",s.dir,"text","Ej: Av. Belgrano 123, Venado Tuerto")+`<p class="t9n">Escribí la dirección completa. Si queda vacía, el mapa no se muestra.</p>`;
   else if(k==="cont")b=F("Título","contT",s.contT)+F("Teléfono","tel",s.tel,"tel")+F("Email","mail",s.mail,"email")+F("Dirección","dir",s.dir)+T("Horarios","horarios",s.horarios,3);
-  if(k==="marq")b=F("Texto de la cinta","marqT",s.marqT,"text",s.tagline)+`<p class="t9n">Se repite en movimiento. Si lo dejás vacío, usa tu frase principal. Se muestra en la estructura Editorial.</p>`;
+  if(k==="marq")b=F("Texto de la cinta","marqT",s.marqT!=null?s.marqT:(s.steps==="ticker"?(s.points||[]).filter(Boolean).join(", "):s.tagline),"text","Ej: Envíos gratis, Calidad garantizada")+`<p class="t9n">Separá con comas: entre cada palabra o frase se ve un punto. Se muestra en estilos con cinta (Editorial, Drop Urbano, Glamour, Noir, Festivo) y se apaga con el toggle.</p>`;
   if(k==="announce")b=F("Texto del anuncio","announce.text",s.announce.text)+F("Link (opcional)","announce.link",s.announce.link,"url");
   return `<button class="t9bk" data-t9="sec">← Secciones</button>`+head(k==="announce"?"Barra de anuncio":k==="marq"?"Cinta animada":(SL[k]||"Sección"),"")+(k==="announce"?TOG("Mostrar la barra arriba","announce.on",s.announce.on):k==="marq"?TOG("Mostrar la cinta","marqOn",s.marqOn!==false):TOG("Mostrar esta sección","sections."+k,s.sections[k]))+b;
 }
@@ -213,6 +214,14 @@ document.addEventListener("click",ev=>{
     s.cats=s.cats.filter(x=>x!==c);
     s.productos.forEach(p=>{if(p.cat===c)p.cat="";});
   }
+  commit(true);
+});
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest('[data-act="addin"]');if(!b)return;
+  const s=S();if(!s)return;
+  const p=NEW_ITEM.productos();p.cat=b.dataset.c||"";
+  s.productos.push(p);s.sections.prod=true;
+  O.clear();O.add(String(s.productos.length-1));
   commit(true);
 });
 document.addEventListener("keydown",ev=>{
@@ -369,7 +378,8 @@ const _b9=buildSite;
 buildSite=function(s){
   if(s.fab&&s.fab.label!=="WhatsApp")s.fab.label="WhatsApp";
   s.sections.gal=false;
-  let h=_b9(s);
+  const _tx=String(s.marqT||"").trim(),_tk=s.steps==="ticker"?Object.assign({},s,{points:_tx?_tx.split(",").map(x=>x.trim()).filter(Boolean):s.points,sections:Object.assign({},s.sections,{pts:s.marqOn!==false})}):s;
+  let h=_b9(_tk);
   try{
     h=h.split("grid-template-columns:repeat(4,1fr);gap:14px;grid-auto-rows:minmax(160px,auto)").join("grid-template-columns:repeat(4,1fr);gap:14px;grid-auto-rows:minmax(160px,auto);grid-auto-flow:dense");
   }catch(e){console.error("mosaic:",e);}
@@ -381,15 +391,15 @@ const mi=h.indexOf("animation:mq 32s linear infinite");
         const end=cl+"</div></div>".length;
         if(s.marqOn===false)h=h.slice(0,out)+h.slice(end);
         else{
-          const tk=Array(8).fill(esc(String(s.marqT).trim())).join(" &nbsp;✦&nbsp; ");
-          h=h.slice(0,gt+1)+tk+" &nbsp;✦&nbsp; "+tk+h.slice(cl);
+          const tk=Array(8).fill(String(s.marqT).split(",").map(x=>esc(x.trim())).filter(Boolean).join(" &nbsp;•&nbsp; ")).join(" &nbsp;•&nbsp; ");
+          h=h.slice(0,gt+1)+tk+" &nbsp;•&nbsp; "+tk+h.slice(cl);
         }
       }
     }
   }catch(e){console.error("marq:",e);}
   try{
     h=h.split('style="height:38px;width:auto"').join('style="height:54px;width:auto;max-width:200px;object-fit:contain"');
-    h=h.replace("</body>",()=>PAYCSS+"</body>");
+    h=h.replace("</body>",()=>PAYCSS+'<style>.ticker .ht::after{content:"•";margin-left:40px;opacity:.85}</style></body>');
   }catch(e){console.error("pay css:",e);}
   try{
     const wn=String(s.wa||"").replace(/\D/g,""),ig=String(s.ig||"").replace(/^.*instagram\.com\//i,"").replace(/[^A-Za-z0-9._]/g,"");
@@ -614,6 +624,14 @@ body .pane-edit::after{left:0!important;right:0!important;height:240px!important
 .t9lgi img{width:100%;height:100%;object-fit:contain;padding:8px}
 .t9lgb{display:flex;flex-direction:column;gap:6px;min-width:0}
 .t9lgb small{color:var(--mut,#6b7a94);font-size:12.5px}
+.t9in input{background:var(--bg,#000);border:1px solid var(--ln2,#1e283d);border-radius:12px;padding:0 14px;min-height:44px;color:var(--tx,#eef3ff);font-size:15px;font-family:inherit}
+.t9in input:focus{outline:none;border-color:#1ea0ff;box-shadow:0 0 0 3px #1ea0ff33}
+.t9in input::placeholder{color:var(--mut,#6b7a94)}
+.t9grp{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--ln2,#1e283d);border-radius:16px;background:var(--bg,#000)}
+.t9gh{display:flex;align-items:center;gap:10px}
+.t9gh b{flex:1;font-size:15px}
+.t9gh span{color:var(--mut,#6b7a94);font-size:12px}
+.t9gh .b{width:38px;padding:0!important}
 @media(prefers-reduced-motion:reduce){.main,#t9-tg svg{transition:none}}
 `;
 document.head.appendChild(css);
