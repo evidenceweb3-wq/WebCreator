@@ -143,7 +143,10 @@ function pPub(s){
 /* ---------- 4) Rail + render ---------- */
 renderTabs=function(){
   const cur=v9.split(":")[0];
-  $("tabs").innerHTML=NAV.map(([k,l])=>`<button class="rb${k===cur?" act":""}" data-view="${k}" data-t9="${k}">${svg(k)}<span>${l}</span></button>`).join("");
+  let h=NAV.map(([k,l])=>`<button class="rb${k===cur?" act":""}" data-view="${k}" data-t9="${k}">${svg(k)}<span>${l}</span></button>`).join("");
+  if(window.IS_GLOBAL_ADMIN)h+='<button class="rb" data-admin-view="true"><i>👑</i><span>Admin</span></button>';
+  h+='<button class="rb" data-metrics-view="true"><i>📊</i><span>Métricas</span></button>';
+  $("tabs").innerHTML=h;
 };
 const TM={publicar:"pub",pagos:"pay"};
 renderPanel=function(){
@@ -642,15 +645,12 @@ tg.title=document.body.classList.contains("t9-off")?"Mostrar panel":"Ocultar pan
 place();
 renderTabs();renderPanel();renderPrev();
 
-/* Mostrar el menú recién cuando terminó de armarse (incluye Admin y Métricas) */
+/* El botón Admin aparece cuando la sesión confirma que sos admin */
 (function(){
-  const tb=$("tabs");
-  let t=null,done=false;
-  const show=()=>{if(done)return;done=true;if(mo)mo.disconnect();document.body.classList.add("t9-ready");};
-  const arm=()=>{clearTimeout(t);t=setTimeout(show,600);};
-  const mo=("MutationObserver" in window&&tb)?new MutationObserver(arm):null;
-  if(mo)mo.observe(tb,{childList:true,subtree:true});
-  arm();
-  setTimeout(show,3500);
+  let n=0;
+  const iv=setInterval(()=>{
+    if(window.IS_GLOBAL_ADMIN){clearInterval(iv);renderTabs();}
+    else if(++n>40)clearInterval(iv);
+  },300);
 })();
 })();
