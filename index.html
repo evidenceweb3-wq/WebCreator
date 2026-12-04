@@ -337,28 +337,35 @@ document.getElementById('bPlans').addEventListener('click', function () {
   window.open('planes.html?store=' + encodeURIComponent(cloudStoreId), '_blank');
 });
 </script>
-  <script>
+    <script>
 (function(){
   const bar=document.getElementById("planBar");
   const f=d=>new Date(d).toLocaleDateString("es-AR",{day:"numeric",month:"long"});
+  let last=null,seq=0;
+  function clear(){bar.textContent="";bar.hidden=true;}
   async function upd(){
+    const sid=(typeof cloudStoreId!=="undefined")?cloudStoreId:null;
+    if(!sid||typeof supabaseClient==="undefined"||!supabaseClient){clear();return;}
+    const my=++seq;
     try{
-      if(typeof cloudStoreId==="undefined"||!cloudStoreId||typeof supabaseClient==="undefined")return;
-      const {data:a}=await supabaseClient.rpc("wb_plan_access",{p_store_id:cloudStoreId});
-      if(!a||!a.state)return;
+      const {data:a}=await supabaseClient.rpc("wb_plan_access",{p_store_id:sid});
+      if(my!==seq||sid!==cloudStoreId)return;
+      if(!a||!a.state||a.state==="forbidden"){clear();return;}
       let t="";
       if(a.state==="trial")t="Prueba gratis: te quedan "+a.days_left+(a.days_left===1?" día":" días")+" · Elegir plan";
       else if(a.state==="unpublished")t="Tenés 7 días de prueba gratis al publicar tu tienda · Elegir plan";
       else if(a.state==="expired")t="Tu prueba terminó · Elegir plan";
       else if(a.state==="active")t="Plan "+a.plan+" activo"+(a.ends_at?" · próximo cobro el "+f(a.ends_at):"");
       bar.textContent=t;bar.hidden=!t;
-    }catch(e){}
+    }catch(e){if(my===seq)clear();}
   }
   bar.addEventListener("click",()=>document.getElementById("bPlans").click());
   document.getElementById("bPub").addEventListener("click",()=>setTimeout(upd,4000));
-  const iv=setInterval(()=>{
-    if(typeof cloudStoreId!=="undefined"&&cloudStoreId){clearInterval(iv);upd();setInterval(upd,60000)}
-  },1000);
+  setInterval(()=>{
+    const sid=(typeof cloudStoreId!=="undefined")?cloudStoreId:null;
+    if(sid!==last){last=sid;seq++;clear();if(sid)upd();}
+  },300);
+  setInterval(upd,60000);
 })();
 </script>
 </body>
