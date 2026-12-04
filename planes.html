@@ -72,9 +72,13 @@ li svg{flex:none;stroke:var(--cy)}
 }
 @media (max-height:600px) and (min-width:761px){ul{display:none}}
 @media (max-width:760px){header p#subline{display:block;font-size:12.5px;margin-top:4px}}
+.back{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;z-index:5;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--selb);background:var(--sel);color:var(--tx);font:700 13px var(--disp);text-decoration:none;cursor:pointer}
+.back:hover{filter:brightness(1.3)}
+.back:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 </style>
 </head>
 <body>
+<a class="back" id="back" href="/">← Volver</a>
 <main>
   <header>
     <div class="logo">
@@ -150,6 +154,7 @@ const btns=[...document.querySelectorAll("[data-plan]")];
 let storeId=null;
 
 function paint(a){
+  if(a.state==="unpublished")a={state:"trial",days_left:7,ends_at:new Date(Date.now()+7*86400000).toISOString()};
   btns.forEach(b=>{
     const p=b.dataset.plan,note=b.parentElement.querySelector(".note");
     if(a.state==="trial"){b.textContent="Elegir este plan";note.textContent="Primer cobro de "+PRICE[p]+" el "+fmt(a.ends_at)}
@@ -195,6 +200,12 @@ btns.forEach(b=>b.addEventListener("click",async e=>{
     location.href=u.href;
   }catch(err){say("No se pudo iniciar el pago. Probá de nuevo.");b.textContent=t;delete b.dataset.busy}
 }));
+
+document.getElementById("back").addEventListener("click",e=>{
+  e.preventDefault();
+  window.close();
+  setTimeout(()=>{location.href="/"},150);
+});
 </script>
 </body>
 </html>
