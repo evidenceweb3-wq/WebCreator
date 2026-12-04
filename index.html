@@ -92,6 +92,7 @@ setTimeout(function(){document.documentElement.classList.add("t9-ui")},8000);
   <span class="status" id="cloudStatus">Sin conectar</span>
   <button class="b ghost" id="bSignOut" style="display:none">Salir</button>
   <button class="b mob" id="bView">👁</button>
+  <button class="b" id="bPlans" title="Mi plan">⭐ Plan</button>
   <button class="b pri" id="bPub">🚀 Publicar</button>
 
   <!-- Compatibilidad: ya no se muestra (sin menú ⋯). Las acciones viven en Avanzado → Proyecto y copias -->
@@ -328,6 +329,12 @@ const linkBy = Object.fromEntries((links || []).map(l => [l.store_id, cleanUrl(l
   });
 
 })();
+</script>
+  <script>
+document.getElementById('bPlans').addEventListener('click', function () {
+  if (typeof cloudStoreId === 'undefined' || !cloudStoreId) return;
+  window.open('planes.html?store=' + encodeURIComponent(cloudStoreId), '_blank');
+});
 </script>
 </body>
 </html>
