@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planes · TiendaOnline</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Montserrat:ital,wght@1,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03060d; --card:#050b17; --line:#14233f; --tx:#f4f7ff; --mut:#7d8aa6;
+  --blue:#1e9bff; --royal:#1e50ff; --cy:#5ee7ff; --sel:#0d1c3c; --selb:#1d3a73;
+  --disp:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --wm:"Montserrat","Arial Black",system-ui,sans-serif;
+  color-scheme:dark; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{caret-color:transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
+.btn{cursor:pointer}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:radial-gradient(900px 380px at 50% 112%,#0f2a6a66,transparent 70%),var(--bg);color:var(--tx);font-family:var(--disp);-webkit-font-smoothing:antialiased}
+main{height:100%;max-width:1020px;margin:0 auto;padding:clamp(12px,3vh,30px) 20px;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3.2vh,30px)}
+header{text-align:center}
+.wm{font:italic 900 clamp(26px,5vh,44px)/1 var(--wm);letter-spacing:-.02em;text-shadow:0 0 28px #1e9bff55}
+.wm b{color:var(--blue)}
+.logo{display:flex;align-items:center;justify-content:center;gap:10px}
+.logo img,.logo svg{height:clamp(30px,5.4vh,46px);width:auto;flex:none}
+.tag-line{max-width:none;margin:clamp(8px,1.6vh,14px) auto 0;font-size:clamp(10.5px,1.5vh,12.5px);font-weight:700;font-style:italic;letter-spacing:.06em;text-transform:uppercase}
+.tag-line b{color:var(--blue)}
+.sol{display:flex;align-items:center;gap:14px;max-width:520px;margin:clamp(8px,1.6vh,14px) auto clamp(8px,1.6vh,14px)}
+.sol i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#1e7fd6,transparent)}
+.sol svg{flex:none}
+h1{font-weight:800;font-size:clamp(22px,4vh,36px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+header p{margin:0 auto;max-width:48ch;color:var(--mut);font-size:clamp(13px,1.8vh,15.5px)}
+.trial{display:inline-flex;align-items:center;gap:8px;margin-top:clamp(10px,1.8vh,16px);padding:6px 14px;border:1px solid var(--selb);background:var(--sel);color:var(--cy);border-radius:999px;font-size:13px;font-weight:700}
+.trial i{width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 0 3px #5ee7ff30}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.plan{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vh,26px) 22px;display:flex;flex-direction:column}
+.plan.best{border-color:#2a64e6;box-shadow:0 0 0 1px #2a64e680,0 12px 50px #1e50ff40;background:linear-gradient(170deg,#0b1a40,var(--card) 60%)}
+.tag{position:absolute;top:-11px;left:22px;background:linear-gradient(90deg,var(--royal),var(--cy));color:#fff;font-size:12px;font-weight:800;padding:3px 12px;border-radius:999px}
+.plan h2{margin:0;font-size:19px;font-weight:700}
+.sub{margin:2px 0 0;color:var(--mut);font-size:13px}
+.price{display:flex;align-items:baseline;gap:6px;margin:clamp(10px,2vh,18px) 0 2px}
+.price b{font-size:clamp(32px,5.4vh,44px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.price span{color:var(--mut);font-size:14px}
+.eq{margin:0 0 clamp(10px,2vh,16px);font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;min-height:22px}
+.save{background:var(--sel);border:1px solid var(--selb);color:var(--cy);font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px}
+.btn{display:block;text-align:center;text-decoration:none;font:700 15px var(--disp);padding:12px 14px;border-radius:14px;border:1px solid var(--selb);color:var(--tx);background:var(--sel);transition:filter .15s}
+.btn:hover{filter:brightness(1.3)}
+.best .btn{border:0;background:linear-gradient(100deg,var(--royal),var(--cy));box-shadow:0 8px 28px #1e90ff55}
+.best .btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.note{margin:8px 0 0;text-align:center;font-size:12px;color:var(--mut)}
+ul{list-style:none;margin:clamp(12px,2.2vh,20px) 0 0;padding:clamp(10px,2vh,16px) 0 0;border-top:1px solid var(--line);display:grid;gap:clamp(6px,1.3vh,10px);font-size:14px}
+li{display:flex;gap:9px;align-items:center}
+li svg{flex:none;stroke:var(--cy)}
+.foot{text-align:center;color:var(--mut);font-size:12.5px;margin:0}
+@media (max-width:760px){
+  main{gap:10px;padding:10px 14px}
+  .grid{grid-template-columns:1fr;gap:10px}
+  .plan{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:12px 16px;border-radius:18px}
+  .plan.best{order:-1}
+  .sub{display:none}
+  .price{margin:0;grid-column:2;grid-row:1/3;align-self:center}
+  .price b{font-size:26px}.price span{display:none}
+  .eq{margin:0;min-height:0}
+  .btn{grid-column:1/3;margin-top:8px;padding:9px}
+  .note,ul,header p{display:none}
+  .tag{top:-9px;font-size:11px}
+  .sol{margin:8px auto}
+}
+@media (max-height:600px) and (min-width:761px){ul{display:none}}
+@media (max-width:760px){header p#subline{display:block;font-size:12.5px;margin-top:4px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">
+      <img src="https://i.postimg.cc/XqVjWDq6/Dos-A-(1).gif" alt="">
+      
+      <div class="wm">Tienda<b>Online</b></div>
+    </div>
+    <p class="tag-line">De cero a tu tienda online, <b>sin complicaciones.</b></p>
+    <div class="sol"><i></i><svg id="sun" width="34" height="34" viewBox="-17 -17 34 34" aria-hidden="true"></svg><i></i></div>
+    <h1>Elegí tu plan</h1>
+    <p id="subline">Probá gratis 7 días y cancelá cuando quieras.</p>
+  </header>
+
+  <section class="grid" aria-label="Planes">
+    <article class="plan">
+      <h2>Mensual</h2>
+      <p class="sub">Máxima flexibilidad</p>
+      <div class="price"><b>$18.000</b><span>/ mes</span></div>
+      <p class="eq">Se cobra cada mes</p>
+      <a class="btn" href="#" data-plan="mensual">Empezar prueba gratis</a>
+      <p class="note">7 días gratis, luego $18.000</p>
+      <ul class="feat"></ul>
+    </article>
+
+    <article class="plan">
+      <h2>Trimestral</h2>
+      <p class="sub">Ahorrás cada mes</p>
+      <div class="price"><b>$40.000</b><span>/ 3 meses</span></div>
+      <p class="eq">$13.333 por mes <span class="save">-26%</span></p>
+      <a class="btn" href="#" data-plan="trimestral">Empezar prueba gratis</a>
+      <p class="note">7 días gratis, luego $40.000</p>
+      <ul class="feat"></ul>
+    </article>
+
+    <article class="plan best">
+      <span class="tag">Mejor precio</span>
+      <h2>Anual</h2>
+      <p class="sub">El más conveniente</p>
+      <div class="price"><b>$130.000</b><span>/ año</span></div>
+      <p class="eq">$10.833 por mes <span class="save">-40%</span></p>
+      <a class="btn" href="#" data-plan="anual">Empezar prueba gratis</a>
+      <p class="note">7 días gratis, luego $130.000</p>
+      <ul class="feat"></ul>
+    </article>
+  </section>
+
+  <p class="foot" id="foot">Precios en pesos argentinos. Todos los planes incluyen lo mismo, cancelá cuando quieras.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const feats=["Tu tienda en tunombre.tiendaonline.site","Publicá todos tus productos","Recibí pedidos de tus clientes","Métricas de visitas"];
+const ck='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+document.querySelectorAll(".feat").forEach(u=>{u.innerHTML=feats.map(f=>"<li>"+ck+"<span>"+f+"</span></li>").join("")});
+let s='<g stroke="#f5b82e" stroke-width="1.1" stroke-linecap="round">';
+for(let i=0;i<24;i++){const a=i*Math.PI/12,r1=8,r2=i%2?13:16;s+='<line x1="'+(Math.cos(a)*r1).toFixed(2)+'" y1="'+(Math.sin(a)*r1).toFixed(2)+'" x2="'+(Math.cos(a)*r2).toFixed(2)+'" y2="'+(Math.sin(a)*r2).toFixed(2)+'"/>'}
+s+='</g><circle r="7.5" fill="#f5b82e"/><circle r="5" fill="#e89a14"/>';
+document.getElementById("sun").innerHTML=s;
+
+/* ====== PAGO DE PLANES ====== */
+/* Pegá acá los datos PÚBLICOS de tu proyecto (Supabase → Project Settings → API).
+   Usá la clave "anon" / publishable. NUNCA la service_role. */
+const SUPABASE_URL="https://xlmcfasawbsrblwtxrgb.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_ywKS0a9KCBfEjFjErpJwpA_I6kLVSjZ";
+
+const sb=typeof supabaseClient!=="undefined"?supabaseClient:window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const PRICE={mensual:"$18.000",trimestral:"$40.000",anual:"$130.000"};
+const NAMES={mensual:"Mensual",trimestral:"Trimestral",anual:"Anual"};
+const foot=document.getElementById("foot"),footTxt=foot.textContent;
+const subline=document.getElementById("subline");
+const say=t=>{foot.textContent=t;setTimeout(()=>{foot.textContent=footTxt},5000)};
+const fmt=d=>new Date(d).toLocaleDateString("es-AR",{day:"numeric",month:"long"});
+const btns=[...document.querySelectorAll("[data-plan]")];
+let storeId=null;
+
+function paint(a){
+  btns.forEach(b=>{
+    const p=b.dataset.plan,note=b.parentElement.querySelector(".note");
+    if(a.state==="trial"){b.textContent="Elegir este plan";note.textContent="Primer cobro de "+PRICE[p]+" el "+fmt(a.ends_at)}
+    else if(a.state==="expired"){b.textContent="Pagar plan";note.textContent="Se cobra "+PRICE[p]+" hoy"}
+    else if(a.state==="active"){
+      const me=a.plan===p;
+      b.textContent=me?"Tu plan actual":"Ya tenés un plan activo";
+      b.style.pointerEvents="none";b.style.opacity=me?"1":".5";
+      note.textContent=me&&a.ends_at?"Activo hasta el "+fmt(a.ends_at):"";
+    }
+  });
+  if(a.state==="trial"){const d=a.days_left;subline.textContent="Te quedan "+d+(d===1?" día":" días")+" de prueba gratis. Elegí un plan: se cobra recién cuando termine."}
+  else if(a.state==="expired")subline.textContent="Tu prueba gratis terminó. Elegí un plan para seguir.";
+  else if(a.state==="active")subline.textContent="Tu plan "+(NAMES[a.plan]||a.plan)+" está activo.";
+}
+
+async function init(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return;
+  storeId=new URLSearchParams(location.search).get("store");
+  if(!storeId){
+    const {data}=await sb.from("wb_store_members").select("store_id").eq("user_id",session.user.id).limit(1);
+    storeId=data&&data[0]?data[0].store_id:null;
+  }
+  if(!storeId)return;
+  const {data:a}=await sb.rpc("wb_plan_access",{p_store_id:storeId});
+  if(a&&a.state&&a.state!=="forbidden")paint(a);
+}
+init().catch(()=>{});
+
+btns.forEach(b=>b.addEventListener("click",async e=>{
+  e.preventDefault();
+  if(b.dataset.busy)return;
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){say("Iniciá sesión para elegir un plan.");return}
+  if(!storeId){say("No encontramos tu tienda.");return}
+  const t=b.textContent;b.dataset.busy=1;b.textContent="Redirigiendo…";
+  try{
+    const {data,error}=await sb.functions.invoke("wb-plan-checkout",{body:{plan:b.dataset.plan,store_id:storeId}});
+    if(error||!data||!data.init_point)throw error||new Error("sin link");
+    const u=new URL(data.init_point);
+    if(u.protocol!=="https:"||!/(^|\.)mercadopago\.com(\.ar)?$/.test(u.hostname))throw new Error("url");
+    location.href=u.href;
+  }catch(err){say("No se pudo iniciar el pago. Probá de nuevo.");b.textContent=t;delete b.dataset.busy}
+}));
+</script>
+</body>
+</html>
