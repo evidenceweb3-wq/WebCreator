@@ -99,6 +99,7 @@ setTimeout(function(){document.documentElement.classList.add("t9-ui")},8000);
   <div id="mnuWrap" hidden><button id="bMore" type="button" tabindex="-1"></button><div id="mnu"></div></div>
 </div>
 
+<div id="planBar" hidden style="padding:8px 14px;text-align:center;font:700 13px system-ui,sans-serif;background:#0d1c3c;color:#5ee7ff;border-bottom:1px solid #1d3a73;cursor:pointer"></div>  
 <div id="authGate" class="show mode-login">
   <div class="authCard">
     <div class="brand">
@@ -335,6 +336,30 @@ document.getElementById('bPlans').addEventListener('click', function () {
   if (typeof cloudStoreId === 'undefined' || !cloudStoreId) return;
   window.open('planes.html?store=' + encodeURIComponent(cloudStoreId), '_blank');
 });
+</script>
+  <script>
+(function(){
+  const bar=document.getElementById("planBar");
+  const f=d=>new Date(d).toLocaleDateString("es-AR",{day:"numeric",month:"long"});
+  async function upd(){
+    try{
+      if(typeof cloudStoreId==="undefined"||!cloudStoreId||typeof supabaseClient==="undefined")return;
+      const {data:a}=await supabaseClient.rpc("wb_plan_access",{p_store_id:cloudStoreId});
+      if(!a||!a.state)return;
+      let t="";
+      if(a.state==="trial")t="Prueba gratis: te quedan "+a.days_left+(a.days_left===1?" día":" días")+" · Elegir plan";
+      else if(a.state==="unpublished")t="Tenés 7 días de prueba gratis al publicar tu tienda · Elegir plan";
+      else if(a.state==="expired")t="Tu prueba terminó · Elegir plan";
+      else if(a.state==="active")t="Plan "+a.plan+" activo"+(a.ends_at?" · próximo cobro el "+f(a.ends_at):"");
+      bar.textContent=t;bar.hidden=!t;
+    }catch(e){}
+  }
+  bar.addEventListener("click",()=>document.getElementById("bPlans").click());
+  document.getElementById("bPub").addEventListener("click",()=>setTimeout(upd,4000));
+  const iv=setInterval(()=>{
+    if(typeof cloudStoreId!=="undefined"&&cloudStoreId){clearInterval(iv);upd();setInterval(upd,60000)}
+  },1000);
+})();
 </script>
 </body>
 </html>
