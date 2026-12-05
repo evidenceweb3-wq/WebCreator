@@ -243,20 +243,32 @@ setTimeout(function(){document.documentElement.classList.add("t9-ui")},8000);
     if (isAdminView) {
       panel.innerHTML = '<div class="lz"><h3>Cargando Admin...</h3></div>';
       try {
-        const [{ data: stores, error }, { data: links }] = await Promise.all([
-  supabaseClient.rpc('admin_get_all_stores'),
-  supabaseClient.rpc('admin_get_store_links')
-]);
-if (error) throw error;
-if (!isAdminView) return;
-const linkBy = Object.fromEntries((links || []).map(l => [l.store_id, cleanUrl(l.pub_url)]));
+        const [{ data: stores, error }, { data: links }, { data: plans }] = await Promise.all([
+          supabaseClient.rpc('admin_get_all_stores'),
+          supabaseClient.rpc('admin_get_store_links'),
+          supabaseClient.rpc('admin_get_store_plans')
+        ]);
+        if (error) throw error;
+        if (!isAdminView) return;
+        const linkBy = Object.fromEntries((links || []).map(l => [l.store_id, cleanUrl(l.pub_url)]));
+        const planBy = Object.fromEntries((plans || []).map(p => [p.sid, p]));
+        const fd = d => d ? new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+        const dd = n => n + (n === 1 ? ' día' : ' días');
+        const badge = p => {
+          if (!p) return '';
+          if (p.st === 'active') return `<span style="color:#16c784;font-weight:700">Plan ${esc(p.pl)}</span> · hasta el ${fd(p.ends)} (${dd(p.days)})`;
+          if (p.st === 'trial') return `<span style="color:#5ee7ff;font-weight:700">Prueba gratis</span> · hasta el ${fd(p.ends)} (${dd(p.days)})`;
+          if (p.st === 'expired') return `<span style="color:#ff5c6e;font-weight:700">Vencido</span>${p.ends ? ' el ' + fd(p.ends) : ''}`;
+          return `<span style="color:var(--mut)">Sin publicar · 7 días de prueba al publicar</span>`;
+        };
         const total = stores ? stores.length : 0;
         const pub = stores ? stores.filter(s => s.status === 'published').length : 0;
-        
+        const act = (plans || []).filter(p => p.st === 'active').length;
+
         panel.innerHTML = `
           <div class="vhead"><h2>👑 Admin Global</h2></div>
           <div class="lz" style="background:linear-gradient(135deg, #1e3a8a, #0f172a); margin-top:10px;">
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
               <div style="background:rgba(255,255,255,0.1); padding:15px; border-radius:12px;">
                 <h4 style="margin:0; font-size:24px; color:#fff;">${total}</h4>
                 <span style="font-size:12px; opacity:0.8; color:#fff;">Tiendas Totales</span>
@@ -265,21 +277,26 @@ const linkBy = Object.fromEntries((links || []).map(l => [l.store_id, cleanUrl(l
                 <h4 style="margin:0; font-size:24px; color:#fff;">${pub}</h4>
                 <span style="font-size:12px; opacity:0.8; color:#fff;">Publicadas</span>
               </div>
+              <div style="background:rgba(255,255,255,0.1); padding:15px; border-radius:12px;">
+                <h4 style="margin:0; font-size:24px; color:#16c784;">${act}</h4>
+                <span style="font-size:12px; opacity:0.8; color:#fff;">Con plan pago</span>
+              </div>
             </div>
           </div>
           <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
           ${(stores||[]).map(s => {
-  const isPub = s.status === 'published';
-  const link = linkBy[s.id || s.store_id] || (s.slug ? s.slug + ".tiendaonline.site" : "");
-  return `<div style="background:var(--bg3);padding:15px;border-radius:12px;border:1px solid var(--ln);">
-    <b style="color:var(--tx);">${esc(s.name)}</b><br>
-    ${link
-      ? (isPub
-          ? `<a href="https://${esc(link)}" target="_blank" rel="noopener" style="font-size:13px;color:#5ee7ff;">${esc(link)}</a>`
-          : `<span style="font-size:13px;color:var(--mut);">${esc(link)}</span> <span style="font-size:11px;margin-left:6px;opacity:.7;">(sin publicar)</span>`)
-      : `<span style="font-size:12px;color:var(--mut);">sin publicar</span>`}
-  </div>`;
-}).join('')}
+            const isPub = s.status === 'published';
+            const link = linkBy[s.id || s.store_id] || (s.slug ? s.slug + ".tiendaonline.site" : "");
+            return `<div style="background:var(--bg3);padding:15px;border-radius:12px;border:1px solid var(--ln);">
+              <b style="color:var(--tx);">${esc(s.name)}</b><br>
+              ${link
+                ? (isPub
+                    ? `<a href="https://${esc(link)}" target="_blank" rel="noopener" style="font-size:13px;color:#5ee7ff;">${esc(link)}</a>`
+                    : `<span style="font-size:13px;color:var(--mut);">${esc(link)}</span> <span style="font-size:11px;margin-left:6px;opacity:.7;">(sin publicar)</span>`)
+                : `<span style="font-size:12px;color:var(--mut);">sin publicar</span>`}
+              <div style="margin-top:6px;font-size:13px;">${badge(planBy[s.id])}</div>
+            </div>`;
+          }).join('')}
           </div>`;
       } catch(e) { panel.innerHTML = `<div class="lz" style="color:red">Error: ${e.message}</div>`; }
       return;
