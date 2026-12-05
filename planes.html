@@ -89,17 +89,17 @@ li svg{flex:none;stroke:var(--cy)}
     <p class="tag-line">De cero a tu tienda online, <b>sin complicaciones.</b></p>
     <div class="sol"><i></i><svg id="sun" width="34" height="34" viewBox="-17 -17 34 34" aria-hidden="true"></svg><i></i></div>
     <h1>Elegí tu plan</h1>
-    <p id="subline">Probá gratis 7 días y cancelá cuando quieras.</p>
+    <p id="subline">Probá gratis 7 días. Después pagás una sola vez por el período que elijas.</p>
   </header>
 
-  <section class="grid" aria-label="Planes">
+    <section class="grid" aria-label="Planes">
     <article class="plan">
       <h2>Mensual</h2>
       <p class="sub">Máxima flexibilidad</p>
       <div class="price"><b>$18.000</b><span>/ mes</span></div>
-      <p class="eq">Se cobra cada mes</p>
-      <a class="btn" href="#" data-plan="mensual">Empezar prueba gratis</a>
-      <p class="note">7 días gratis, luego $18.000</p>
+      <p class="eq">Pago único por 1 mes</p>
+      <a class="btn" href="#" data-plan="mensual">Elegir plan</a>
+      <p class="note">Sin renovación automática</p>
       <ul class="feat"></ul>
     </article>
 
@@ -108,8 +108,8 @@ li svg{flex:none;stroke:var(--cy)}
       <p class="sub">Ahorrás cada mes</p>
       <div class="price"><b>$40.000</b><span>/ 3 meses</span></div>
       <p class="eq">$13.333 por mes <span class="save">-26%</span></p>
-      <a class="btn" href="#" data-plan="trimestral">Empezar prueba gratis</a>
-      <p class="note">7 días gratis, luego $40.000</p>
+      <a class="btn" href="#" data-plan="trimestral">Elegir plan</a>
+      <p class="note">Pago único, sin renovación automática</p>
       <ul class="feat"></ul>
     </article>
 
@@ -119,13 +119,13 @@ li svg{flex:none;stroke:var(--cy)}
       <p class="sub">El más conveniente</p>
       <div class="price"><b>$130.000</b><span>/ año</span></div>
       <p class="eq">$10.833 por mes <span class="save">-40%</span></p>
-      <a class="btn" href="#" data-plan="anual">Empezar prueba gratis</a>
-      <p class="note">7 días gratis, luego $130.000</p>
+      <a class="btn" href="#" data-plan="anual">Elegir plan</a>
+      <p class="note">Pago único, sin renovación automática</p>
       <ul class="feat"></ul>
     </article>
   </section>
 
-  <p class="foot" id="foot">Precios en pesos argentinos. Todos los planes incluyen lo mismo, cancelá cuando quieras.</p>
+  <p class="foot" id="foot">Precios en pesos argentinos. Pagás con Mercado Pago: tarjeta, dinero en cuenta y más. Todos los planes incluyen lo mismo.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -157,20 +157,23 @@ function paint(a){
   if(a.state==="unpublished")a={state:"trial",days_left:7,ends_at:new Date(Date.now()+7*86400000).toISOString()};
   btns.forEach(b=>{
     const p=b.dataset.plan,note=b.parentElement.querySelector(".note");
-    if(a.state==="trial"){b.textContent="Elegir este plan";note.textContent="Primer cobro de "+PRICE[p]+" el "+fmt(a.ends_at)}
-    else if(a.state==="expired"){b.textContent="Pagar plan";note.textContent="Se cobra "+PRICE[p]+" hoy"}
+    if(a.state==="trial"){b.textContent="Elegir este plan";note.textContent="Pagás "+PRICE[p]+" ahora y no perdés tus días de prueba"}
+    else if(a.state==="expired"){b.textContent="Pagar plan";note.textContent="Pago único de "+PRICE[p]}
     else if(a.state==="active"){
-      const me=a.plan===p;
-      b.textContent=me?"Tu plan actual":"Ya tenés un plan activo";
-      b.style.pointerEvents="none";b.style.opacity=me?"1":".5";
-      note.textContent=me&&a.ends_at?"Activo hasta el "+fmt(a.ends_at):"";
+      b.textContent=a.plan===p?"Renovar este plan":"Sumar este plan";
+      note.textContent="Se suma al tiempo que ya tenés (hasta el "+fmt(a.ends_at)+")";
     }
   });
-  if(a.state==="trial"){const d=a.days_left;subline.textContent="Te quedan "+d+(d===1?" día":" días")+" de prueba gratis. Elegí un plan: se cobra recién cuando termine."}
+  if(a.state==="trial"){const d=a.days_left;subline.textContent="Te quedan "+d+(d===1?" día":" días")+" de prueba gratis. Si pagás ahora no los perdés: se suman al plan que elijas."}
   else if(a.state==="expired")subline.textContent="Tu prueba gratis terminó. Elegí un plan para seguir.";
-  else if(a.state==="active")subline.textContent="Tu plan "+(NAMES[a.plan]||a.plan)+" está activo.";
+  else if(a.state==="active")subline.textContent="Tu plan "+(NAMES[a.plan]||a.plan)+" está activo hasta el "+fmt(a.ends_at)+". Podés renovarlo cuando quieras.";
 }
 
+async function load(){
+  const {data:a}=await sb.rpc("wb_plan_access",{p_store_id:storeId});
+  if(a&&a.state&&a.state!=="forbidden"){paint(a);return a}
+  return null;
+}
 async function init(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session)return;
@@ -180,10 +183,18 @@ async function init(){
     storeId=data&&data[0]?data[0].store_id:null;
   }
   if(!storeId)return;
-  const {data:a}=await sb.rpc("wb_plan_access",{p_store_id:storeId});
-  if(a&&a.state&&a.state!=="forbidden")paint(a);
+  const pago=new URLSearchParams(location.search).get("pago");
+  let a=await load();
+  if(pago==="ok"&&!(a&&a.state==="active")){
+    say("Pago recibido. Activando tu plan…");
+    for(let i=0;i<10&&!(a&&a.state==="active");i++){await new Promise(r=>setTimeout(r,3000));a=await load();}
+    say(a&&a.state==="active"?"¡Listo! Tu plan está activo.":"Tu pago está en proceso. Se activa solo en unos minutos.");
+  }else if(pago==="ok")say("¡Pago aprobado! Tu plan está activo.");
+  else if(pago==="pending")say("Tu pago está pendiente. Se activa cuando se acredite.");
+  else if(pago==="error")say("El pago no se completó. Podés intentar de nuevo.");
 }
 init().catch(()=>{});
+addEventListener("pageshow",e=>{if(e.persisted)location.reload()}); /* si vuelve con "atrás" desde Mercado Pago */
 
 btns.forEach(b=>b.addEventListener("click",async e=>{
   e.preventDefault();
