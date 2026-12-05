@@ -355,7 +355,7 @@ document.getElementById('bPlans').addEventListener('click', function () {
       if(a.state==="trial")t="Prueba gratis: te quedan "+a.days_left+(a.days_left===1?" día":" días")+" · Elegir plan";
       else if(a.state==="unpublished")t="Tenés 7 días de prueba gratis al publicar tu tienda · Elegir plan";
       else if(a.state==="expired")t="Tu prueba terminó · Elegir plan";
-      else if(a.state==="active")t="Plan "+a.plan+" activo"+(a.ends_at?" · próximo cobro el "+f(a.ends_at):"");
+      else if(a.state==="active")t="Plan "+a.plan+" activo"+(a.ends_at?" · hasta el "+f(a.ends_at):"");
       bar.textContent=t;bar.hidden=!t;
     }catch(e){if(my===seq)clear();}
   }
