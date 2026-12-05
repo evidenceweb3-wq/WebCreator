@@ -383,6 +383,51 @@ document.getElementById('bPlans').addEventListener('click', function () {
     if(sid!==last){last=sid;seq++;clear();if(sid)upd();}
   },300);
   setInterval(upd,60000);
+
+  // ===== Aviso al volver de Mercado Pago =====
+  (function(){
+    const q=new URLSearchParams(location.search);
+    const pago=q.get("pago");
+    if(!pago)return;
+
+    const box=document.createElement("div");
+    box.style.cssText="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:14px 20px;border-radius:12px;font:700 15px system-ui,sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);cursor:pointer";
+    const show=(txt,bg,fg)=>{box.textContent=txt;box.style.background=bg;box.style.color=fg||"#fff";if(!box.parentNode)document.body.appendChild(box);};
+    box.onclick=()=>box.remove();
+
+    // limpiar la URL (queda solo ?store=...)
+    q.delete("pago");
+    history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
+
+    if(pago==="error"){show("❌ El pago no se completó. Podés intentarlo de nuevo desde ⭐ Plan.","#b3261e");return;}
+
+    show(pago==="pending"?"⏳ Pago pendiente. Te avisamos cuando se acredite…":"⏳ Confirmando tu pago…","#0d1c3c","#5ee7ff");
+
+    let n=0;
+    const t=setInterval(async()=>{
+      n++;
+      const sid=(typeof cloudStoreId!=="undefined")?cloudStoreId:null;
+      if(sid&&typeof supabaseClient!=="undefined"&&supabaseClient){
+        try{
+          const {data:a}=await supabaseClient.rpc("wb_plan_access",{p_store_id:sid});
+          if(a&&a.state==="active"){
+            clearInterval(t);
+            upd();
+            show("✅ ¡Pago aprobado! Plan "+a.plan+" activo"+(a.ends_at?" hasta el "+f(a.ends_at):""),"#16c784","#04210f");
+            setTimeout(()=>box.remove(),10000);
+            return;
+          }
+        }catch(e){}
+      }
+      if(n>=20){
+        clearInterval(t);
+        show(pago==="pending"
+          ?"⏳ Tu pago está pendiente. Se activará el plan apenas se acredite."
+          :"✅ Recibimos tu pago. El plan se activará en unos minutos.","#0d1c3c","#5ee7ff");
+        setTimeout(()=>box.remove(),15000);
+      }
+    },3000);
+  })();
 })();
 </script>
 </body>
