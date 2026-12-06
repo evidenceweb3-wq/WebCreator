@@ -263,7 +263,7 @@ setTimeout(function(){document.documentElement.classList.add("t9-ui")},8000);
         };
         const total = stores ? stores.length : 0;
         const pub = stores ? stores.filter(s => s.status === 'published').length : 0;
-        const act = (plans || []).filter(p => p.st === 'active').length;
+        const act = (plans || []).filter(p => p.st === 'active' && p.pl !== 'regalo').length;
 
         panel.innerHTML = `
           <div class="vhead"><h2>👑 Admin Global</h2></div>
@@ -295,6 +295,12 @@ setTimeout(function(){document.documentElement.classList.add("t9-ui")},8000);
                     : `<span style="font-size:13px;color:var(--mut);">${esc(link)}</span> <span style="font-size:11px;margin-left:6px;opacity:.7;">(sin publicar)</span>`)
                 : `<span style="font-size:12px;color:var(--mut);">sin publicar</span>`}
               <div style="margin-top:6px;font-size:13px;">${badge(planBy[s.id])}</div>
+              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+                <button class="b" data-adddays="${s.id}" data-n="7">+7 días</button>
+                <button class="b" data-adddays="${s.id}" data-n="30">+30 días</button>
+                <button class="b" data-adddays="${s.id}" data-n="custom">+ otro…</button>
+                <button class="b dng" data-resetstore="${s.id}" data-name="${esc(s.name)}">↺ Reiniciar a 7 días</button>
+              </div>
             </div>`;
           }).join('')}
           </div>`;
@@ -328,7 +334,39 @@ setTimeout(function(){document.documentElement.classList.add("t9-ui")},8000);
   };
 
   // 3. Escuchamos los clics de nuestros botones
-  document.addEventListener('click', ev => {
+   document.addEventListener('click', ev => {
+    const ad = ev.target.closest('[data-adddays]');
+    if (ad) {
+      const n = ad.dataset.n === 'custom'
+        ? parseInt(prompt('¿Cuántos días? (negativo resta)', '7'), 10)
+        : parseInt(ad.dataset.n, 10);
+      if (!n) return;
+      supabaseClient.rpc('admin_add_days', { p_store_id: ad.dataset.adddays, p_days: n })
+        .then(({ error }) => {
+          if (error) { UIToast(error.message, 'err', 6000); return; }
+          UIToast('Listo: ' + (n > 0 ? '+' : '') + n + ' días', 'ok');
+          renderPanel();
+        });
+      return;
+    }
+    const rs = ev.target.closest('[data-resetstore]');
+    if (rs) {
+      UIConfirm({
+        title: 'Reiniciar tienda',
+        message: '¿Reiniciar "' + rs.dataset.name + '"? Pierde el plan y el historial de pagos, y si está publicada vuelve a 7 días de prueba.',
+        confirmText: 'Reiniciar',
+        danger: true
+      }).then(ok => {
+        if (!ok) return;
+        supabaseClient.rpc('admin_reset_store', { p_store_id: rs.dataset.resetstore })
+          .then(({ error }) => {
+            if (error) { UIToast(error.message, 'err', 6000); return; }
+            UIToast('Tienda reiniciada', 'ok');
+            renderPanel();
+          });
+      });
+      return;
+    }
     if (ev.target.closest('[data-admin-view]')) {
       isAdminView = true; isMetricsView = false;
       renderTabs(); renderPanel();
