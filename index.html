@@ -295,11 +295,11 @@ setTimeout(function(){document.documentElement.classList.add("t9-ui")},8000);
                     : `<span style="font-size:13px;color:var(--mut);">${esc(link)}</span> <span style="font-size:11px;margin-left:6px;opacity:.7;">(sin publicar)</span>`)
                 : `<span style="font-size:12px;color:var(--mut);">sin publicar</span>`}
               <div style="margin-top:6px;font-size:13px;">${badge(planBy[s.id])}</div>
-              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
-                <button class="b" data-adddays="${s.id}" data-n="7">+7 días</button>
-                <button class="b" data-adddays="${s.id}" data-n="30">+30 días</button>
-                <button class="b" data-adddays="${s.id}" data-n="custom">+ otro…</button>
-                <button class="b dng" data-resetstore="${s.id}" data-name="${esc(s.name)}">↺ Reiniciar a 7 días</button>
+              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:nowrap;align-items:stretch">
+                <button class="b" style="flex:1;padding:9px 6px;white-space:nowrap" data-adddays="${s.id}" data-n="7">+7 días</button>
+                <button class="b" style="flex:1;padding:9px 6px;white-space:nowrap" data-adddays="${s.id}" data-n="30">+30 días</button>
+                <button class="b" style="flex:1;padding:9px 6px;white-space:nowrap" data-adddays="${s.id}" data-n="custom">+ otro…</button>
+                <button class="b dng" style="flex:none;padding:9px 14px;color:#ff5c6e;font-weight:800" title="Reiniciar a 7 días" aria-label="Reiniciar a 7 días" data-resetstore="${s.id}" data-name="${esc(s.name)}">↺</button>
               </div>
             </div>`;
           }).join('')}
