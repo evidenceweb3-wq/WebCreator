@@ -641,9 +641,9 @@ body .pane-edit::after{left:0!important;right:0!important;height:240px!important
 .t9gh b{flex:1;font-size:15px}
 .t9gh span{color:var(--mut,#6b7a94);font-size:12px}
 .t9gh .b{width:38px;padding:0!important}
-#panel:has(.t9ls){overflow:hidden}
-#panel .t9ls{flex:1 1 0;min-height:0;gap:6px}
-#panel .t9sr{flex:1 1 0;min-height:0;max-height:64px;padding:2px 10px}
+#panel:has(.t9ls){overflow:hidden;padding-bottom:14px!important}
+#panel .t9ls{flex:1 1 0;min-height:0;gap:8px}
+#panel .t9sr{flex:1 1 0;min-height:0;max-height:none;padding:2px 10px}
 @media(prefers-reduced-motion:reduce){.main,#t9-tg svg{transition:none}}
 `;
 document.head.appendChild(css);
