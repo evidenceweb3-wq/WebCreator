@@ -630,7 +630,10 @@ function setAuthMessage(message,isError=false){
   const el=document.getElementById("authMsg");
   if(el){el.textContent=message;el.className=isError?"err":"";}
 }
-function showAuth(show){document.getElementById("authGate")?.classList.toggle("show",show);}
+function showAuth(show){
+  if(show)document.documentElement.classList.remove("has-session");
+  document.getElementById("authGate")?.classList.toggle("show",show);
+}
 function scheduleCloudSave(){
   if(!cloudReady||!supabaseClient||!cloudStoreId||!cloudUser)return;
   clearTimeout(cloudSaveTimer);
