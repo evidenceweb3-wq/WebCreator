@@ -346,6 +346,7 @@ setTimeout(function(){document.documentElement.classList.add("t9-ui")},8000);
           if (error) { UIToast(error.message, 'err', 6000); return; }
           UIToast('Listo: ' + (n > 0 ? '+' : '') + n + ' días', 'ok');
           renderPanel();
+          if (window.refreshPlanBar) window.refreshPlanBar();
         });
       return;
     }
@@ -363,6 +364,7 @@ setTimeout(function(){document.documentElement.classList.add("t9-ui")},8000);
             if (error) { UIToast(error.message, 'err', 6000); return; }
             UIToast('Tienda reiniciada', 'ok');
             renderPanel();
+            if (window.refreshPlanBar) window.refreshPlanBar();
           });
       });
       return;
@@ -414,13 +416,29 @@ document.getElementById('bPlans').addEventListener('click', function () {
       bar.textContent=t;bar.hidden=!t;
     }catch(e){if(my===seq)clear();}
   }
+  window.refreshPlanBar=upd;
   bar.addEventListener("click",()=>document.getElementById("bPlans").click());
   document.getElementById("bPub").addEventListener("click",()=>setTimeout(upd,4000));
   setInterval(()=>{
     const sid=(typeof cloudStoreId!=="undefined")?cloudStoreId:null;
     if(sid!==last){last=sid;seq++;clear();if(sid)upd();}
   },300);
-  setInterval(upd,60000);
+  setInterval(upd,15000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd();});
+  window.addEventListener("focus",upd);
+
+  // Realtime: se actualiza apenas cambia la suscripción de la tienda
+  let ch=null,chSid=null;
+  setInterval(()=>{
+    const sid=(typeof cloudStoreId!=="undefined")?cloudStoreId:null;
+    if(sid===chSid||typeof supabaseClient==="undefined"||!supabaseClient)return;
+    if(ch){try{supabaseClient.removeChannel(ch);}catch(e){} ch=null;}
+    chSid=sid;
+    if(!sid)return;
+    ch=supabaseClient.channel("plan-"+sid)
+      .on("postgres_changes",{event:"*",schema:"public",table:"wb_subscriptions",filter:"store_id=eq."+sid},()=>upd())
+      .subscribe();
+  },1000);
 
   // ===== Aviso al volver de Mercado Pago =====
   (function(){
