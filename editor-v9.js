@@ -260,7 +260,7 @@ function place(){
   if(!pe)return;
   const off=document.body.classList.contains("t9-off"),r=pe.getBoundingClientRect();
   if(off){tg.style.left=r.right+"px";tg.style.top=r.top+"px";tg.style.height=r.height+"px";}
-  else{tg.style.left=Math.max(r.right-17,8)+"px";tg.style.top="";tg.style.height="";}
+  else{tg.style.left=Math.max(r.right-17,8)+"px";tg.style.top=(r.top+r.height/2)+"px";tg.style.height="";}
 }
 function setOff(v){
   document.body.classList.toggle("t9-off",!!v);
