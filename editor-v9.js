@@ -86,7 +86,7 @@ function pBrand(s){
   return head("Marca","Tu identidad: portada, logo y textos.")
   +`<div class="t9hero${s.hero?" has":""}" ${s.hero?`style="background-image:url('${safeCssUrl(s.hero)}')"`:""}>${s.hero?"":`<div class="ph"><b>Portada</b><span>Ideal horizontal, 1600×600</span></div>`}<div class="bar"><button class="b" data-up="hero">${s.hero?"Cambiar portada":"Subir portada"}</button>${s.hero?`<button class="b dng" data-clr="hero">Quitar</button>`:""}</div></div>`
   +`<div class="t9lg"><div class="t9lgi">${s.logo?`<img src="${safeHref(s.logo)}" alt="">`:`<span>Logo</span>`}</div><div class="t9lgb"><b>Logo</b><small>Se muestra grande arriba en tu web.</small><div class="t9act"><button class="b" data-up="logo">${s.logo?"Cambiar":"Subir logo"}</button>${s.logo?`<button class="b dng" data-clr="logo">Quitar</button>`:""}</div></div></div>`
-  +F("Nombre","name",s.name)+F("Frase principal","tagline",s.tagline)+F("Texto del botón","cta",s.cta)
+  +F("Nombre","name",s.name)+F("Texto chico sobre el título (dejalo vacío para ocultarlo)","kicker",s.kicker,"text","Ej: Nueva colección")+F("Frase principal","tagline",s.tagline)+F("Texto del botón","cta",s.cta)
   +F("Título de “Quiénes somos”","aboutT",s.aboutT)+T("Quiénes somos","about",s.about,4);
 }
 const catList=s=>[...new Set([...(s.cats||[]),...s.productos.map(p=>p.cat).filter(Boolean)])];
