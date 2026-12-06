@@ -61,6 +61,24 @@ setTimeout(function(){document.documentElement.classList.add("t9-ui")},8000);
   } catch(e){}
 })();
 </script>
+
+<style>
+html.has-session #authGate{display:none!important}
+</style>
+<script>
+(function(){
+  try{
+    if(localStorage.getItem("sb-xlmcfasawbsrblwtxrgb-auth-token")){
+      document.documentElement.classList.add("has-session");
+      /* seguro: si la sesión era inválida y nada la confirmó, a los 8s aparece el login */
+      setTimeout(function(){
+        var b=document.getElementById("bSignOut");
+        if(b&&b.style.display==="none")document.documentElement.classList.remove("has-session");
+      },8000);
+    }
+  }catch(e){}
+})();
+</script>
 </head>
 
 <body>
