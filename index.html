@@ -397,7 +397,12 @@ document.getElementById('bPlans').addEventListener('click', function () {
     <script>
 (function(){
   const bar=document.getElementById("planBar");
-  const f=d=>new Date(d).toLocaleDateString("es-AR",{day:"numeric",month:"long"});
+  const f=d=>{
+    const x=new Date(d);
+    const o={day:"numeric",month:"long"};
+    if(x.getFullYear()!==new Date().getFullYear())o.year="numeric";
+    return x.toLocaleDateString("es-AR",o);
+  };
   let last=null,seq=0;
   function clear(){bar.textContent="";bar.hidden=true;}
   async function upd(){
