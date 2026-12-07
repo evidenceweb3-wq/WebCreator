@@ -437,15 +437,27 @@ function __cat(cats,all){
       buyer=d.getElementById("wc-name").value.trim();
       if(!cart.length)return;
       if(!buyer){msg("Escribí tu nombre");return;}
-      msg("");w.disabled=true;var old=w.textContent;w.textContent="Procesando…";
+      if(w.getAttribute("data-busy"))return;
+      if(!d.getElementById("wc-spin")){
+        var sp=d.createElement("style");sp.id="wc-spin";
+        sp.textContent='@keyframes wcspin{to{transform:rotate(360deg)}}.wcsp{display:inline-block;width:16px;height:16px;margin-right:10px;vertical-align:-3px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:wcspin .7s linear infinite}';
+        d.head.appendChild(sp);
+      }
+      var old=w.innerHTML;
+      function busy(t){w.setAttribute("data-busy","1");w.style.opacity=".9";w.style.cursor="wait";w.innerHTML='<span class="wcsp"></span>'+t;}
+      function idle(){w.removeAttribute("data-busy");w.style.opacity="";w.style.cursor="";w.innerHTML=old;}
+      msg("");busy("Procesando…");
       fetch(c.fn,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({store_id:c.sid,items:cart.map(function(x){return {index:x.i,qty:x.q};}),buyer:{name:buyer}})})
       .then(function(r){return r.json();})
       .then(function(j){
-        if(j.init_point){if(window.top===window)location.href=j.init_point;else window.open(j.init_point,"_blank");}
-        else msg(j.error||"No se pudo generar el pago");
-        w.disabled=false;w.textContent=old;
+        if(j.init_point){
+          busy("Redirigiendo a Mercado Pago…");
+          if(window.top===window){location.href=j.init_point;return;}
+          window.open(j.init_point,"_blank");
+        }else msg(j.error||"No se pudo generar el pago");
+        idle();
       })
-      .catch(function(){msg("Error de conexión");w.disabled=false;w.textContent=old;});
+      .catch(function(){msg("Error de conexión");idle();});
     }
   });
   /* Vuelta de Mercado Pago: el servidor verifica el pago antes de mostrar nada */
@@ -464,7 +476,8 @@ function __cat(cats,all){
         d.body.appendChild(ok);
       }).catch(function(){});
     }
-  }catch(e){}
+   }catch(e){}
+  addEventListener("pageshow",function(e){if(e.persisted){var b=d.querySelector('[data-wc="pay"]');if(b&&b.getAttribute("data-busy")){b.removeAttribute("data-busy");b.style.opacity="";b.style.cursor="";b.textContent="Pagar con Mercado Pago";}}});
   render();
 }
 const PAYCSS='<style>.wh-site-footer .wh-pay-head{font-size:14px!important;gap:10px!important}.wh-site-footer .wh-pay-head img{height:34px!important}.wh-site-footer .wh-pay-logos{gap:9px!important;max-width:640px}.wh-site-footer .wh-pay-chip{height:40px!important;min-width:60px!important;padding:5px 11px!important}.wh-site-footer .wh-pay-chip img{max-height:28px!important;max-width:72px!important}.wh-site-footer .wh-pay-chip.sq{padding:2px!important}.wh-site-footer .wh-pay-chip.sq img{max-height:100%!important;max-width:100%!important}@media(max-width:520px){.wh-site-footer .wh-pay-logos{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:7px!important;width:100%;max-width:360px}.wh-site-footer .wh-pay-chip{min-width:0!important;width:100%!important;height:40px!important;padding:4px 6px!important}.wh-site-footer .wh-pay-chip img{max-height:24px!important;max-width:100%!important}.wh-site-footer .wh-pay-head img{height:30px!important}}</style>';
