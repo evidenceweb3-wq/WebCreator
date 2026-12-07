@@ -524,7 +524,7 @@ const foot=`
       var ok=st==="approved",pend=st==="pending"||st==="in_process";
       var t=document.createElement("div");
       t.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99999;background:#0a1214;border:1px solid "+(ok?"#00e5a0":pend?"#ffb020":"#ff5c6e")+";border-radius:14px;padding:18px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);font-family:system-ui,sans-serif;max-width:92vw";
-      t.innerHTML='<img src="${MP_LOGO_URL}" style="height:40px;width:auto;display:block;margin:0 auto 8px"><div style="font-size:15px;font-weight:800;color:#e7ecf3">'+(ok?"¡Pago aceptado!":pend?"Pago pendiente":"El pago no se completó")+'</div><div style="font-size:12px;color:#a0abb9;margin-top:4px">'+(ok?"Gracias por tu compra.":pend?"Te avisamos cuando se acredite.":"Podés intentar de nuevo.")+'</div>';
+      t.innerHTML='<img src="${MP_LOGO_URL}" style="height:40px;width:auto;display:block;margin:0 auto 8px"><div style="font-size:15px;font-weight:800;color:#e7ecf3">'+(ok?"Volviste de Mercado Pago":pend?"Pago pendiente":"El pago no se completó")+'</div><div style="font-size:12px;color:#a0abb9;margin-top:4px">'+(ok?"Si tu pago fue aprobado, vas a ver la confirmación en un momento.":pend?"Te avisamos cuando se acredite.":"Podés intentar de nuevo.")+'</div>';
       document.body.appendChild(t);
       setTimeout(function(){t.remove()},7000);
       history.replaceState(null,"",location.pathname);
