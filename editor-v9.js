@@ -801,7 +801,8 @@ document.head.appendChild(css);
 try{if(localStorage.getItem("t9_off")==="1")document.body.classList.add("t9-off");}catch(e){}
 tg.title=document.body.classList.contains("t9-off")?"Mostrar panel":"Ocultar panel";tg.setAttribute("aria-label",tg.title);
 place();
-renderPrev();
+pcat="Todas";
+renderPrev();renderPrev();
 
 /* Carga: panel y vista previa aparecen juntos */
 (function(){
