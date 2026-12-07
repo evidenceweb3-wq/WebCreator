@@ -17,12 +17,12 @@ Object.assign(PRESETS,{
  asfalto:{cat:"Vibrantes",bg:"#0d0d0d",tx:"#f5f5f0",ac:"#ff4d00",ac2:"#ffd400",card:"#181818"},
  pista:{cat:"Vibrantes",bg:"#08111f",tx:"#f2f7ff",ac:"#00e5ff",ac2:"#2d6bff",card:"#0e1b30"},
  ion:{cat:"Vibrantes",bg:"#070a14",tx:"#eaf0ff",ac:"#6c7bff",ac2:"#00e0b8",card:"#0f1424"},
- lino:{cat:"Naturales",bg:"#f3ede2",tx:"#2b241b",ac:"#8a6a3d",ac2:"#c9b48a",card:"#fbf8f2"},
+ lino:{cat:"Naturales",bg:"#f3ede2",tx:"#2b241b",ac:"#7a5a2e",ac2:"#c9b48a",card:"#fbf8f2"},
  medit:{cat:"Naturales",bg:"#f7f3ea",tx:"#1d2a2e",ac:"#0f6e7a",ac2:"#e07a3f",card:"#ffffff"},
  cafe:{cat:"Alta gama",bg:"#1c1410",tx:"#f3e9dc",ac:"#d9a066",ac2:"#8f5b3a",card:"#271c16"},
  blanco:{cat:"Clásicos",bg:"#ffffff",tx:"#111418",ac:"#111418",ac2:"#6b7280",card:"#f6f7f9"},
  grafito:{cat:"Clásicos",bg:"#0f1115",tx:"#eef0f3",ac:"#4f8cff",ac2:"#7aa7ff",card:"#171a20"},
- durazno:{cat:"Románticos",bg:"#fff4ee",tx:"#3a2218",ac:"#e8835a",ac2:"#f4b49a",card:"#ffffff"}
+ durazno:{cat:"Románticos",bg:"#fff4ee",tx:"#3a2218",ac:"#c4552b",ac2:"#e8a07f",card:"#ffffff"}
 });
 const st=(k,n,d,cat,col,lay,skin,nav,prod,test,steps,mo,a,sec)=>{STYLES[k]={n,d,cat,colors:col,layout:lay,skin,nav,prod,test,steps,mo,sec,apply:{font:a[0],radius:a[1],spacing:a[2],cardStyle:a[3],upper:a[4],headScale:a[5],ls:a[6],grad:a[7],btnStyle:a[8],grain:a[9],titleGrad:a[10],fx:a[11],animate:true}}};
 const E={prod:true,pts:true,test:true},B={prod:true};
@@ -30,14 +30,13 @@ st("drop","Drop Urbano","Streetwear: negro, naranja y mosaico","Diseñador","asf
 st("pista","Sport Pro","Deporte técnico: azul eléctrico y rejilla","Diseñador","pista","landing","neon","bar","grid","grid","line","soft",["arquitecta","recto","normal","border",true,115,1,true,"solid",false,false,"grid"],E);
 st("lino","Lino y Seda","Boutique cálida con fotos grandes","Diseñador","lino","editorial","organic","center","lookbook","quote","line","soft",["editorial","suave","amplio","flat",false,115,0,false,"outline",true,false,"none"],E);
 st("cafe","Café de Autor","Carta íntima en tonos tostados","Diseñador","cafe","carta","luxe","center","auto","quote","cards","soft",["romance","suave","amplio","border",false,115,1,false,"solid",true,false,"none"],B);
-st("ion","Lanzamiento Tech","Vidrio, aurora y movimiento","Diseñador","ion","landing","glass","pill","mosaic","wall","cards","epic",["geometrica","redondo","amplio","glass",false,110,-1,true,"solid",false,true,"aurora"],E);
 st("medit","Costa Mediterránea","Azul profundo, terracota y aire","Diseñador","medit","landing","soft","pill","lookbook","quote","line","soft",["fraunces","redondo","amplio","shadow",false,115,0,false,"solid",false,false,"none"],E);
 st("limpio","Limpio","Fondo claro, grilla ordenada, un acento","Simple","claro","catalogo","base","bar","grid","grid","cards","soft",["moderna","suave","normal","border",false,100,0,false,"solid",false,false,"none"],B);
 st("puro","Blanco Puro","Blanco y negro, sin adornos","Simple","blanco","catalogo","swiss","bar","grid","grid","line","off",["moderna","recto","normal","flat",false,100,0,false,"solid",false,false,"none"],B);
 st("grafito","Grafito","Oscuro sobrio y legible","Simple","grafito","catalogo","base","bar","grid","grid","cards","soft",["moderna","suave","normal","border",false,100,0,false,"solid",false,false,"none"],B);
 st("durazno","Durazno Suave","Tonos tiernos, bordes redondos","Simple","durazno","catalogo","soft","center","grid","quote","cards","soft",["suave","redondo","normal","shadow",false,105,0,false,"solid",false,false,"none"],B);
 const catOf=v=>v.cat==="Simple"?"Simple":(v.cat==="Diseñador"||v.cat==="Autor")?"Diseñador":"Clásicos";
-   ["aurora","ion","glamour","ivory","swiss","cyber","vapor","couture","festivo"].forEach(k=>delete STYLES[k]);
+   ["aurora","ion","glamour","ivory","swiss","cyber","vapor","couture","festivo","riot","chrome","cinema"].forEach(k=>delete STYLES[k]);
 ["marfil","ivory","italian","emerald","borgona","bordeaux","esmeralda","lilac","powder","peach","stone","olive","paper_rose","midnight","vino","violeta","sunset","coral","menta","verde","tienda","brutal","arcade","terracotta","bosque","titanio","tierra","rosegold"].forEach(k=>delete PRESETS[k]);
 
 /* ---------- 2) Estado y helpers ---------- */
@@ -66,18 +65,18 @@ function styleCard(k,v,s){
   return `<button class="t9s${on?" on":""}" data-style="${k}"><div class="th l-${v.layout}" style="--b:${p.bg};--t:${p.tx};--a:${p.ac};--c:${p.card}"><i class="h"></i><i class="t"></i><i class="s"></i><div><i></i><i></i><i></i></div></div><b>${v.n}</b></button>`;
 }
 function pStyle(s){
-  const list=Object.entries(STYLES).filter(([k,v])=>f9==="Todos"||catOf(v)===f9);
+  const list=Object.entries(STYLES);
   const pc=["Todas",...new Set(Object.values(PRESETS).map(p=>p.cat))];
   const pl=Object.entries(PRESETS).filter(([k,p])=>pcat==="Todas"||p.cat===pcat);
-  return head("Estilo","")
-  +`<div class="t9card"><b>Personalizar rápido</b><div class="t9col" style="grid-template-columns:repeat(2,1fr)">${F("Color principal","colors.ac",s.colors.ac,"color")}${F("Fondo","colors.bg",s.colors.bg,"color")}</div>${SEL("Fuente","font",s.font,FN)}${sg("Bordes","radius",s.radius,{recto:"Rectos",suave:"Suaves",redondo:"Redondos"})}</div>`
-  +`<div class="t9seg">${["Todos","Diseñador","Simple","Clásicos"].map(c=>`<button data-f9="${c}" class="${c===f9?"on":""}">${c}</button>`).join("")}</div>`
-  +`<div class="t9g">${list.map(([k,v])=>styleCard(k,v,s)).join("")}</div>`
-  +`<div class="t9h2">Colores</div><div class="t9chips">${pc.map(c=>`<button data-pcat="${c}" class="${c===pcat?"on":""}">${c}</button>`).join("")}</div>`
+  return head("Diseño","Tres pasos: estilo, colores y retoques.")
+  +`<div class="t9h2">1 · Elegí un estilo</div><div class="t9g">${list.map(([k,v])=>styleCard(k,v,s)).join("")}</div>`
+  +`<div class="t9h2">2 · Elegí los colores</div><div class="t9chips">${pc.map(c=>`<button data-pcat="${c}" class="${c===pcat?"on":""}">${c}</button>`).join("")}</div>`
   +`<div class="t9p">${pl.map(([k,p])=>`<button data-preset="${k}" title="${k}" class="${s.colors.bg===p.bg&&s.colors.ac===p.ac?"on":""}"><i style="--b:${p.bg};--t:${p.tx};--a:${p.ac};--a2:${p.ac2}">Aa</i>${k.replace(/_/g," ")}</button>`).join("")}</div>`
-  +`<details class="t9m"><summary>Ajustes finos</summary><div class="t9mb">`
+  +`<div class="t9h2">3 · Retocá lo que quieras</div>`
+  +`<div class="t9card"><div class="t9col" style="grid-template-columns:repeat(2,1fr)">${F("Color principal","colors.ac",s.colors.ac,"color")}${F("Fondo","colors.bg",s.colors.bg,"color")}</div>${SEL("Fuente","font",s.font,FN)}${sg("Bordes","radius",s.radius,{recto:"Rectos",suave:"Suaves",redondo:"Redondos"})}</div>`
+  +`<details class="t9m"><summary>Más opciones</summary><div class="t9mb">`
   +`<div class="f"><span>Estructura</span><div class="t9seg">${Object.entries(LAYOUTS).map(([k,v])=>`<button data-layout="${k}" class="${s.layout===k?"on":""}">${v.n}</button>`).join("")}</div></div>`
-   +`<div class="t9col" style="grid-template-columns:repeat(3,1fr)">${F("Texto","colors.tx",s.colors.tx,"color")}${F("Tarjeta","colors.card",s.colors.card,"color")}${F("Acento 2","colors.ac2",s.colors.ac2,"color")}</div>`
+  +`<div class="t9col" style="grid-template-columns:repeat(3,1fr)">${F("Texto","colors.tx",s.colors.tx,"color")}${F("Tarjeta","colors.card",s.colors.card,"color")}${F("Acento 2","colors.ac2",s.colors.ac2,"color")}</div>`
   +sg("Movimiento","mo",s.mo||"soft",{off:"Sin",soft:"Suave",epic:"Épico"})
   +`</div></details>`;
 }
@@ -91,13 +90,17 @@ function pBrand(s){
 }
 const catList=s=>[...new Set([...(s.cats||[]),...s.productos.map(p=>p.cat).filter(Boolean)])];
 const catSel=(s,i,p)=>`<label class="f"><span>Categoría</span><select data-a="productos" data-i="${i}" data-f="cat"><option value="">Sin categoría</option>${catList(s).map(c=>`<option value="${esc(c)}" ${c===p.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`;
-const catCard=s=>`<div class="t9card"><b>Nueva categoría</b><div class="t9in"><input id="t9catin" placeholder="Ej: Remeras" maxlength="24"><button class="b pri" data-act="catadd">+ Agregar</button></div><small>Cada categoría es un grupo como “${esc(s.prodT||"Colección")}”: agregás los productos adentro.</small></div>`;
+const catCard=s=>`<div class="t9card"><b>Nueva categoría</b><div class="t9in"><input id="t9catin" placeholder="Ej: Remeras" maxlength="24"><button class="b pri" data-act="catadd">+ Agregar</button></div><small>Cada categoría es un grupo: agregás los productos adentro.</small></div>`;
 function pProd(s){
   const n=s.productos.length;
   const row=(p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div>${A("productos",i,"link","Link de pago",p.link,"Opcional")}<div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`;
   const grp=(title,cat,rm)=>{const idx=s.productos.map((p,i)=>[p,i]).filter(x=>(x[0].cat||"")===cat);return `<div class="t9grp"><div class="t9gh"><b>${esc(title)}</b><span>${idx.length} prod.</span>${rm?`<button class="b dng" data-act="catrm" data-c="${esc(cat)}" title="Quitar categoría">✕</button>`:""}</div>${idx.map(x=>row(x[0],x[1])).join("")}<button class="b" data-act="addin" data-c="${esc(cat)}">+ Agregar producto</button></div>`;};
-  return head("Productos","Cada categoría es un grupo. Agregá productos adentro.")+F("Nombre de la sección y del filtro principal","prodT",s.prodT,"text","Ej: Colección")+grp(s.prodT||"Colección","",false)+catList(s).map(c=>grp(c,c,true)).join("")+catCard(s)
-  +`<p class="t9n">Cada producto tiene el botón “Agregar al carrito”. El cliente paga con Mercado Pago y el pedido te llega por WhatsApp.</p>`;
+  const cl=catList(s),loose=s.productos.some(p=>!p.cat);
+  return head("Productos","Creá categorías y poné los productos adentro. En la web se ven separadas.")
+  +catCard(s)
+  +cl.map(c=>grp(c,c,true)).join("")
+  +((loose||!cl.length)?F("Título de esta sección en la web","prodT",s.prodT,"text","Ej: Productos")+grp("Sin categoría","",false):"")
+  +`<p class="t9n">Podés borrar cualquier categoría. Sus productos pasan a “Sin categoría” (no se pierden) y los movés con el selector de cada producto. Las categorías vacías no aparecen en la web.</p>`;
 }
 function pSec(s){
   if(s.order.indexOf("gal")!==s.order.length-1){s.order=s.order.filter(k=>k!=="gal");s.order.push("gal");}
@@ -502,8 +505,8 @@ const _b9=buildSite;
 buildSite=function(s){
   if(s.fab&&s.fab.label!=="WhatsApp")s.fab.label="WhatsApp";
   s.sections.gal=false;
-  const _tx=String(s.marqT||"").trim(),_tk=s.steps==="ticker"?Object.assign({},s,{points:_tx?_tx.split(",").map(x=>x.trim()).filter(Boolean):s.points,sections:Object.assign({},s.sections,{pts:s.marqOn!==false})}):s;
-  const _nl=Object.assign({},_tk,{productos:(_tk.productos||[]).map(p=>Object.assign({},p,{link:""}))});
+  const _tx=String(s.marqT||"").trim(),_s1=(s.layout==="editorial"&&s.steps==="ticker")?Object.assign({},s,{steps:"line"}):s,_tk=_s1.steps==="ticker"?Object.assign({},_s1,{points:_tx?_tx.split(",").map(x=>x.trim()).filter(Boolean):_s1.points,sections:Object.assign({},_s1.sections,{pts:_s1.marqOn!==false})}):_s1;
+  const _nl=Object.assign({},_tk,{prod:(s.layout==="carta"&&(s.prod==="auto"||s.prod==="menu"))?"grid":s.prod,productos:(_tk.productos||[]).map(p=>Object.assign({},p,{link:""}))});
   let ord9=[];
   let h=_b9(_nl);
   try{
@@ -554,7 +557,7 @@ const mi=h.indexOf("animation:mq 32s linear infinite");
   }catch(e){console.error("marq:",e);}
   try{
     h=h.split('style="height:38px;width:auto"').join('style="height:54px;width:auto;max-width:200px;object-fit:contain"');
-    h=h.replace("</body>",()=>PAYCSS+'<style>.ticker .ht::after{content:"•";margin-left:40px;opacity:.85}</style></body>');
+    h=h.replace("</body>",()=>PAYCSS+'<style>.ticker .ht::after{content:"•";margin-left:40px;opacity:.85}section[id^=productos] .card{display:flex;flex-direction:column;height:100%}section[id^=productos] .card>div[style*="padding:16px"]{flex:1;display:flex;flex-direction:column}section[id^=productos] .card>div[style*="padding:16px"]>div:last-child{margin-top:auto}section[id^=productos] .card img{background:var(--cd)}</style></body>');
   }catch(e){console.error("pay css:",e);}
   try{
     const wn=String(s.wa||"").replace(/\D/g,""),ig=String(s.ig||"").replace(/^.*instagram\.com\//i,"").replace(/[^A-Za-z0-9._]/g,"");
