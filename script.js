@@ -2067,7 +2067,26 @@ async function forgotPassword(){
     setAuthMessage("Te enviamos un link a " + email + ". Revisá tu bandeja (y spam).", false, true);
   }catch(e){
     const espera = String(e.message || e).match(/after (\d+) seconds?/i);
-    if(espera) setAuthMessage("Ya te enviamos un link, revisá tu correo (y spam). Podés pedir otro en " + espera[1] + " segundos.", false, true);
+    if(espera){
+      const fin = Date.now() + Number(espera[1]) * 1000;
+      const el = byId("authMsg");
+      let ultimo = "";
+      clearInterval(window.__esperaLink);
+      const contar = () => {
+        // si apareció otro mensaje, se corta el contador
+        if(ultimo && el.textContent !== ultimo){ clearInterval(window.__esperaLink); return; }
+        const s = Math.ceil((fin - Date.now()) / 1000);
+        if(s > 0){
+          ultimo = "No se envió. Podés pedir otro link en " + s + (s === 1 ? " segundo." : " segundos.");
+          setAuthMessage(ultimo, true);
+        }else{
+          clearInterval(window.__esperaLink);
+          setAuthMessage("Ya podés pedir otro link.", false, true);
+        }
+      };
+      contar();
+      window.__esperaLink = setInterval(contar, 1000);
+    }
     else setAuthMessage("No se pudo enviar el email: " + (e.message || e), true);
   }finally{
     btn.disabled = false;
