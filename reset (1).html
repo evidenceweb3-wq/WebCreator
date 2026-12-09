@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Nueva contraseña | TiendaOnline</title>
+<link rel="icon" type="image/png" href="https://i.postimg.cc/9F647Rds/Uno-Carro-(1).png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Montserrat:ital,wght@1,800;1,900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(120% 70% at 50% 110%,#0a1a3d 0%,#05070d 60%);color:#fff;font-family:'Bricolage Grotesque',system-ui,sans-serif}
+.card{width:100%;max-width:420px;background:#03060b;border:1px solid #1b2436;border-radius:26px;padding:28px 26px;text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px}
+.brand img{height:40px}
+.wm{font:italic 900 32px Montserrat,system-ui,sans-serif;letter-spacing:-1px}
+.wm b,h1 b{color:#1e9bff}
+h1{margin:16px 0 10px;font-size:12px;font-weight:800;font-style:italic;letter-spacing:1px}
+.sol{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.sol i{flex:1;height:2px;background:linear-gradient(90deg,transparent,#1e9bff)}
+.sol i:last-child{transform:scaleX(-1)}
+.sol img{width:30px;height:30px}
+label{display:block;text-align:left;margin-bottom:14px}
+label span{display:block;margin-bottom:7px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#8b95ab}
+.pw{position:relative}
+input{width:100%;padding:15px 48px 15px 16px;border:0;border-radius:14px;background:#e9effd;color:#05070d;font:500 16px inherit}
+input:focus{outline:3px solid #1e9bff66}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:#64718c;cursor:pointer}
+.eye svg{width:20px;height:20px;display:block;margin:auto}
+.btn{display:block;width:100%;margin-top:6px;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#1b46ff,#2a86ff 55%,#5ee7ff);color:#fff;font:800 15px 'Bricolage Grotesque',system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}
+#authMsg{min-height:20px;margin:14px 0;font-size:13px;font-weight:700;color:#7fd4ff}
+.link{font-size:13px;font-weight:700;color:#7fd4ff;text-decoration:none}
+#done{display:none}
+</style>
+</head>
+<body>
+
+<main class="card">
+    <div class="brand">
+      <img src="https://i.postimg.cc/XqVjWDq6/Dos-A-(1).gif" alt="TiendaOnline">
+      <span class="wm">Tienda<b>Online</b></span>
+    </div>
+    <h1>CREÁ TU <b>NUEVA CONTRASEÑA.</b></h1>
+    <div class="sol"><i></i><img src="https://i.postimg.cc/0QwswfpF/Sol-De-Mayo.png" alt="Sol de Mayo"><i></i></div>
+
+    <form id="form" novalidate>
+      <label><span>Nueva contraseña</span>
+        <div class="pw">
+          <input id="p1" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+          <button type="button" class="eye" data-for="p1" aria-label="Mostrar contraseña"></button>
+        </div>
+      </label>
+      <label><span>Confirmá la contraseña</span>
+        <div class="pw">
+          <input id="p2" type="password" placeholder="Repetí la contraseña" autocomplete="new-password">
+          <button type="button" class="eye" data-for="p2" aria-label="Mostrar contraseña"></button>
+        </div>
+      </label>
+      <button type="submit" class="btn" id="save">Guardar contraseña</button>
+    </form>
+
+    <a class="btn" id="done" href="/">Iniciar sesión</a>
+
+    <div id="authMsg" aria-live="polite"></div>
+    <a class="link" id="back" href="/">Volver al inicio</a>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  const SUPABASE_URL = "https://xlmcfasawbsrblwtxrgb.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ywKS0a9KCBfEjFjErpJwpA_I6kLVSjZ"; // clave pública (la de script.js)
+
+  const $ = id => document.getElementById(id);
+  const say = t => { $("authMsg").textContent = t; };
+
+  const eye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  document.querySelectorAll(".eye").forEach(b => {
+    b.innerHTML = eye;
+    b.onclick = () => {
+      const i = $(b.dataset.for);
+      i.type = i.type === "password" ? "text" : "password";
+    };
+  });
+
+  const q = new URLSearchParams(location.search);
+  const token = q.get("token_hash");
+  history.replaceState(null, "", location.pathname);
+
+  if (!token || q.get("type") !== "recovery") {
+    $("form").style.display = "none";
+    say("El enlace no es válido. Pedí uno nuevo desde «¿Olvidaste tu contraseña?».");
+    return;
+  }
+
+  // Cliente aparte: no toca la sesión del editor
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+  });
+  let verified = false;
+
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const a = $("p1").value, b = $("p2").value;
+    if (a.length < 6) return say("La contraseña debe tener al menos 6 caracteres.");
+    if (a !== b) return say("Las contraseñas no coinciden.");
+
+    $("save").disabled = true;
+    say("Guardando…");
+    try {
+      // El token se usa recién al tocar el botón
+      if (!verified) {
+        const { error } = await sb.auth.verifyOtp({ token_hash: token, type: "recovery" });
+        if (error) {
+          say("El enlace venció o ya fue usado. Pedí uno nuevo.");
+          $("save").disabled = false;
+          return;
+        }
+        verified = true;
+      }
+      const { error } = await sb.auth.updateUser({ password: a });
+      if (error) throw error;
+
+      $("form").style.display = "none";
+      $("back").style.display = "none";
+      $("done").style.display = "block";
+      say("¡Listo! Tu contraseña se actualizó.");
+    } catch (err) {
+      say(err && err.code === "same_password"
+        ? "Usá una contraseña distinta a la anterior."
+        : "No se pudo guardar. Probá de nuevo.");
+      $("save").disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
