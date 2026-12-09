@@ -626,9 +626,9 @@ function setCloudStatus(message,isError=false){
   const el=document.getElementById("cloudStatus");
   if(el){el.textContent=message;el.className="status"+(isError?" err":" ok");}
 }
-function setAuthMessage(message,isError=false){
+function setAuthMessage(message,isError=false,isOk=false){
   const el=document.getElementById("authMsg");
-  if(el){el.textContent=message;el.className=isError?"err":"";}
+  if(el){el.textContent=message;el.className=isError?"err":"";el.style.color=isOk?"#16c784":"";}
 }
 function showAuth(show){
   if(show)document.documentElement.classList.remove("has-session");
@@ -2045,14 +2045,31 @@ async function forgotPassword(){
   const email = composeEmail();
   if(!email){ setAuthMessage("Ingresá tu email primero.", true); return; }
   if(!supabaseClient){ setAuthMessage("Esperando conexión con el servidor…", true); return; }
+
+  // Spinner en el botón
+  const btn = byId("bForgot");
+  if(btn.disabled) return;
+  const texto = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Enviando… ";
+  const spin = document.createElement("span");
+  spin.style.cssText = "display:inline-block;width:12px;height:12px;vertical-align:-2px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%";
+  spin.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{duration:700,iterations:Infinity});
+  btn.appendChild(spin);
+  const minimo = new Promise(r => setTimeout(r, 700)); // para que siempre se vea
+
   try{
     const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin + window.location.pathname
     });
+    await minimo;
     if(error) throw error;
-    setAuthMessage("Te enviamos un link a " + email + ". Revisá tu bandeja (y spam).");
+    setAuthMessage("Te enviamos un link a " + email + ". Revisá tu bandeja (y spam).", false, true);
   }catch(e){
     setAuthMessage("No se pudo enviar el email: " + (e.message || e), true);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = texto;
   }
 }
 
