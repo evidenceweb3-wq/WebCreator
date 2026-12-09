@@ -2066,7 +2066,9 @@ async function forgotPassword(){
     if(error) throw error;
     setAuthMessage("Te enviamos un link a " + email + ". Revisá tu bandeja (y spam).", false, true);
   }catch(e){
-    setAuthMessage("No se pudo enviar el email: " + (e.message || e), true);
+    const espera = String(e.message || e).match(/after (\d+) seconds?/i);
+    if(espera) setAuthMessage("Ya te enviamos un link, revisá tu correo (y spam). Podés pedir otro en " + espera[1] + " segundos.", false, true);
+    else setAuthMessage("No se pudo enviar el email: " + (e.message || e), true);
   }finally{
     btn.disabled = false;
     btn.textContent = texto;
