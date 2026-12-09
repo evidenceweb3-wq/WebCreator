@@ -33,6 +33,8 @@ input:focus{outline:3px solid #1e9bff66}
 #authMsg{min-height:20px;margin:14px 0;font-size:13px;font-weight:700;color:#7fd4ff}
 .link{font-size:13px;font-weight:700;color:#7fd4ff;text-decoration:none}
 #done{display:none}
+#match{display:block;text-align:left;margin:-6px 0 10px;font-size:12px;font-weight:700}
+#match:empty{display:none}
 </style>
 </head>
 <body>
@@ -58,6 +60,7 @@ input:focus{outline:3px solid #1e9bff66}
           <button type="button" class="eye" data-for="p2" aria-label="Mostrar contraseña"></button>
         </div>
       </label>
+      <small id="match" aria-live="polite"></small>
       <button type="submit" class="btn" id="save">Guardar contraseña</button>
     </form>
 
@@ -84,6 +87,16 @@ input:focus{outline:3px solid #1e9bff66}
       i.type = i.type === "password" ? "text" : "password";
     };
   });
+
+  // Aviso en vivo de coincidencia, igual que al crear la cuenta
+  const updateMatch = () => {
+    const a = $("p1").value, b = $("p2").value, m = $("match");
+    say("");
+    if (!b) { m.textContent = ""; return; }
+    m.textContent = a === b ? "✓ Las contraseñas coinciden" : "✕ Las contraseñas no coinciden";
+    m.style.color = a === b ? "#16c784" : "#ff5252";
+  };
+  $("p1").oninput = $("p2").oninput = updateMatch;
 
   const q = new URLSearchParams(location.search);
   const token = q.get("token_hash");
