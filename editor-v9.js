@@ -467,7 +467,7 @@ function __cat(cats,all){
       function busy(t){w.setAttribute("data-busy","1");w.style.opacity=".9";w.style.cursor="wait";w.innerHTML='<span class="wcsp"></span>'+t;}
       function idle(){w.removeAttribute("data-busy");w.style.opacity="";w.style.cursor="";w.innerHTML=old;}
       msg("");busy("Procesando…");
-      fetch(c.fn,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({store_id:c.sid,items:cart.map(function(x){return {index:x.i,qty:x.q};}),buyer:{name:buyer}})})
+      fetch(c.fn,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({store_id:c.sid,items:cart.map(function(x){return {index:x.i,qty:x.q,n:(c.items[x.i]||{}).n};}),buyer:{name:buyer}})})
       .then(function(r){return r.json();})
       .then(function(j){
         if(j.init_point){
