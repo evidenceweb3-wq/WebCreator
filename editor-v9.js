@@ -53,7 +53,7 @@ const IC={
  pub:'<path d="M12 3c4 2 6 6 6 10l-3 3H9l-3-3c0-4 2-8 6-10zM9 16l-2 5 5-2M15 16l2 5-5-2"/><circle cx="12" cy="10" r="1.5"/>'
 };
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
-const NAV=[["style","Estilo"],["brand","Marca"],["prod","Productos"],["sec","Secciones"],["contact","Contacto"],["pay","Pagos"],["pub","Publicar"]];
+const NAV=[["style","Estilo"],["brand","Marca"],["prod","Productos"],["sec","Secciones"],["contact","Contacto"],["pay","Pagos"],["orders","Pedidos"],["pub","Publicar"]];
 const head=(t,d)=>'<div class="t9h">'+t+(d?'<small>'+d+'</small>':'')+'</div>';
 const sg=(l,k,v,o)=>`<div class="f"><span>${l}</span><div class="t9seg">${Object.entries(o).map(([a,b])=>`<button data-set="${k}|${a}" class="${a===v?"on":""}">${b}</button>`).join("")}</div></div>`;
 const FN=Object.fromEntries(Object.entries(FONTS).map(([k,v])=>[k,v.n.split(" (")[0]]));
@@ -137,6 +137,147 @@ function pPay(s){
   +`<div class="t9card${on?" on":""}"><div class="t9mp"><span class="t9logo"><img src="${MP_LOGO_URL}" alt="Mercado Pago"></span><div><b>${!k?"Verificando…":on?"Cuenta conectada":"Cuenta sin conectar"}</b><small>${on?"ID de vendedor: "+esc(mp9.id):"Autorizá a TiendaOnline a cobrar por vos. No compartís tus claves."}</small></div></div>${on?`<button class="b dng" data-act="mpoff">Desconectar</button>`:`<button class="b mpb" data-act="mpon">Conectar con Mercado Pago</button>`}</div>`
   +`<div class="t9card">${TOG("Mostrar medios de pago en el pie de la web","showPayFooter",s.showPayFooter!==false)}<p class="t9n">Visa, Mastercard, American Express, Naranja X, Maestro, Pago Fácil y Rapipago.</p></div>`;
 }
+   /* ---------- PANEL PEDIDOS ---------- */
+let ordersCache = null;
+let ordersLoading = false;
+let ordersRealtime = null;
+
+function pOrders(s){
+  if(!supabaseClient || !cloudStoreId){
+    return head("Pedidos","Esperá a que cargue la tienda…");
+  }
+  if(ordersCache === null && !ordersLoading){
+    ordersLoading = true;
+    supabaseClient.from("wb_cart_orders").select("*")
+      .eq("store_id", cloudStoreId)
+      .order("created_at", { ascending: false })
+      .limit(200)
+      .then(({ data, error }) => {
+        ordersCache = error ? [] : (data || []);
+        ordersLoading = false;
+        if(v9 === "orders") renderPanel();
+      });
+  }
+  if(!ordersRealtime){
+    ordersRealtime = supabaseClient.channel("orders-" + cloudStoreId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "wb_cart_orders", filter: "store_id=eq." + cloudStoreId }, () => {
+        ordersCache = null;
+        if(v9 === "orders") renderPanel();
+      })
+      .subscribe();
+  }
+  if(ordersCache === null){
+    return head("Pedidos","Cargando…");
+  }
+  const orders = ordersCache;
+  const paidOrders = orders.filter(o => o.status === "paid");
+  const pendingOrders = orders.filter(o => o.status === "pending");
+  const now = new Date();
+  const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const weekAgo = new Date(now.getTime() - 7*24*60*60*1000);
+  const sum = (arr, f) => arr.reduce((a, o) => a + (Number(f(o)) || 0), 0);
+  const totalAll = sum(paidOrders, o => o.total);
+  const totalMonth = sum(paidOrders.filter(o => o.paid_at && new Date(o.paid_at) >= startMonth), o => o.total);
+  const totalWeek = sum(paidOrders.filter(o => o.paid_at && new Date(o.paid_at) >= weekAgo), o => o.total);
+  const money = n => "$" + Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
+  const fd = d => d ? new Date(d).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+
+  const statBox = (label, value, sub) => `
+    <div class="t9card" style="padding:14px;text-align:center">
+      <div style="font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em">${label}</div>
+      <div style="font-size:22px;font-weight:800;margin:4px 0">${value}</div>
+      ${sub ? `<div style="font-size:11px;color:var(--mut)">${sub}</div>` : ""}
+    </div>`;
+
+  const FSTATUS = {
+    new:      { l: "Nuevo",      c: "#f5a623", icon: "🆕" },
+    preparing:{ l: "Preparando", c: "#009ee3", icon: "📦" },
+    shipped:  { l: "Enviado",    c: "#6c7bff", icon: "🚚" },
+    delivered:{ l: "Entregado",  c: "#16c784", icon: "✅" },
+    cancelled:{ l: "Cancelado",  c: "#ff5c6e", icon: "✕"  }
+  };
+
+  const rowOrder = (o) => {
+    const isPaid = o.status === "paid";
+    const items = Array.isArray(o.items) ? o.items : [];
+    const itemsTxt = items.map(it => it.q + "× " + esc(it.n || "?")).join(", ");
+    const fs = FSTATUS[o.fulfillment_status || "new"] || FSTATUS.new;
+    const method = o.delivery_method === "pickup" ? "Retiro" : "Envío";
+    return `<details class="t9r2" style="margin-bottom:6px">
+      <summary style="min-height:auto;padding:10px 12px">
+        <div class="t9th" style="background:${isPaid ? fs.c : '#999'}">${isPaid ? fs.icon : "⏳"}</div>
+        <div class="nm">
+          <b>${esc(o.buyer || "Sin nombre")} · ${money(o.total)} ${o.currency || "ARS"}</b>
+          <span>${fd(o.paid_at || o.created_at)} · ${items.length} ítem${items.length === 1 ? "" : "s"} · ${method}</span>
+        </div>
+      </summary>
+      <div class="bd" style="gap:8px">
+        <div style="font-size:12px;color:var(--mut)">${esc(itemsTxt.slice(0, 200))}</div>
+        <div style="font-size:12px;display:flex;flex-direction:column;gap:4px;padding:8px;background:var(--bg3);border-radius:8px">
+          ${o.buyer_email ? `<div>📧 ${esc(o.buyer_email)}</div>` : ""}
+          ${o.buyer_phone ? `<div>📱 ${esc(o.buyer_phone)}</div>` : ""}
+          ${o.delivery_method === "delivery" && o.delivery_address ? `<div>📍 ${esc(o.delivery_address)}</div>` : (o.delivery_method === "pickup" ? `<div>🏪 Retira en el local</div>` : "")}
+          ${o.notes ? `<div>📝 ${esc(o.notes)}</div>` : ""}
+        </div>
+        ${isPaid ? `<div class="t9act" style="gap:4px;flex-wrap:wrap">
+          <span style="font-size:11px;color:var(--mut);margin-right:4px">Estado:</span>
+          ${Object.entries(FSTATUS).map(([k,v]) => `<button class="b" style="padding:4px 8px;font-size:11px;${o.fulfillment_status === k ? `background:${v.c};color:#fff` : ''}" data-order-fs="${esc(o.id)}|${k}">${v.icon} ${v.l}</button>`).join("")}
+        </div>` : ""}
+        <div class="t9act" style="gap:6px">
+          <button class="b" data-order-copy="${esc(o.id)}">📋 Copiar texto</button>
+          ${o.payment_id ? `<span style="font-size:11px;color:var(--mut)">ID MP: ${esc(o.payment_id)}</span>` : ""}
+        </div>
+      </div>
+    </details>`;
+  };
+
+  return head("Pedidos","Ventas con Mercado Pago. Se actualiza en vivo.")
+    + `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px">
+        ${statBox("Facturado total", money(totalAll), paidOrders.length + " pedido" + (paidOrders.length === 1 ? "" : "s"))}
+        ${statBox("Este mes", money(totalMonth), now.toLocaleDateString("es-AR", { month: "long" }))}
+        ${statBox("Últimos 7 días", money(totalWeek))}
+        ${statBox("Pendientes", String(pendingOrders.length), pendingOrders.length > 0 ? "esperando pago" : "todo al día")}
+      </div>`
+    + (orders.length === 0
+      ? `<div class="t9card" style="text-align:center;padding:32px 20px;color:var(--mut)">
+          Todavía no tenés pedidos. Cuando alguien compre en tu tienda, aparece acá.
+        </div>`
+      : `<div class="t9h2" style="margin-top:8px">Últimos ${orders.length} pedidos</div>
+         <div style="display:flex;flex-direction:column;gap:4px">${orders.map(rowOrder).join("")}</div>`)
+    + `<p class="t9n">Los pedidos pagados también llegan a tu WhatsApp cuando el cliente completa la compra.</p>`;
+}
+
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-order-copy]");
+  if(!b) return;
+  const id = b.dataset.orderCopy;
+  const order = (ordersCache || []).find(o => o.id === id);
+  if(!order || !order.text) return;
+  try {
+    navigator.clipboard.writeText(order.text);
+    if(typeof UIToast === "function") UIToast("Texto copiado", "ok");
+  } catch(e) {}
+});
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-order-fs]");
+  if(!b) return;
+  const [id, fs] = b.dataset.orderFs.split("|");
+  if(!id || !fs) return;
+  try {
+    const { error } = await supabaseClient
+      .from("wb_cart_orders")
+      .update({ fulfillment_status: fs })
+      .eq("id", id);
+    if(error){ if(typeof UIToast === "function") UIToast("No se pudo cambiar: " + error.message, "err"); return; }
+    if(typeof UIToast === "function") UIToast("Estado actualizado", "ok");
+    ordersCache = null;
+    if(v9 === "orders") renderPanel();
+  } catch(e) {
+    if(typeof UIToast === "function") UIToast("Error de conexión", "err");
+  }
+});
+
 function pPub(s){
   const p=s.pub;
   return head("Publicar","Tu web online con un click.")
@@ -169,7 +310,7 @@ renderPanel=function(){
   // Bloquea paneles de edición si el plan está suspendido.
   // Excepciones: 'pay' (para renovar) y 'pub' (para ver estado).
   if(window.currentPlanAccess && window.currentPlanAccess.can_write === false
-     && key !== "pay" && key !== "pub"){
+     && key !== "pay" && key !== "pub" && key !== "orders"){
     p.scrollTop = 0;
     p.innerHTML='<div class="t9h">🔒 Plan suspendido</div>'
       +'<div class="t9card" style="text-align:center;padding:32px 20px">'
@@ -184,7 +325,7 @@ renderPanel=function(){
 
   let h="";
   try{
-    h=key==="style"?pStyle(s):key==="brand"?pBrand(s):key==="prod"?pProd(s):key==="sec"?(arg?pSecEd(s,arg):pSec(s)):key==="contact"?pContact(s):key==="pay"?pPay(s):pPub(s);
+    h=key==="style"?pStyle(s):key==="brand"?pBrand(s):key==="prod"?pProd(s):key==="sec"?(arg?pSecEd(s,arg):pSec(s)):key==="contact"?pContact(s):key==="pay"?pPay(s):key==="orders"?pOrders(s):pPub(s);
   }catch(e){console.error("editor-v9 panel:",e);h='<p class="t9n">No se pudo mostrar este panel.</p>';}
   p.innerHTML=h;p.scrollTop=sc;
   if(key==="pay")mpLoad();
@@ -452,7 +593,21 @@ function __cat(cats,all){
     d.body.classList.add("wc-hh");
   }
   var ov=d.createElement("div");ov.id="wc-ov";
-  ov.innerHTML='<div id="wc-dr"><div class="wc-h"><span>Tu carrito</span><button class="wc-x" data-wc="close">×</button></div><div id="wc-list"></div><div class="wc-f"><input id="wc-name" placeholder="Tu nombre" autocomplete="name"><div class="wc-t"><span>Total</span><span id="wc-tot"></span></div><div class="wc-m" id="wc-msg"></div><button class="wcb mp" data-wc="pay">Pagar con Mercado Pago</button>'+(c.wa?'<button class="wcb wa" data-wc="wa">Pedir por WhatsApp</button>':'')+'</div></div>';
+  ov.innerHTML='<div id="wc-dr"><div class="wc-h"><span>Tu carrito</span><button class="wc-x" data-wc="close">×</button></div><div id="wc-list"></div><div class="wc-f">'
+    +'<input id="wc-name" placeholder="Tu nombre *" autocomplete="name">'
+    +'<input id="wc-email" type="email" placeholder="Email *" autocomplete="email">'
+    +'<input id="wc-phone" type="tel" placeholder="Teléfono (opcional)" autocomplete="tel">'
+    +'<select id="wc-method" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font-size:15px">'
+      +'<option value="delivery">Envío a domicilio</option>'
+      +'<option value="pickup">Retiro en el local</option>'
+    +'</select>'
+    +'<input id="wc-address" placeholder="Dirección de envío *" autocomplete="street-address">'
+    +'<input id="wc-notes" placeholder="Notas (opcional)" maxlength="500">'
+    +'<div class="wc-t"><span>Total</span><span id="wc-tot"></span></div>'
+    +'<div class="wc-m" id="wc-msg"></div>'
+    +'<button class="wcb mp" data-wc="pay">Pagar con Mercado Pago</button>'
+    +(c.wa?'<button class="wcb wa" data-wc="wa">Pedir por WhatsApp</button>':'')
+    +'</div></div>';
   d.body.appendChild(ov);
   function msg(t){d.getElementById("wc-msg").textContent=t||"";}
   function render(){
@@ -465,7 +620,18 @@ function __cat(cats,all){
     var t=(paid?"¡Hola! Ya pagué mi pedido en ":"¡Hola! Quiero hacer este pedido en ")+c.name+(paid?" por Mercado Pago:":":")+"\n\n";
     cart.forEach(function(x){var it=c.items[x.i];t+="• "+x.q+" x "+it.n+" - "+it.p+"\n";});
     t+="\nTotal: "+money(total());
-    if(buyer)t+="\nNombre: "+buyer;
+    if(buyer)t+="\n\nDatos del cliente:";
+    if(buyer)t+="\n• Nombre: "+buyer;
+    var eF=(d.getElementById("wc-email")||{}).value||"";
+    var pF=(d.getElementById("wc-phone")||{}).value||"";
+    var mF=(d.getElementById("wc-method")||{}).value||"delivery";
+    var aF=(d.getElementById("wc-address")||{}).value||"";
+    var nF=(d.getElementById("wc-notes")||{}).value||"";
+    if(eF)t+="\n• Email: "+eF;
+    if(pF)t+="\n• Teléfono: "+pF;
+    if(mF==="delivery"&&aF)t+="\n• Dirección: "+aF;
+    else if(mF==="pickup")t+="\n• Retira en el local";
+    if(nF)t+="\n• Notas: "+nF;
     return t;
   }
   function openWA(t){window.open("https://wa.me/"+c.wa+"?text="+encodeURIComponent(t),"_blank");}
@@ -494,9 +660,17 @@ function __cat(cats,all){
     else if(p[0]==="dec"){cart[k].q--;if(cart[k].q<1)cart.splice(k,1);save(true);render();}
     else if(p[0]==="wa"){buyer=d.getElementById("wc-name").value.trim();if(!cart.length)return;if(!buyer){msg("Escribí tu nombre");return;}openWA(orderTxt(false));}
     else if(p[0]==="pay"){
-      buyer=d.getElementById("wc-name").value.trim();
+      var nameV=(d.getElementById("wc-name").value||"").trim();
+      var emailV=(d.getElementById("wc-email").value||"").trim();
+      var phoneV=(d.getElementById("wc-phone").value||"").replace(/\D/g,"");
+      var methodV=(d.getElementById("wc-method")||{}).value||"delivery";
+      var addrV=(d.getElementById("wc-address").value||"").trim();
+      var notesV=(d.getElementById("wc-notes").value||"").trim();
+      buyer=nameV;
       if(!cart.length)return;
-      if(!buyer){msg("Escribí tu nombre");return;}
+      if(!nameV){msg("Escribí tu nombre");return;}
+      if(!emailV || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailV)){msg("Email inválido");return;}
+      if(methodV==="delivery" && !addrV){msg("Escribí la dirección de envío");return;}
       if(w.getAttribute("data-busy"))return;
       if(w._lastClickAt && Date.now() - w._lastClickAt < 8000){
         msg("Esperá unos segundos antes de reintentar.");
@@ -512,7 +686,15 @@ function __cat(cats,all){
       function busy(t){w.setAttribute("data-busy","1");w.style.opacity=".9";w.style.cursor="wait";w.innerHTML='<span class="wcsp"></span>'+t;}
       function idle(){w.removeAttribute("data-busy");w.style.opacity="";w.style.cursor="";w.innerHTML=old;}
       msg("");busy("Procesando…");
-      fetch(c.fn,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({store_id:c.sid,items:cart.map(function(x){return {index:x.i,qty:x.q,n:(c.items[x.i]||{}).n};}),buyer:{name:buyer},idempotency_key:idemKey})})
+      fetch(c.fn,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+        store_id:c.sid,
+        items:cart.map(function(x){return {index:x.i,qty:x.q,n:(c.items[x.i]||{}).n};}),
+        buyer:{name:nameV,email:emailV,phone:phoneV},
+        delivery_method:methodV,
+        delivery_address:methodV==="delivery"?addrV:"",
+        notes:notesV,
+        idempotency_key:idemKey
+      })})
       .then(function(r){return r.json();})
       .then(function(j){
         if(j.init_point){
@@ -525,6 +707,17 @@ function __cat(cats,all){
       .catch(function(){msg("Error de conexión");idle();});
     }
   });
+        (function(){
+    var methodSel = d.getElementById("wc-method");
+    var addrInput = d.getElementById("wc-address");
+    if(!methodSel || !addrInput) return;
+    var syncAddr = function(){
+      addrInput.style.display = methodSel.value === "delivery" ? "" : "none";
+    };
+    methodSel.addEventListener("change", syncAddr);
+    syncAddr();
+  })();
+
     /* Vuelta de Mercado Pago: el servidor verifica el pago antes de mostrar nada */
   try{
     var q=new URLSearchParams(window.__wbq||location.search),s2=q.get("status")||q.get("collection_status");
