@@ -428,98 +428,117 @@ document.getElementById('bPlans').addEventListener('click', function () {
 </script>
     <script>
 (function(){
-  const bar=document.getElementById("planBar");
-  const f=d=>{
-    const x=new Date(d);
-    const o={day:"numeric",month:"long"};
-    if(x.getFullYear()!==new Date().getFullYear())o.year="numeric";
-    return x.toLocaleDateString("es-AR",o);
+  const bar = document.getElementById("planBar");
+  const f = d => {
+    const x = new Date(d);
+    const o = { day: "numeric", month: "long" };
+    if (x.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
+    return x.toLocaleDateString("es-AR", o);
   };
-  let last=null,seq=0;
-  function clear(){bar.textContent="";bar.hidden=true;}
+  const style = {
+    draft:     { bg: "#0d1c3c", fg: "#5ee7ff" },
+    trial:     { bg: "#0d1c3c", fg: "#5ee7ff" },
+    active:    { bg: "#0d1c3c", fg: "#5ee7ff" },
+    grace:     { bg: "#7a2e00", fg: "#ffd08a" },
+    suspended: { bg: "#7a0016", fg: "#ffd7dc" },
+  };
+  let last = null, seq = 0;
+
+  function clear(){ bar.textContent = ""; bar.hidden = true; }
+
   async function upd(){
-    const sid=(typeof cloudStoreId!=="undefined")?cloudStoreId:null;
-    if(!sid||typeof supabaseClient==="undefined"||!supabaseClient){clear();return;}
-    const my=++seq;
-    try{
-      const {data:a}=await supabaseClient.rpc("wb_plan_access",{p_store_id:sid});
-      if(my!==seq||sid!==cloudStoreId)return;
-      if(!a||!a.state||a.state==="forbidden"){clear();return;}
-      let t="";
-      if(a.state==="trial")t="Prueba gratis: te quedan "+a.days_left+(a.days_left===1?" día":" días")+" · Elegir plan";
-      else if(a.state==="unpublished")t="Tenés 7 días de prueba gratis al publicar tu tienda · Elegir plan";
-      else if(a.state==="expired")t="Tu prueba terminó · Elegir plan";
-      else if(a.state==="active")t="Plan "+a.plan+" activo"+(a.ends_at?" · hasta el "+f(a.ends_at):"");
-      bar.textContent=t;bar.hidden=!t;
-    }catch(e){if(my===seq)clear();}
+    const sid = (typeof cloudStoreId !== "undefined") ? cloudStoreId : null;
+    if (!sid || typeof supabaseClient === "undefined" || !supabaseClient) { clear(); return; }
+    const my = ++seq;
+    try {
+      const { data: a } = await supabaseClient.rpc("wb_plan_access", { p_store_id: sid });
+      if (my !== seq || sid !== cloudStoreId) return;
+      if (!a || !a.state || a.state === "forbidden") { clear(); return; }
+
+      window.currentPlanAccess = a;
+      
+      let t = "";
+      if (a.state === "trial") {
+        t = "Prueba gratis: te quedan " + a.days_left + (a.days_left === 1 ? " día" : " días") + " · Elegir plan";
+      } else if (a.state === "draft") {
+        t = "Tenés 7 días de prueba gratis al publicar tu tienda · Elegir plan";
+      } else if (a.state === "grace") {
+        t = "⚠️ Tu plan venció · Se suspende el " + f(a.grace_until) + " · Renovar ahora";
+      } else if (a.state === "suspended") {
+        t = "🔒 Tu plan está suspendido · Elegí un plan para reactivar";
+      } else if (a.state === "active") {
+        t = "Plan " + a.plan + " activo" + (a.ends_at ? " · hasta el " + f(a.ends_at) : "");
+      }
+
+      const s = style[a.state] || style.active;
+      bar.style.background = s.bg;
+      bar.style.color = s.fg;
+      bar.textContent = t;
+      bar.hidden = !t;
+    } catch (e) { if (my === seq) clear(); }
   }
-  window.refreshPlanBar=upd;
-  bar.addEventListener("click",()=>document.getElementById("bPlans").click());
-  document.getElementById("bPub").addEventListener("click",()=>setTimeout(upd,4000));
-  setInterval(()=>{
-    const sid=(typeof cloudStoreId!=="undefined")?cloudStoreId:null;
-    if(sid!==last){last=sid;seq++;clear();if(sid)upd();}
-  },300);
-  setInterval(upd,15000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd();});
-  window.addEventListener("focus",upd);
 
-  // Realtime: se actualiza apenas cambia la suscripción de la tienda
-  let ch=null,chSid=null;
-  setInterval(()=>{
-    const sid=(typeof cloudStoreId!=="undefined")?cloudStoreId:null;
-    if(sid===chSid||typeof supabaseClient==="undefined"||!supabaseClient)return;
-    if(ch){try{supabaseClient.removeChannel(ch);}catch(e){} ch=null;}
-    chSid=sid;
-    if(!sid)return;
-    ch=supabaseClient.channel("plan-"+sid)
-      .on("postgres_changes",{event:"*",schema:"public",table:"wb_subscriptions",filter:"store_id=eq."+sid},()=>upd())
+  window.refreshPlanBar = upd;
+  bar.addEventListener("click", () => document.getElementById("bPlans").click());
+  document.getElementById("bPub").addEventListener("click", () => setTimeout(upd, 4000));
+
+  setInterval(() => {
+    const sid = (typeof cloudStoreId !== "undefined") ? cloudStoreId : null;
+    if (sid !== last) { last = sid; seq++; clear(); if (sid) upd(); }
+  }, 300);
+  setInterval(upd, 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) upd(); });
+  window.addEventListener("focus", upd);
+
+  // Realtime
+  let ch = null, chSid = null;
+  setInterval(() => {
+    const sid = (typeof cloudStoreId !== "undefined") ? cloudStoreId : null;
+    if (sid === chSid || typeof supabaseClient === "undefined" || !supabaseClient) return;
+    if (ch) { try { supabaseClient.removeChannel(ch); } catch (e) {} ch = null; }
+    chSid = sid;
+    if (!sid) return;
+    ch = supabaseClient.channel("plan-" + sid)
+      .on("postgres_changes", { event: "*", schema: "public", table: "wb_subscriptions", filter: "store_id=eq." + sid }, () => upd())
       .subscribe();
-  },1000);
+  }, 1000);
 
-  // ===== Aviso al volver de Mercado Pago =====
+  // Aviso al volver de Mercado Pago (idéntico al original)
   (function(){
-    const q=new URLSearchParams(location.search);
-    const pago=q.get("pago");
-    if(!pago)return;
-
-    const box=document.createElement("div");
-    box.style.cssText="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:14px 20px;border-radius:12px;font:700 15px system-ui,sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);cursor:pointer";
-    const show=(txt,bg,fg)=>{box.textContent=txt;box.style.background=bg;box.style.color=fg||"#fff";if(!box.parentNode)document.body.appendChild(box);};
-    box.onclick=()=>box.remove();
-
-    // limpiar la URL (queda solo ?store=...)
+    const q = new URLSearchParams(location.search);
+    const pago = q.get("pago");
+    if (!pago) return;
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:14px 20px;border-radius:12px;font:700 15px system-ui,sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);cursor:pointer";
+    const show = (txt, bg, fg) => { box.textContent = txt; box.style.background = bg; box.style.color = fg || "#fff"; if (!box.parentNode) document.body.appendChild(box); };
+    box.onclick = () => box.remove();
     q.delete("pago");
-    history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
-
-    if(pago==="error"){show("❌ El pago no se completó. Podés intentarlo de nuevo desde ⭐ Plan.","#b3261e");return;}
-
-    show(pago==="pending"?"⏳ Pago pendiente. Te avisamos cuando se acredite…":"⏳ Confirmando tu pago…","#0d1c3c","#5ee7ff");
-
-    let n=0;
-    const t=setInterval(async()=>{
+    history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+    if (pago === "error") { show("❌ El pago no se completó. Podés intentarlo de nuevo desde ⭐ Plan.", "#b3261e"); return; }
+    show(pago === "pending" ? "⏳ Pago pendiente. Te avisamos cuando se acredite…" : "⏳ Confirmando tu pago…", "#0d1c3c", "#5ee7ff");
+    let n = 0;
+    const t = setInterval(async () => {
       n++;
-      const sid=(typeof cloudStoreId!=="undefined")?cloudStoreId:null;
-      if(sid&&typeof supabaseClient!=="undefined"&&supabaseClient){
-        try{
-          const {data:a}=await supabaseClient.rpc("wb_plan_access",{p_store_id:sid});
-          if(a&&a.state==="active"){
-            clearInterval(t);
-            upd();
-            show("✅ ¡Pago aprobado! Plan "+a.plan+" activo"+(a.ends_at?" hasta el "+f(a.ends_at):""),"#16c784","#04210f");
-            setTimeout(()=>box.remove(),10000);
+      const sid = (typeof cloudStoreId !== "undefined") ? cloudStoreId : null;
+      if (sid && typeof supabaseClient !== "undefined" && supabaseClient) {
+        try {
+          const { data: a } = await supabaseClient.rpc("wb_plan_access", { p_store_id: sid });
+          if (a && a.state === "active") {
+            clearInterval(t); upd();
+            show("✅ ¡Pago aprobado! Plan " + a.plan + " activo" + (a.ends_at ? " hasta el " + f(a.ends_at) : ""), "#16c784", "#04210f");
+            setTimeout(() => box.remove(), 10000);
             return;
           }
-        }catch(e){}
+        } catch (e) {}
       }
-      if(n>=20){
+      if (n >= 20) {
         clearInterval(t);
-        show(pago==="pending"
-          ?"⏳ Tu pago está pendiente. Se activará el plan apenas se acredite."
-          :"✅ Recibimos tu pago. El plan se activará en unos minutos.","#0d1c3c","#5ee7ff");
-        setTimeout(()=>box.remove(),15000);
+        show(pago === "pending"
+          ? "⏳ Tu pago está pendiente. Se activará el plan apenas se acredite."
+          : "✅ Recibimos tu pago. El plan se activará en unos minutos.", "#0d1c3c", "#5ee7ff");
+        setTimeout(() => box.remove(), 15000);
       }
-    },3000);
+    }, 3000);
   })();
 })();
 </script>
