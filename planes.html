@@ -154,18 +154,27 @@ const btns=[...document.querySelectorAll("[data-plan]")];
 let storeId=null;
 
 function paint(a){
-  if(a.state==="unpublished")a={state:"trial",days_left:7,ends_at:new Date(Date.now()+7*86400000).toISOString()};
+  // draft: nunca publicó, tiene 7 días disponibles al publicar
+  if(a.state==="draft"){a={state:"trial",days_left:7,ends_at:null};}
   btns.forEach(b=>{
     const p=b.dataset.plan,note=b.parentElement.querySelector(".note");
-    if(a.state==="trial"){b.textContent="Elegir este plan";note.textContent="Pagás "+PRICE[p]+" ahora y no perdés tus días de prueba"}
-    else if(a.state==="expired"){b.textContent="Pagar plan";note.textContent="Pago único de "+PRICE[p]}
-    else if(a.state==="active"){
+    if(a.state==="trial"){
+      b.textContent="Elegir este plan";
+      note.textContent="Pagás "+PRICE[p]+" ahora y no perdés tus días de prueba";
+    } else if(a.state==="grace"){
+      b.textContent="Renovar ahora";
+      note.textContent="Tu plan venció. Se suspende el "+fmt(a.grace_until)+".";
+    } else if(a.state==="suspended"){
+      b.textContent="Reactivar con este plan";
+      note.textContent="Pago único de "+PRICE[p];
+    } else if(a.state==="active"){
       b.textContent=a.plan===p?"Renovar este plan":"Sumar este plan";
       note.textContent="Se suma al tiempo que ya tenés (hasta el "+fmt(a.ends_at)+")";
     }
   });
   if(a.state==="trial"){const d=a.days_left;subline.textContent="Te quedan "+d+(d===1?" día":" días")+" de prueba gratis. Si pagás ahora no los perdés: se suman al plan que elijas."}
-  else if(a.state==="expired")subline.textContent="Tu prueba gratis terminó. Elegí un plan para seguir.";
+  else if(a.state==="grace")subline.textContent="Tu plan venció. Tenés hasta el "+fmt(a.grace_until)+" antes de que se suspenda tu tienda.";
+  else if(a.state==="suspended")subline.textContent="Tu plan está suspendido. Elegí un plan para reactivar tu tienda.";
   else if(a.state==="active")subline.textContent="Tu plan "+(NAMES[a.plan]||a.plan)+" está activo hasta el "+fmt(a.ends_at)+". Podés renovarlo cuando quieras.";
 }
 
