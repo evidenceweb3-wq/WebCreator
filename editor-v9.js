@@ -142,6 +142,7 @@ function pPay(s){
 let ordersCache = null;
 let ordersLoading = false;
 let ordersRealtime = null;
+let lastV9 = null;
 
 function pOrders(s){
   if(!supabaseClient || !cloudStoreId){
@@ -233,6 +234,7 @@ function pOrders(s){
   };
 
   return head("Pedidos","Ventas con Mercado Pago. Se actualiza en vivo.")
+    + `<div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="b" data-orders-refresh="1" style="padding:6px 14px;font-size:12px">🔄 Refrescar</button></div>`
     + `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px">
         ${statBox("Facturado total", money(totalAll), paidOrders.length + " pedido" + (paidOrders.length === 1 ? "" : "s"))}
         ${statBox("Este mes", money(totalMonth), now.toLocaleDateString("es-AR", { month: "long" }))}
@@ -274,9 +276,15 @@ document.addEventListener("click", async ev => {
     if(typeof UIToast === "function") UIToast("Estado actualizado", "ok");
     ordersCache = null;
     if(v9 === "orders") renderPanel();
-  } catch(e) {
+   } catch(e) {
     if(typeof UIToast === "function") UIToast("Error de conexión", "err");
   }
+});
+
+document.addEventListener("click", ev => {
+  if(!ev.target.closest("[data-orders-refresh]")) return;
+  ordersCache = null;
+  if(v9 === "orders") renderPanel();
 });
 
 function pPub(s){
@@ -304,6 +312,8 @@ renderPanel=function(){
   const a9=!!window.IS_GLOBAL_ADMIN;
   if(adm9!==a9){adm9=a9;renderTabs();}
   if(TM[tab]){v9=TM[tab];renderTabs();}
+  if(v9 === "orders" && lastV9 !== "orders") ordersCache = null;
+  lastV9 = v9;
   tab="look";
   const key=v9.split(":")[0],arg=v9.split(":")[1],sc=p.scrollTop;
 
