@@ -233,8 +233,10 @@ function pOrders(s){
     </details>`;
   };
 
-  return head("Pedidos","Ventas con Mercado Pago. Se actualiza en vivo.")
-    + `<div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="b" data-orders-refresh="1" style="padding:6px 14px;font-size:12px">🔄 Refrescar</button></div>`
+  return `<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+            ${head("Pedidos","Ventas con Mercado Pago. Se actualiza en vivo.")}
+            <button class="b" data-orders-refresh="1" style="padding:8px 12px;font-size:16px;line-height:1;border-radius:10px;" title="Refrescar">🔄</button>
+          </div>`
     + `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px">
         ${statBox("Facturado total", money(totalAll), paidOrders.length + " pedido" + (paidOrders.length === 1 ? "" : "s"))}
         ${statBox("Este mes", money(totalMonth), now.toLocaleDateString("es-AR", { month: "long" }))}
