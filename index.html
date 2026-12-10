@@ -455,8 +455,14 @@ document.getElementById('bPlans').addEventListener('click', function () {
       if (my !== seq || sid !== cloudStoreId) return;
       if (!a || !a.state || a.state === "forbidden") { clear(); return; }
 
+      const prevCanWrite = window.currentPlanAccess ? window.currentPlanAccess.can_write : undefined;
       window.currentPlanAccess = a;
-      
+
+      if(prevCanWrite !== undefined && prevCanWrite !== a.can_write
+         && typeof renderPanel === "function"){
+        setTimeout(()=>{ try{ renderPanel(); }catch(e){} }, 0);
+      }
+
       let t = "";
       if (a.state === "trial") {
         t = "Prueba gratis: te quedan " + a.days_left + (a.days_left === 1 ? " día" : " días") + " · Elegir plan";
