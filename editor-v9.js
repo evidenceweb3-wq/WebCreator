@@ -164,6 +164,24 @@ renderPanel=function(){
   if(TM[tab]){v9=TM[tab];renderTabs();}
   tab="look";
   const key=v9.split(":")[0],arg=v9.split(":")[1],sc=p.scrollTop;
+
+  // ── GATE DE PLAN ─────────────────────────────────────────────
+  // Bloquea paneles de edición si el plan está suspendido.
+  // Excepciones: 'pay' (para renovar) y 'pub' (para ver estado).
+  if(window.currentPlanAccess && window.currentPlanAccess.can_write === false
+     && key !== "pay" && key !== "pub"){
+    p.scrollTop = 0;
+    p.innerHTML='<div class="t9h">🔒 Plan suspendido</div>'
+      +'<div class="t9card" style="text-align:center;padding:32px 20px">'
+      +'<p style="margin:0 0 20px;color:var(--mut);font-size:14px">Renová tu plan para seguir editando tu tienda.</p>'
+      +'<button class="b pri" id="t9-pay-cta">Ver planes</button>'
+      +'</div>';
+    const cta = $("t9-pay-cta");
+    if(cta) cta.onclick = () => { const b=$("bPlans"); if(b) b.click(); };
+    return;
+  }
+  // ─────────────────────────────────────────────────────────────
+
   let h="";
   try{
     h=key==="style"?pStyle(s):key==="brand"?pBrand(s):key==="prod"?pProd(s):key==="sec"?(arg?pSecEd(s,arg):pSec(s)):key==="contact"?pContact(s):key==="pay"?pPay(s):pPub(s);
@@ -252,6 +270,16 @@ window.UIToast=function(m){
   if(/Error al publicar|ublicado|online|Sitio despublicado|No se pudo despublicar/.test(String(m)))setTimeout(()=>{if(v9==="pub")renderPanel();},60);
   return _toast.apply(this,arguments);
 };
+
+/* Bloqueo de "Publicar" cuando el plan está suspendido */
+document.addEventListener("click", ev => {
+  if(!ev.target.closest('[data-pub="go"],#bPub')) return;
+  if(window.currentPlanAccess && window.currentPlanAccess.can_write === false){
+    ev.stopImmediatePropagation();
+    ev.preventDefault();
+    if(typeof UIToast === "function") UIToast("Plan suspendido. Renová desde ⭐ Plan.", "err", 4000);
+  }
+}, true);
 
 /* ---------- 6) Panel plegable ---------- */
 const pe=document.querySelector(".pane-edit");
