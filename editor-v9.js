@@ -1126,7 +1126,7 @@ setInterval(() => {
     // Actualizar el nombre de la tienda en el header (por si cambia)
     const display = document.getElementById('projNameDisplay');
     const select = document.getElementById('projSel');
-    if (display && select && select.options.length > 0) {
+    if (display && select && select.options.length > 0 && typeof cloudReady !== "undefined" && cloudReady) {
         display.textContent = select.options[select.selectedIndex].text;
     }
 
