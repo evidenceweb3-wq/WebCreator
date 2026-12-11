@@ -128,7 +128,7 @@ const ICWA='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11 1
 const ICIG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
 function pContact(s){
   return head("Contacto","Aparecen como íconos en el pie de tu web.")
-  +`<label class="f"><span>WhatsApp (código de país, sin +)</span><div class="t9in"><i class="t9ic wa">${ICWA}</i><input type="tel" data-k="wa" value="${esc(s.wa)}" placeholder="5493462123456"></div></label>`
+  +`<label class="f"><span>WhatsApp ( código de país, sin el + )</span><div class="t9in"><i class="t9ic wa">${ICWA}</i><input type="tel" data-k="wa" value="${esc(s.wa)}" placeholder="5493462123456"></div></label>`
   +TOG("Botón flotante de WhatsApp","fab.on",s.fab.on)
   +`<label class="f"><span>Instagram</span><div class="t9in"><i class="t9ic ig">${ICIG}</i><input data-k="ig" value="${esc(s.ig)}" placeholder="@usuario"></div></label>`;
 }
