@@ -1122,4 +1122,26 @@ renderPrev();renderPrev();
     if(typeof cloudReady!=="undefined"&&cloudReady){clearInterval(iv2);clearTimeout(t);t=setTimeout(finish,1200);}
   },200);
 })();
+
+/* Actualizar botón del header dinámicamente */
+setInterval(() => {
+    // Actualizar el nombre de la tienda en el header (por si cambia)
+    const display = document.getElementById('projNameDisplay');
+    const select = document.getElementById('projSel');
+    if (display && select && select.options.length > 0) {
+        display.textContent = select.options[select.selectedIndex].text;
+    }
+
+    // Cambiar Publicar -> Actualizar
+    const bPub = document.getElementById('bPub');
+    if (bPub && typeof S === 'function') {
+        const s = S();
+        const isPublished = s && s.pub && s.pub.url;
+        const targetText = isPublished ? 'Actualizar' : 'Publicar';
+        if (!bPub.textContent.includes(targetText)) {
+            bPub.innerHTML = '🚀 ' + targetText;
+        }
+    }
+}, 1000);
+
 })();
