@@ -191,9 +191,10 @@ function pOrders(s){
     return head("Pedidos","Cargando…");
   }
   
-  const orders = ordersCache;
-  const paidOrders = orders.filter(o => o.status === "paid");
-  const pendingOrders = orders.filter(o => o.status === "pending");
+  // FILTRO: Solo mostramos las órdenes que realmente están pagadas
+  const orders = (ordersCache || []).filter(o => o.status === "paid");
+  const paidOrders = orders;
+  const pendingOrders = []; 
   const now = new Date();
   const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const weekAgo = new Date(now.getTime() - 7*24*60*60*1000);
@@ -261,7 +262,7 @@ function pOrders(s){
         ${statBox("Facturado total", money(totalAll), paidOrders.length + " pedido" + (paidOrders.length === 1 ? "" : "s"))}
         ${statBox("Este mes", money(totalMonth), now.toLocaleDateString("es-AR", { month: "long" }))}
         ${statBox("Últimos 7 días", money(totalWeek))}
-        ${statBox("Pendientes", String(pendingOrders.length), pendingOrders.length > 0 ? "esperando pago" : "todo al día")}
+        ${statBox("Pedidos pagados", String(paidOrders.length), "ventas concretadas")}
       </div>`
     + (ordersError 
       ? `<div class="t9card" style="text-align:center;padding:32px 20px;color:#ff5c6e">
