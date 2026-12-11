@@ -97,18 +97,24 @@ html.has-session #authGate{display:none!important}
 
 <body>
 
-<div class="top">
+<div class="top" style="position:relative;">
   <span class="logo">
     <img class="cart" src="https://i.postimg.cc/XqVjWDq6/Dos-A-(1).gif" alt="TiendaOnline" style="height:34px;width:auto;display:block;flex:none">
     <span class="wm">Tienda<b>Online</b></span>
   </span>
-  <select id="projSel" title="Proyecto"></select>
-  <button class="b" id="bNew" title="Nuevo proyecto">+</button>
+  
+  <!-- Ocultamos el select original (para que el JS no falle) y mostramos el texto -->
+  <select id="projSel" title="Proyecto" style="display:none!important;"></select>
+  <div id="projNameDisplay" style="font-weight:700;font-size:15px;padding:8px 16px;background:rgba(255,255,255,0.05);border-radius:10px;color:#fff;display:flex;align-items:center;margin-left:10px;">MARS</div>
+  
+  <!-- Ocultamos el botón "+" -->
+  <button class="b" id="bNew" title="Nuevo proyecto" style="display:none!important;">+</button>
+  
   <button class="b ghost" id="bUndo" title="Deshacer">↶</button>
   <button class="b ghost" id="bRedo" title="Rehacer">↷</button>
 
-  <!-- Selector de dispositivo: vive en el header -->
-  <div class="devgroup" id="devgroup" role="group" aria-label="Vista previa">
+  <!-- Selector de dispositivo: AHORA ESTÁ CENTRADO -->
+  <div class="devgroup" id="devgroup" role="group" aria-label="Vista previa" style="position:absolute; left:50%; transform:translateX(-50%);">
     <button class="b" data-dev="390" title="Móvil">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Móvil</span>
     </button>
@@ -122,7 +128,7 @@ html.has-session #authGate{display:none!important}
 
   <span class="sp"></span>
   <span class="status" id="cloudStatus">Sin conectar</span>
-  <button class="b ghost" id="bSignOut" style="display:none">Salir</button>
+  <button class="b" id="bSignOut" style="display:none; border:1px solid #2d3748; color:#a0aec0; padding:6px 14px; border-radius:8px; font-size:13px; font-weight:600; margin-left:12px; background:transparent;">Salir</button>
   <button class="b mob" id="bView">👁</button>
   <button class="b" id="bPlans" title="Mi plan">⭐ Plan</button>
   <button class="b pri" id="bPub">🚀 Publicar</button>
