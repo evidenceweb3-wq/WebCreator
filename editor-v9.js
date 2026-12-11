@@ -146,12 +146,10 @@ let lastV9 = null;
 let ordersError = null; // <-- NUEVA VARIABLE
 
 function pOrders(s){
-  // PARACAÍDAS: Si cloudStoreId falla, usa el de MARS directo
-  const sid = (typeof cloudStoreId !== 'undefined' && cloudStoreId && String(cloudStoreId) !== 'undefined' && String(cloudStoreId) !== 'null') 
-              ? cloudStoreId 
-              : '138da112-c583-4fb2-9c82-c849a8acba4f';
+  const sid = (typeof cloudStoreId !== "undefined" && cloudStoreId && !["undefined","null"].includes(String(cloudStoreId)))
+              ? cloudStoreId : null;
 
-  if(!supabaseClient){
+  if(!supabaseClient || !sid){
     return head("Pedidos","Esperá a que cargue la tienda…");
   }
   
@@ -1138,7 +1136,7 @@ setInterval(() => {
         const s = S();
         const isPublished = s && s.pub && s.pub.url;
         const targetText = isPublished ? 'Actualizar' : 'Publicar';
-        if (!bPub.textContent.includes(targetText)) {
+        if (!bPub.disabled && /Publicar|Actualizar/.test(bPub.textContent) && !bPub.textContent.includes(targetText)) {
             bPub.innerHTML = '🚀 ' + targetText;
         }
     }
