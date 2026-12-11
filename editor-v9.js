@@ -143,34 +143,54 @@ let ordersCache = null;
 let ordersLoading = false;
 let ordersRealtime = null;
 let lastV9 = null;
+let ordersError = null; // <-- NUEVA VARIABLE
 
 function pOrders(s){
-  if(!supabaseClient || !cloudStoreId){
+  // PARACAÍDAS: Si cloudStoreId falla, usa el de MARS directo
+  const sid = (typeof cloudStoreId !== 'undefined' && cloudStoreId && String(cloudStoreId) !== 'undefined' && String(cloudStoreId) !== 'null') 
+              ? cloudStoreId 
+              : '138da112-c583-4fb2-9c82-c849a8acba4f';
+
+  if(!supabaseClient){
     return head("Pedidos","Esperá a que cargue la tienda…");
   }
+  
   if(ordersCache === null && !ordersLoading){
     ordersLoading = true;
+    ordersError = null;
+    console.log("Buscando pedidos para el Store ID:", sid);
+    
     supabaseClient.from("wb_cart_orders").select("*")
-      .eq("store_id", cloudStoreId)
+      .eq("store_id", sid)
       .order("created_at", { ascending: false })
       .limit(200)
       .then(({ data, error }) => {
-        ordersCache = error ? [] : (data || []);
         ordersLoading = false;
+        if (error) {
+          console.error("Error Supabase:", error);
+          ordersError = error.message || error.details || JSON.stringify(error);
+          ordersCache = [];
+        } else {
+          ordersError = null;
+          ordersCache = data || [];
+        }
         if(v9 === "orders") renderPanel();
       });
   }
+  
   if(!ordersRealtime){
-    ordersRealtime = supabaseClient.channel("orders-" + cloudStoreId)
-      .on("postgres_changes", { event: "*", schema: "public", table: "wb_cart_orders", filter: "store_id=eq." + cloudStoreId }, () => {
+    ordersRealtime = supabaseClient.channel("orders-" + sid)
+      .on("postgres_changes", { event: "*", schema: "public", table: "wb_cart_orders", filter: "store_id=eq." + sid }, () => {
         ordersCache = null;
         if(v9 === "orders") renderPanel();
       })
       .subscribe();
   }
+  
   if(ordersCache === null){
     return head("Pedidos","Cargando…");
   }
+  
   const orders = ordersCache;
   const paidOrders = orders.filter(o => o.status === "paid");
   const pendingOrders = orders.filter(o => o.status === "pending");
@@ -243,10 +263,16 @@ function pOrders(s){
         ${statBox("Últimos 7 días", money(totalWeek))}
         ${statBox("Pendientes", String(pendingOrders.length), pendingOrders.length > 0 ? "esperando pago" : "todo al día")}
       </div>`
-    + (orders.length === 0
+    + (ordersError 
+      ? `<div class="t9card" style="text-align:center;padding:32px 20px;color:#ff5c6e">
+           <b>Error al cargar:</b><br><span style="font-size:12px">${esc(ordersError)}</span><br><br>
+           <span style="font-size:11px;color:var(--mut)">ID: ${esc(sid)}</span>
+         </div>`
+      : orders.length === 0
       ? `<div class="t9card" style="text-align:center;padding:32px 20px;color:var(--mut)">
-          Todavía no tenés pedidos. Cuando alguien compre en tu tienda, aparece acá.
-        </div>`
+          Todavía no tenés pedidos.<br><br>
+          <span style="font-size:11px;color:var(--ac)">ID usado: ${esc(sid)}</span>
+         </div>`
       : `<div class="t9h2" style="margin-top:8px">Últimos ${orders.length} pedidos</div>
          <div style="display:flex;flex-direction:column;gap:4px">${orders.map(rowOrder).join("")}</div>`)
     + `<p class="t9n">Los pedidos pagados también llegan a tu WhatsApp cuando el cliente completa la compra.</p>`;
