@@ -352,6 +352,10 @@ function attachDirAutocomplete(root){
     list.style.cssText = "position:absolute;left:0;right:0;z-index:50;background:var(--bg2,#080b14);border:1px solid var(--ln2,#1e283d);border-radius:12px;overflow:hidden;display:none;box-shadow:0 12px 30px rgba(0,0,0,.5)";
     lab.appendChild(list);
     var timer = null, seq = 0;
+    function nom(t){
+      return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=ar&accept-language=es&q=" + encodeURIComponent(t))
+        .then(function(r){ return r.json(); });
+    }
     function hide(){ list.style.display = "none"; list.innerHTML = ""; }
     function lbl(r){
       var a = r.address || {};
@@ -368,13 +372,14 @@ function attachDirAutocomplete(root){
       if(q.length < 5){ hide(); return; }
       timer = setTimeout(function(){
         var my = ++seq;
-        fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=ar&accept-language=es&q=" + encodeURIComponent(q))
-          .then(function(r){ return r.json(); })
+        nom(q).then(function(r0){ return (r0 && r0.length) ? r0 : nom(q.replace(/\d+/g," ").replace(/\s+/g," ").trim()); })
           .then(function(res){
             if(my !== seq) return;
             list.innerHTML = "";
             (res || []).forEach(function(x){
               var txt = lbl(x);
+              var nn = (q.match(/\d+/) || [""])[0];
+              if(nn && !(x.address && x.address.house_number)) txt = txt.replace(/^([^,]+)/, "$1 " + nn);
               var b = document.createElement("button");
               b.type = "button";
               b.textContent = txt;
@@ -389,8 +394,22 @@ function attachDirAutocomplete(root){
               list.appendChild(b);
             });
             list.style.top = (inp.offsetTop + inp.offsetHeight + 4) + "px";
-            list.style.display = list.children.length ? "block" : "none";
-          }).catch(hide);
+            if(!list.children.length){
+              var m = document.createElement("div");
+              m.textContent = "Sin sugerencias. El mapa igual busca lo que escribiste.";
+              m.style.cssText = "padding:10px 12px;font-size:12.5px;opacity:.7";
+              list.appendChild(m);
+            }
+            list.style.display = "block";
+          }).catch(function(e){
+            console.error("autocompletar direccion:", e);
+            list.innerHTML = "";
+            var m = document.createElement("div");
+            m.textContent = "No se pudo consultar OpenStreetMap (ver consola F12).";
+            m.style.cssText = "padding:10px 12px;font-size:12.5px;opacity:.7";
+            list.appendChild(m);
+            list.style.display = "block";
+          });
       }, 800);
     });
     inp.addEventListener("blur", function(){ setTimeout(hide, 150); });
