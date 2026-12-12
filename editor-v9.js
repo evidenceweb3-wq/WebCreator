@@ -118,7 +118,7 @@ function pSecEd(s,k){
   else if(k==="gal")b=F("Título","galT",s.galT)+`<div class="t9gal">${s.gallery.map((g,i)=>`<div><img src="${safeHref(g)}" alt=""><button data-galrm="${i}">✕</button></div>`).join("")}</div><button class="b pri" data-upgal="1">+ Agregar fotos</button>`;
   else if(k==="test")b=F("Título","testT",s.testT)+s.testimonials.map((t,i)=>`<div class="t9card">${A("testimonials",i,"n","Nombre",t.n)}${AT("testimonials",i,"t","Opinión",t.t)}<button class="b dng" data-rm="testimonials:${i}">Quitar</button></div>`).join("")+`<button class="b" data-add="testimonials">+ Agregar opinión</button>`;
   else if(k==="faq")b=F("Título","faqT",s.faqT)+s.faq.map((q,i)=>`<div class="t9card">${A("faq",i,"q","Pregunta",q.q)}${AT("faq",i,"a","Respuesta",q.a)}<button class="b dng" data-rm="faq:${i}">Quitar</button></div>`).join("")+`<button class="b" data-add="faq">+ Agregar pregunta</button>`;
-  if(k==="map")b=F("Dirección (se muestra en Google Maps)","dir",s.dir,"text","Ej: Av. Belgrano 123, Venado Tuerto")+`<p class="t9n">Escribí la dirección completa. Si queda vacía, el mapa no se muestra.</p>`;
+  if(k==="map")b=F("Dirección (se muestra en Google Maps)","dir",s.dir,"text","Ej: Av. Belgrano 123, Venado Tuerto")+`<p class="t9n">Escribí calle, número y ciudad (ej: Córdoba 1450, Rosario). Abajo ves cómo queda en el mapa. Si queda vacía, el mapa no se muestra.</p>`;
   else if(k==="cont")b=F("Título","contT",s.contT)+F("Teléfono","tel",s.tel,"tel")+F("Email","mail",s.mail,"email")+F("Dirección","dir",s.dir)+T("Horarios","horarios",s.horarios,3);
   if(k==="marq")b=F("Texto de la cinta","marqT",s.marqT!=null?s.marqT:(s.steps==="ticker"?(s.points||[]).filter(Boolean).join(", "):s.tagline),"text","Ej: Envíos gratis, Calidad garantizada")+`<p class="t9n">Separá con comas: entre cada palabra o frase se ve un punto. Se muestra en estilos con cinta (Editorial, Drop Urbano, Noir) y se apaga con el toggle.</p>`;
   if(k==="announce")b=F("Texto del anuncio","announce.text",s.announce.text)+F("Link (opcional)","announce.link",s.announce.link,"url");
@@ -340,106 +340,36 @@ function fmtBRL(inp){
   if(r0 && r0.v !== inp.value) inp.value = r0.v;
 }
 
-/* ---------- AUTOCOMPLETAR DIRECCIÓN DEL LOCAL (OpenStreetMap, gratis) ---------- */
+/* ---------- DIRECCIÓN DEL LOCAL: vista previa del mapa ---------- */
 function attachDirAutocomplete(root){
   root.querySelectorAll('input[data-k="dir"]').forEach(function(inp){
     if(inp.dataset.ac) return;
     inp.dataset.ac = "1";
     inp.setAttribute("autocomplete","off");
     var lab = inp.closest("label") || inp.parentNode;
-    lab.style.position = "relative";
-    var list = document.createElement("div");
-    list.style.cssText = "position:absolute;left:0;right:0;z-index:50;background:var(--bg2,#080b14);border:1px solid var(--ln2,#1e283d);border-radius:12px;overflow:hidden;display:none;box-shadow:0 12px 30px rgba(0,0,0,.5)";
-    lab.appendChild(list);
-    var timer = null, seq = 0;
-        function nom(t){
-      var norm = function(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
-      var words = norm(t).split(/[^a-z]+/).filter(function(w){ return w.length >= 4; });
-      return fetch("https://photon.komoot.io/api/?limit=20&bbox=-73.6,-55.1,-53.6,-21.8&lat=-33.745&lon=-61.969&location_bias_scale=0.1&q=" + encodeURIComponent(t))
-        .then(function(r){ return r.json(); })
-        .then(function(j){
-          return ((j && j.features) || [])
-            .filter(function(f){ return f.properties && f.properties.countrycode === "AR"; })
-            .map(function(f){
-              var p = f.properties;
-              var hay = norm([p.city, p.town, p.village, p.district, p.county, p.locality].filter(Boolean).join(" "));
-              var sc = words.filter(function(w){ return hay.indexOf(w) > -1; }).length;
-              return { f: f, sc: sc };
-            })
-            .sort(function(a, b){ return b.sc - a.sc; })
-            .map(function(o){ return o.f; })
-            .slice(0, 5)
-            .map(function(f){
-              var p = f.properties;
-              return {
-                address: {
-                  road: p.street || p.name || "",
-                  house_number: p.housenumber || "",
-                  city: p.city || p.town || p.village || p.district || "",
-                  state: p.state || ""
-                },
-                display_name: [p.name, p.city, p.state].filter(Boolean).join(", ")
-              };
-            });
-        });
-    }
-    function hide(){ list.style.display = "none"; list.innerHTML = ""; }
-    function lbl(r){
-      var a = r.address || {};
-      var calle = a.road || a.pedestrian || a.neighbourhood || "";
-      var n = a.house_number ? " " + a.house_number : "";
-      var loc = a.city || a.town || a.village || a.suburb || "";
-      var parts = [(calle + n).trim(), loc, a.state || ""].filter(Boolean);
-      return parts.length > 1 ? parts.join(", ") : r.display_name;
-    }
-    inp.addEventListener("input", function(){
-      if(inp.dataset.pick){ delete inp.dataset.pick; return; }
-      clearTimeout(timer);
+    var box = document.createElement("div");
+    box.style.cssText = "display:none;border-radius:12px;overflow:hidden;border:1px solid var(--ln2,#1e283d)";
+    var fr = document.createElement("iframe");
+    fr.title = "Vista previa del mapa";
+    fr.loading = "lazy";
+    fr.style.cssText = "width:100%;height:180px;border:0;display:block";
+    var tip = document.createElement("div");
+    tip.textContent = "Así lo va a ver el cliente. Si no es el lugar correcto, agregá la ciudad (ej: Córdoba 1450, Rosario).";
+    tip.style.cssText = "padding:8px 12px;font-size:12px;opacity:.7";
+    box.appendChild(fr);
+    box.appendChild(tip);
+    lab.parentNode.insertBefore(box, lab.nextSibling);
+    var timer = null, last = "";
+    function upd(){
       var q = inp.value.trim();
-      if(q.length < 5){ hide(); return; }
-      timer = setTimeout(function(){
-        var my = ++seq;
-        nom(q).then(function(r0){ return (r0 && r0.length) ? r0 : nom(q.replace(/\d+/g," ").replace(/\s+/g," ").trim()); })
-          .then(function(res){
-            if(my !== seq) return;
-            list.innerHTML = "";
-            (res || []).forEach(function(x){
-              var txt = lbl(x);
-              var nn = (q.match(/\d+/) || [""])[0];
-              if(nn && !(x.address && x.address.house_number)) txt = txt.replace(/^([^,]+)/, "$1 " + nn);
-              var b = document.createElement("button");
-              b.type = "button";
-              b.textContent = txt;
-              b.style.cssText = "display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer";
-              b.onmousedown = function(e){ e.preventDefault(); };
-              b.onclick = function(){
-                inp.dataset.pick = "1";
-                inp.value = txt;
-                inp.dispatchEvent(new Event("input", { bubbles: true }));
-                hide();
-              };
-              list.appendChild(b);
-            });
-            list.style.top = (inp.offsetTop + inp.offsetHeight + 4) + "px";
-            if(!list.children.length){
-              var m = document.createElement("div");
-              m.textContent = "Sin sugerencias. El mapa igual busca lo que escribiste.";
-              m.style.cssText = "padding:10px 12px;font-size:12.5px;opacity:.7";
-              list.appendChild(m);
-            }
-            list.style.display = "block";
-          }).catch(function(e){
-            console.error("autocompletar direccion:", e);
-            list.innerHTML = "";
-            var m = document.createElement("div");
-            m.textContent = "No se pudo consultar OpenStreetMap (ver consola F12).";
-            m.style.cssText = "padding:10px 12px;font-size:12.5px;opacity:.7";
-            list.appendChild(m);
-            list.style.display = "block";
-          });
-      }, 800);
-    });
-    inp.addEventListener("blur", function(){ setTimeout(hide, 150); });
+      if(q.length < 4){ box.style.display = "none"; fr.removeAttribute("src"); last = ""; return; }
+      if(q === last) return;
+      last = q;
+      fr.src = "https://www.google.com/maps?q=" + encodeURIComponent(q) + "&hl=es&output=embed";
+      box.style.display = "block";
+    }
+    inp.addEventListener("input", function(){ clearTimeout(timer); timer = setTimeout(upd, 900); });
+    upd();
   });
 }
 
