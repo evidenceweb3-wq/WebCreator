@@ -86,7 +86,8 @@ function pBrand(s){
   return head("Marca","Tu identidad: portada, logo y textos.")
   +`<div class="t9hero${s.hero?" has":""}" ${s.hero?`style="background-image:url('${safeCssUrl(s.hero)}')"`:""}>${s.hero?"":`<div class="ph"><b>Portada</b><span>Ideal horizontal, 1600×600</span></div>`}<div class="bar"><button class="b" data-up="hero">${s.hero?"Cambiar portada":"Subir portada"}</button>${s.hero?`<button class="b dng" data-clr="hero">Quitar</button>`:""}</div></div>`
   +`<div class="t9lg"><div class="t9lgi">${s.logo?`<img src="${safeHref(s.logo)}" alt="">`:`<span>Logo</span>`}</div><div class="t9lgb"><b>Logo</b><small>Se muestra grande arriba en tu web.</small><div class="t9act"><button class="b" data-up="logo">${s.logo?"Cambiar":"Subir logo"}</button>${s.logo?`<button class="b dng" data-clr="logo">Quitar</button>`:""}</div></div></div>`
-  +F("Nombre","name",s.name)+F("Texto chico sobre el título (dejalo vacío para ocultarlo)","kicker",s.kicker,"text","Ej: Nueva colección")+F("Frase principal","tagline",s.tagline)+F("Texto del botón","cta",s.cta)
+  +`<label class="f"><span>Favicon (ícono de la pestaña)</span><select data-favsel><option value="">Sin ícono propio</option>${FAVS.map(e=>`<option value="${e}" ${s.favEmoji===e?"selected":""}>${e}</option>`).join("")}</select></label>`
++F("Nombre","name",s.name)+F("Texto chico sobre el título (dejalo vacío para ocultarlo)","kicker",s.kicker,"text","Ej: Nueva colección")+F("Frase principal","tagline",s.tagline)+F("Texto del botón","cta",s.cta)
   +F("Título de “Quiénes somos”","aboutT",s.aboutT)+T("Quiénes somos","about",s.about,4);
 }
 const catList=s=>[...new Set([...(s.cats||[]),...s.productos.map(p=>p.cat).filter(Boolean)])];
@@ -1152,6 +1153,25 @@ input,textarea{cursor:text}
 input[type=checkbox],input[type=radio],input[type=color],input[type=file]{cursor:pointer}
 `;
 document.head.appendChild(css);
+
+/* ---------- FAVICON ---------- */
+const FAVS="🛍️ 🛒 🏪 🏷️ 📦 🎁 👕 👗 👟 🧢 👜 💍 👓 ⌚ 💄 💅 💈 🌸 🌿 🪴 🍔 🍕 🍰 🧁 🍫 ☕ 🧉 🍷 🐶 🐱 🧸 ⚽ 🚲 🔧 📱 💻 🎨 ⭐ 🔥 💎".split(" ");
+document.addEventListener("change",ev=>{
+  const el=ev.target;
+  if(!el.matches||!el.matches("[data-favsel]"))return;
+  const s=S();if(!s)return;
+  s.favEmoji=el.value;
+  commit(true);
+});
+const _bFav=buildSite;
+buildSite=function(s){
+  let h=_bFav(s);
+  if(s.favEmoji){
+    const ic="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="54" font-size="84" text-anchor="middle" dominant-baseline="middle">'+s.favEmoji+'</text></svg>');
+    h=h.replace(/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*>/gi,"").replace("</head>",()=>'<link rel="icon" href="'+ic+'"></head>');
+  }
+  return h;
+};
 
 /* ---------- 10) Arranque ---------- */
 try{if(localStorage.getItem("t9_off")==="1")document.body.classList.add("t9-off");}catch(e){}
