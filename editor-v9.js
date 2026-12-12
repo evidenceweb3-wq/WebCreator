@@ -221,7 +221,7 @@ function pOrders(s){
   const rowOrder = (o) => {
     const isPaid = o.status === "paid";
     const items = Array.isArray(o.items) ? o.items : [];
-    const itemsTxt = items.map(it => it.q + "× " + esc(it.n || "?")).join(", ");
+    const itemsTxt = items.map(it => it.q + "× " + (it.n || "?")).join(", ");
     const fs = FSTATUS[o.fulfillment_status || "new"] || FSTATUS.new;
     const method = o.delivery_method === "pickup" ? "Retiro" : "Envío";
     return `<details class="t9r2" style="margin-bottom:6px">
@@ -314,6 +314,89 @@ document.addEventListener("click", ev => {
   if(v9 === "orders") renderPanel();
 });
 
+/* ---------- FORMATO DE PRECIO: 12500 -> $12.500 ---------- */
+function fmtBRL(inp){
+  if(inp.dataset.fm) return;
+  inp.dataset.fm = "1";
+  function fmt(raw, caret){
+    if(!/^[\s$\d.,]*$/.test(raw)) return null;
+    var cut = raw.indexOf(",");
+    var base = cut > -1 ? raw.slice(0, cut) : raw;
+    var before = raw.slice(0, Math.min(caret, base.length)).replace(/\D/g, "").length;
+    var digits = base.replace(/\D/g, "");
+    if(!digits) return { v: "", c: 0 };
+    var out = "$" + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    var pos = 1, seen = 0;
+    while(pos < out.length && seen < before){ if(/\d/.test(out[pos])) seen++; pos++; }
+    return { v: out, c: pos };
+  }
+  inp.addEventListener("input", function(){
+    var r = fmt(inp.value, inp.selectionStart || inp.value.length);
+    if(!r || r.v === inp.value) return;
+    inp.value = r.v;
+    try{ inp.setSelectionRange(r.c, r.c); }catch(e){}
+  });
+  var r0 = fmt(inp.value, inp.value.length);
+  if(r0 && r0.v !== inp.value) inp.value = r0.v;
+}
+
+/* ---------- AUTOCOMPLETAR DIRECCIÓN DEL LOCAL (OpenStreetMap, gratis) ---------- */
+function attachDirAutocomplete(root){
+  root.querySelectorAll('input[data-k="dir"]').forEach(function(inp){
+    if(inp.dataset.ac) return;
+    inp.dataset.ac = "1";
+    inp.setAttribute("autocomplete","off");
+    var lab = inp.closest("label") || inp.parentNode;
+    lab.style.position = "relative";
+    var list = document.createElement("div");
+    list.style.cssText = "position:absolute;left:0;right:0;z-index:50;background:var(--bg2,#080b14);border:1px solid var(--ln2,#1e283d);border-radius:12px;overflow:hidden;display:none;box-shadow:0 12px 30px rgba(0,0,0,.5)";
+    lab.appendChild(list);
+    var timer = null, seq = 0;
+    function hide(){ list.style.display = "none"; list.innerHTML = ""; }
+    function lbl(r){
+      var a = r.address || {};
+      var calle = a.road || a.pedestrian || a.neighbourhood || "";
+      var n = a.house_number ? " " + a.house_number : "";
+      var loc = a.city || a.town || a.village || a.suburb || "";
+      var parts = [(calle + n).trim(), loc, a.state || ""].filter(Boolean);
+      return parts.length > 1 ? parts.join(", ") : r.display_name;
+    }
+    inp.addEventListener("input", function(){
+      if(inp.dataset.pick){ delete inp.dataset.pick; return; }
+      clearTimeout(timer);
+      var q = inp.value.trim();
+      if(q.length < 5){ hide(); return; }
+      timer = setTimeout(function(){
+        var my = ++seq;
+        fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=ar&accept-language=es&q=" + encodeURIComponent(q))
+          .then(function(r){ return r.json(); })
+          .then(function(res){
+            if(my !== seq) return;
+            list.innerHTML = "";
+            (res || []).forEach(function(x){
+              var txt = lbl(x);
+              var b = document.createElement("button");
+              b.type = "button";
+              b.textContent = txt;
+              b.style.cssText = "display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer";
+              b.onmousedown = function(e){ e.preventDefault(); };
+              b.onclick = function(){
+                inp.dataset.pick = "1";
+                inp.value = txt;
+                inp.dispatchEvent(new Event("input", { bubbles: true }));
+                hide();
+              };
+              list.appendChild(b);
+            });
+            list.style.top = (inp.offsetTop + inp.offsetHeight + 4) + "px";
+            list.style.display = list.children.length ? "block" : "none";
+          }).catch(hide);
+      }, 800);
+    });
+    inp.addEventListener("blur", function(){ setTimeout(hide, 150); });
+  });
+}
+
 function pPub(s){
   const p=s.pub;
   return head("Publicar","Tu web online con un click.")
@@ -366,6 +449,10 @@ renderPanel=function(){
     h=key==="style"?pStyle(s):key==="brand"?pBrand(s):key==="prod"?pProd(s):key==="sec"?(arg?pSecEd(s,arg):pSec(s)):key==="contact"?pContact(s):key==="pay"?pPay(s):key==="orders"?pOrders(s):pPub(s);
   }catch(e){console.error("editor-v9 panel:",e);h='<p class="t9n">No se pudo mostrar este panel.</p>';}
   p.innerHTML=h;p.scrollTop=sc;
+  setTimeout(function(){
+    p.querySelectorAll('input[data-f="p"],input[data-f="old"]').forEach(fmtBRL);
+    attachDirAutocomplete(p);
+  },0);
   if(key==="pay")mpLoad();
 };
 async function mpLoad(){
@@ -607,10 +694,11 @@ function __cat(cats,all){
   function money(n){return "$"+n.toLocaleString("es-AR");}
   function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
   function save(resetIdem){
-    try{
-      localStorage.setItem(K,JSON.stringify(cart));
-      if(!cart.length || resetIdem) localStorage.removeItem(K+"_idem");
-    }catch(e){}
+    if(!cart.length || resetIdem){
+      idemKey = crypto.randomUUID();
+      try{ localStorage.setItem(K+"_idem", idemKey); }catch(e){}
+    }
+    try{ localStorage.setItem(K,JSON.stringify(cart)); }catch(e){}
   }
   function count(){return cart.reduce(function(a,l){return a+l.q;},0);}
   function total(){return cart.reduce(function(a,l){return a+num(c.items[l.i].p)*l.q;},0);}
