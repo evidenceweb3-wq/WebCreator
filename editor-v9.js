@@ -180,8 +180,7 @@ function pOrders(s){
   if(!ordersRealtime){
     ordersRealtime = supabaseClient.channel("orders-" + sid)
       .on("postgres_changes", { event: "*", schema: "public", table: "wb_cart_orders", filter: "store_id=eq." + sid }, () => {
-        ordersCache = null;
-        if(v9 === "orders") renderPanel();
+                ordersRefresh(sid);
       })
       .subscribe();
   }
@@ -302,8 +301,7 @@ document.addEventListener("click", async ev => {
       .eq("id", id);
     if(error){ if(typeof UIToast === "function") UIToast("No se pudo cambiar: " + error.message, "err"); return; }
     if(typeof UIToast === "function") UIToast("Estado actualizado", "ok");
-    ordersCache = null;
-    if(v9 === "orders") renderPanel();
+        paintOrder(id, fs);
    } catch(e) {
     if(typeof UIToast === "function") UIToast("Error de conexión", "err");
   }
@@ -1195,9 +1193,7 @@ function ordCard(o,FSTATUS,money,fd){
   const fs=FSTATUS[cur]||FSTATUS.new;
   const pickup=o.delivery_method==="pickup";
   const tel=String(o.buyer_phone||"").replace(/\D/g,"").replace(/^0+/,"").replace(/^54/,"").replace(/^9/,"");
-  const line=(ic,txt,href)=>href
-    ?`<a class="t9ol" href="${esc(href)}" target="_blank" rel="noopener"><i>${ic}</i><span>${esc(txt)}</span><em>↗</em></a>`
-    :`<div class="t9ol"><i>${ic}</i><span>${esc(txt)}</span></div>`;
+  const line=(ic,txt)=>`<div class="t9ol"><i>${ic}</i><span>${esc(txt)}</span></div>`;
   return `<details class="t9o" style="--c:${fs.c}" data-oid="${esc(o.id)}" ${ordOpen.has(String(o.id))?"open":""}>
     <summary>
       <div class="t9oa">${esc((String(o.buyer||"").trim()[0]||"?").toUpperCase())}</div>
@@ -1205,7 +1201,7 @@ function ordCard(o,FSTATUS,money,fd){
       <div class="t9ot"><b>${money(o.total)}</b><span>${fs.l}</span></div>
     </summary>
     <div class="t9ob">
-      <div class="t9oi">${items.map(it=>`<div><i>${Number(it.q)||1}×</i><span>${esc(it.n||"?")}</span></div>`).join("")}</div>
+      <div class="t9oi">${items.map(ordItem).join("")}</div>
       <div class="t9oc">
         ${o.buyer_email?line("📧",o.buyer_email,"mailto:"+o.buyer_email):""}
         ${tel?line("💬",o.buyer_phone,"https://wa.me/549"+tel):""}
@@ -1217,7 +1213,7 @@ function ordCard(o,FSTATUS,money,fd){
       <div class="t9of">
         <button type="button" data-order-copy="${esc(o.id)}">📋 Copiar</button>
         <button type="button" class="x${cur==="cancelled"?" on":""}" data-order-fs="${esc(o.id)}|cancelled">✕ ${cur==="cancelled"?"Cancelado":"Cancelar pedido"}</button>
-        ${o.payment_id?`<small>MP ${esc(o.payment_id)}</small>`:""}
+        ${o.payment_id?`<small><b>MP</b>${esc(o.payment_id)}</small>`:""}
       </div>
     </div>
   </details>`;
@@ -1264,6 +1260,46 @@ a.t9ol:hover{background:#1ea0ff1f}
 .t9of small{margin-left:auto;font-size:11px;color:var(--mut,#6b7a94)}
 `;
 document.head.appendChild(ordCss);
+
+/* ---------- PEDIDOS: foto, estado in situ ---------- */
+function ordItem(it){
+  const s=S(),list=(s&&s.productos)||[];
+  const p=(list[it.index]&&list[it.index].n===it.n)?list[it.index]:list.find(x=>x.n===it.n);
+  const img=p&&p.img?`<img src="${safeHref(p.img)}" alt="">`:`<em>${esc(String(it.n||"?")[0])}</em>`;
+  return `<div>${img}<span>${esc(it.n||"?")}</span><i>${Number(it.q)||1}×</i></div>`;
+}
+const ORD_ST={new:["Nuevo","#f5a623"],preparing:["Preparando","#009ee3"],shipped:["Enviado","#6c7bff"],delivered:["Entregado","#16c784"],cancelled:["Cancelado","#ff5c6e"]};
+function paintOrder(id,fs){
+  const o=(ordersCache||[]).find(x=>String(x.id)===id);
+  if(o)o.fulfillment_status=fs;
+  const card=[...document.querySelectorAll(".t9o")].find(c=>c.dataset.oid===id);
+  if(!card)return;
+  card.style.setProperty("--c",ORD_ST[fs][1]);
+  card.querySelector(".t9ot span").textContent=ORD_ST[fs][0];
+  card.querySelectorAll(".t9os button").forEach(b=>b.classList.toggle("on",b.dataset.orderFs.endsWith("|"+fs)));
+  const x=card.querySelector("button.x");
+  x.classList.toggle("on",fs==="cancelled");
+  x.textContent=fs==="cancelled"?"✕ Cancelado":"✕ Cancelar pedido";
+}
+async function ordersRefresh(sid){
+  const {data,error}=await supabaseClient.from("wb_cart_orders").select("*").eq("store_id",sid).order("created_at",{ascending:false}).limit(200);
+  if(error||!data)return;
+  const sig=a=>(a||[]).map(o=>[o.id,o.status,o.fulfillment_status].join()).join("|");
+  const changed=sig(data)!==sig(ordersCache);
+  ordersCache=data;
+  if(changed&&v9==="orders")renderPanel();
+}
+const ordCss2=document.createElement("style");
+ordCss2.textContent=`
+.t9oi div{align-items:center;gap:12px}
+.t9oi img,.t9oi em{width:46px;height:46px;flex:none;border-radius:10px;object-fit:cover;background:var(--bg3,#0d121e)}
+.t9oi em{display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--c)}
+.t9oi span{flex:1;min-width:0;font-weight:600}
+.t9of button{height:36px;white-space:nowrap}
+.t9of small{flex:1;min-width:140px;height:36px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;background:var(--bg3,#0d121e);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t9of small b{color:#009ee3}
+`;
+document.head.appendChild(ordCss2);
 
 /* ---------- 10) Arranque ---------- */
 try{if(localStorage.getItem("t9_off")==="1")document.body.classList.add("t9-off");}catch(e){}
