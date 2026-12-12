@@ -274,7 +274,7 @@ function pOrders(s){
           <span style="font-size:11px;color:var(--ac)">ID usado: ${esc(sid)}</span>
          </div>`
       : `<div class="t9h2" style="margin-top:8px">Últimos ${orders.length} pedidos</div>
-         <div style="display:flex;flex-direction:column;gap:4px">${orders.map(rowOrder).join("")}</div>`)
+         <div style="display:flex;flex-direction:column;gap:4px">${orders.map(o=>ordCard(o,FSTATUS,money,fd)).join("")}</div>`)
     + `<p class="t9n">Los pedidos pagados también llegan a tu WhatsApp cuando el cliente completa la compra.</p>`;
 }
 
@@ -1186,6 +1186,84 @@ buildSite=function(s){
   }
   return h;
 };
+
+/* ---------- PEDIDOS: tarjeta nueva ---------- */
+const ordOpen=new Set();
+function ordCard(o,FSTATUS,money,fd){
+  const items=Array.isArray(o.items)?o.items:[];
+  const cur=o.fulfillment_status||"new";
+  const fs=FSTATUS[cur]||FSTATUS.new;
+  const pickup=o.delivery_method==="pickup";
+  const tel=String(o.buyer_phone||"").replace(/\D/g,"").replace(/^0+/,"").replace(/^54/,"").replace(/^9/,"");
+  const line=(ic,txt,href)=>href
+    ?`<a class="t9ol" href="${esc(href)}" target="_blank" rel="noopener"><i>${ic}</i><span>${esc(txt)}</span><em>↗</em></a>`
+    :`<div class="t9ol"><i>${ic}</i><span>${esc(txt)}</span></div>`;
+  return `<details class="t9o" style="--c:${fs.c}" data-oid="${esc(o.id)}" ${ordOpen.has(String(o.id))?"open":""}>
+    <summary>
+      <div class="t9oa">${esc((String(o.buyer||"").trim()[0]||"?").toUpperCase())}</div>
+      <div class="t9on"><b>${esc(o.buyer||"Sin nombre")}</b><span>${fd(o.paid_at||o.created_at)} · ${pickup?"Retiro":"Envío"}</span></div>
+      <div class="t9ot"><b>${money(o.total)}</b><span>${fs.l}</span></div>
+    </summary>
+    <div class="t9ob">
+      <div class="t9oi">${items.map(it=>`<div><i>${Number(it.q)||1}×</i><span>${esc(it.n||"?")}</span></div>`).join("")}</div>
+      <div class="t9oc">
+        ${o.buyer_email?line("📧",o.buyer_email,"mailto:"+o.buyer_email):""}
+        ${tel?line("💬",o.buyer_phone,"https://wa.me/549"+tel):""}
+        ${!pickup&&o.delivery_address?line("📍",o.delivery_address,"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(o.delivery_address)):""}
+        ${pickup?line("🏪","Retira en el local"):""}
+        ${o.notes?line("📝",o.notes):""}
+      </div>
+      <div class="t9os">${["new","preparing","shipped","delivered"].map(k=>`<button type="button" style="--c:${FSTATUS[k].c}" class="${cur===k?"on":""}" data-order-fs="${esc(o.id)}|${k}"><i>${FSTATUS[k].icon}</i>${FSTATUS[k].l}</button>`).join("")}</div>
+      <div class="t9of">
+        <button type="button" data-order-copy="${esc(o.id)}">📋 Copiar</button>
+        <button type="button" class="x${cur==="cancelled"?" on":""}" data-order-fs="${esc(o.id)}|cancelled">✕ ${cur==="cancelled"?"Cancelado":"Cancelar pedido"}</button>
+        ${o.payment_id?`<small>MP ${esc(o.payment_id)}</small>`:""}
+      </div>
+    </div>
+  </details>`;
+}
+document.addEventListener("toggle",ev=>{
+  const d=ev.target;
+  if(!d||!d.classList||!d.classList.contains("t9o"))return;
+  if(d.open)ordOpen.add(d.dataset.oid);else ordOpen.delete(d.dataset.oid);
+},true);
+const ordCss=document.createElement("style");
+ordCss.textContent=`
+.t9o{border:1px solid var(--ln2,#1e283d);border-radius:16px;background:var(--bg2,#080b14);overflow:hidden;transition:border-color .2s}
+.t9o+.t9o{margin-top:6px}
+.t9o[open],.t9o:hover{border-color:var(--c)}
+.t9o summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.t9o summary::-webkit-details-marker{display:none}
+.t9oa{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;font-weight:800;font-size:17px;color:var(--c);border:2px solid var(--c)}
+.t9on{flex:1;min-width:0}
+.t9on b,.t9on span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t9on b{font-size:15px;text-transform:capitalize}
+.t9on span{font-size:12px;color:var(--mut,#6b7a94)}
+.t9ot{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.t9ot b{font-size:16px;font-weight:800}
+.t9ot span{padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;color:var(--c);border:1px solid var(--c)}
+.t9ob{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px}
+.t9oi{border-top:1px solid var(--ln,#141b2b)}
+.t9oi div{display:flex;gap:10px;padding:8px 2px;font-size:13px;border-bottom:1px solid var(--ln,#141b2b)}
+.t9oi i{font-style:normal;font-weight:800;color:var(--c)}
+.t9oc{display:flex;flex-direction:column;border-radius:12px;background:var(--bg3,#0d121e);overflow:hidden}
+.t9ol{display:flex;align-items:center;gap:10px;padding:9px 12px;font-size:13px;color:inherit;text-decoration:none}
+.t9ol i{font-style:normal}
+.t9ol span{flex:1;min-width:0;overflow-wrap:anywhere}
+.t9ol em{font-style:normal;color:var(--mut,#6b7a94)}
+a.t9ol:hover{background:#1ea0ff1f}
+.t9os{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.t9os button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:9px 2px;border:1px solid var(--ln2,#1e283d);border-radius:12px;background:transparent;color:var(--tx2,#9aa9c4);font-family:inherit;font-weight:700;font-size:11.5px;cursor:pointer}
+.t9os i{font-style:normal;font-size:18px}
+.t9os button:hover{border-color:var(--c)}
+.t9os button.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 6px 18px -8px var(--c)}
+.t9of{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.t9of button{padding:7px 12px;border:1px solid var(--ln2,#1e283d);border-radius:99px;background:transparent;color:var(--tx,#eef3ff);font-family:inherit;font-weight:600;font-size:12px;cursor:pointer}
+.t9of button.x{color:#ff5c6e}
+.t9of button.x.on{background:#ff5c6e;border-color:#ff5c6e;color:#fff}
+.t9of small{margin-left:auto;font-size:11px;color:var(--mut,#6b7a94)}
+`;
+document.head.appendChild(ordCss);
 
 /* ---------- 10) Arranque ---------- */
 try{if(localStorage.getItem("t9_off")==="1")document.body.classList.add("t9-off");}catch(e){}
