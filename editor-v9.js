@@ -352,9 +352,26 @@ function attachDirAutocomplete(root){
     list.style.cssText = "position:absolute;left:0;right:0;z-index:50;background:var(--bg2,#080b14);border:1px solid var(--ln2,#1e283d);border-radius:12px;overflow:hidden;display:none;box-shadow:0 12px 30px rgba(0,0,0,.5)";
     lab.appendChild(list);
     var timer = null, seq = 0;
-    function nom(t){
-      return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=ar&accept-language=es&q=" + encodeURIComponent(t))
-        .then(function(r){ return r.json(); });
+        function nom(t){
+      return fetch("https://photon.komoot.io/api/?limit=8&lat=-33.745&lon=-61.969&q=" + encodeURIComponent(t))
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          return ((j && j.features) || [])
+            .filter(function(f){ return f.properties && f.properties.countrycode === "AR"; })
+            .slice(0, 5)
+            .map(function(f){
+              var p = f.properties;
+              return {
+                address: {
+                  road: p.street || p.name || "",
+                  house_number: p.housenumber || "",
+                  city: p.city || p.town || p.village || p.district || "",
+                  state: p.state || ""
+                },
+                display_name: [p.name, p.city, p.state].filter(Boolean).join(", ")
+              };
+            });
+        });
     }
     function hide(){ list.style.display = "none"; list.innerHTML = ""; }
     function lbl(r){
