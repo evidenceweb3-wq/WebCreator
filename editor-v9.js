@@ -86,7 +86,7 @@ function pBrand(s){
   return head("Marca","Tu identidad: portada, logo y textos.")
   +`<div class="t9hero${s.hero?" has":""}" ${s.hero?`style="background-image:url('${safeCssUrl(s.hero)}')"`:""}>${s.hero?"":`<div class="ph"><b>Portada</b><span>Ideal horizontal, 1600×600</span></div>`}<div class="bar"><button class="b" data-up="hero">${s.hero?"Cambiar portada":"Subir portada"}</button>${s.hero?`<button class="b dng" data-clr="hero">Quitar</button>`:""}</div></div>`
   +`<div class="t9lg"><div class="t9lgi">${s.logo?`<img src="${safeHref(s.logo)}" alt="">`:`<span>Logo</span>`}</div><div class="t9lgb"><b>Logo</b><small>Se muestra grande arriba en tu web.</small><div class="t9act"><button class="b" data-up="logo">${s.logo?"Cambiar":"Subir logo"}</button>${s.logo?`<button class="b dng" data-clr="logo">Quitar</button>`:""}</div></div></div>`
-  +`<label class="f"><span>Favicon (ícono de la pestaña)</span><select data-favsel><option value="">Sin ícono propio</option>${FAVS.map(e=>`<option value="${e}" ${s.favEmoji===e?"selected":""}>${e}</option>`).join("")}</select></label>`
+  +`<div class="t9fav"><div class="t9favh"><i>${s.favEmoji||"🌐"}</i><div><b>Ícono de la pestaña</b><small>Tocá un emoji para elegirlo</small></div>${s.favEmoji?`<button type="button" data-favpick="">Quitar</button>`:""}</div><div class="t9favg">${FAVS.map(e=>`<button type="button" data-favpick="${e}" class="${s.favEmoji===e?"on":""}">${e}</button>`).join("")}</div></div>`
 +F("Nombre","name",s.name)+F("Texto chico sobre el título (dejalo vacío para ocultarlo)","kicker",s.kicker,"text","Ej: Nueva colección")+F("Frase principal","tagline",s.tagline)+F("Texto del botón","cta",s.cta)
   +F("Título de “Quiénes somos”","aboutT",s.aboutT)+T("Quiénes somos","about",s.about,4);
 }
@@ -1156,13 +1156,27 @@ document.head.appendChild(css);
 
 /* ---------- FAVICON ---------- */
 const FAVS="🛍️ 🛒 🏪 🏷️ 📦 🎁 👕 👗 👟 🧢 👜 💍 👓 ⌚ 💄 💅 💈 🌸 🌿 🪴 🍔 🍕 🍰 🧁 🍫 ☕ 🧉 🍷 🐶 🐱 🧸 ⚽ 🚲 🔧 📱 💻 🎨 ⭐ 🔥 💎".split(" ");
-document.addEventListener("change",ev=>{
-  const el=ev.target;
-  if(!el.matches||!el.matches("[data-favsel]"))return;
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-favpick]");if(!b)return;
   const s=S();if(!s)return;
-  s.favEmoji=el.value;
+  s.favEmoji=b.dataset.favpick;
   commit(true);
 });
+const favCss=document.createElement("style");
+favCss.textContent=`
+.t9fav{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--ln2,#1e283d);border-radius:18px;background:radial-gradient(120% 80% at 50% 0,#0a4fb533,transparent 70%),var(--bg2,#080b14)}
+.t9favh{display:flex;align-items:center;gap:12px}
+.t9favh i{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:14px;font-style:normal;font-size:28px;background:var(--bg3,#0d121e);box-shadow:0 0 0 1px #1ea0ff66,0 8px 24px -8px #1ea0ff}
+.t9favh div{flex:1;min-width:0}
+.t9favh b{display:block;font-size:15px}
+.t9favh small{font-size:12px;color:var(--mut,#6b7a94)}
+.t9favh button{padding:7px 12px;border-radius:99px;border:1px solid var(--ln2,#1e283d);background:transparent;color:var(--mut,#6b7a94);font-family:inherit;font-weight:600;font-size:12px;cursor:pointer}
+.t9favg{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.t9favg button{aspect-ratio:1;min-width:0;padding:0;display:grid;place-items:center;border:1px solid transparent;border-radius:12px;background:var(--bg3,#0d121e);font-size:22px;line-height:1;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.t9favg button:hover{transform:translateY(-2px) scale(1.12);border-color:#1ea0ff}
+.t9favg button.on{border-color:#7fdcff;background:linear-gradient(135deg,#0a5cff,#1ea0ff);box-shadow:0 0 18px -2px #1ea0ff}
+`;
+document.head.appendChild(favCss);
 const _bFav=buildSite;
 buildSite=function(s){
   let h=_bFav(s);
