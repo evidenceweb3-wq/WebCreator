@@ -353,11 +353,21 @@ function attachDirAutocomplete(root){
     lab.appendChild(list);
     var timer = null, seq = 0;
         function nom(t){
-      return fetch("https://photon.komoot.io/api/?limit=10&bbox=-73.6,-55.1,-53.6,-21.8&lat=-33.745&lon=-61.969&location_bias_scale=0.1&q=" + encodeURIComponent(t))
+      var norm = function(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
+      var words = norm(t).split(/[^a-z]+/).filter(function(w){ return w.length >= 4; });
+      return fetch("https://photon.komoot.io/api/?limit=20&bbox=-73.6,-55.1,-53.6,-21.8&lat=-33.745&lon=-61.969&location_bias_scale=0.1&q=" + encodeURIComponent(t))
         .then(function(r){ return r.json(); })
         .then(function(j){
           return ((j && j.features) || [])
             .filter(function(f){ return f.properties && f.properties.countrycode === "AR"; })
+            .map(function(f){
+              var p = f.properties;
+              var hay = norm([p.city, p.town, p.village, p.district, p.county, p.locality].filter(Boolean).join(" "));
+              var sc = words.filter(function(w){ return hay.indexOf(w) > -1; }).length;
+              return { f: f, sc: sc };
+            })
+            .sort(function(a, b){ return b.sc - a.sc; })
+            .map(function(o){ return o.f; })
             .slice(0, 5)
             .map(function(f){
               var p = f.properties;
