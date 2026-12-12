@@ -353,7 +353,7 @@ function attachDirAutocomplete(root){
     lab.appendChild(list);
     var timer = null, seq = 0;
         function nom(t){
-      return fetch("https://photon.komoot.io/api/?limit=8&lat=-33.745&lon=-61.969&q=" + encodeURIComponent(t))
+      return fetch("https://photon.komoot.io/api/?limit=10&bbox=-73.6,-55.1,-53.6,-21.8&lat=-33.745&lon=-61.969&location_bias_scale=0.1&q=" + encodeURIComponent(t))
         .then(function(r){ return r.json(); })
         .then(function(j){
           return ((j && j.features) || [])
