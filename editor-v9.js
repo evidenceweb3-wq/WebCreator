@@ -907,7 +907,7 @@ const mi=h.indexOf("animation:mq 32s linear infinite");
   }catch(e){console.error("marq:",e);}
   try{
     h=h.split('style="height:38px;width:auto"').join('style="height:54px;width:auto;max-width:200px;object-fit:contain"');
-    h=h.replace("</body>",()=>PAYCSS+'<style>.ticker .ht::after{content:"•";margin-left:40px;opacity:.85}section[id^=productos] .card{display:flex;flex-direction:column;height:100%}section[id^=productos] .card>div[style*="padding:16px"]{flex:1;display:flex;flex-direction:column}section[id^=productos] .card>div[style*="padding:16px"]>div:last-child{margin-top:auto}section[id^=productos] .card img{background:var(--cd)}body{cursor:default;caret-color:transparent}a,button,select,summary,[data-cart],[data-wc],.btn{cursor:pointer}input,textarea{cursor:text;caret-color:auto}input[type=checkbox],input[type=radio],input[type=color],input[type=file]{cursor:pointer}</style></body>');
+    h=h.replace("</body>",()=>PAYCSS+'<style>.ticker .ht::after{content:"•";margin-left:40px;opacity:.85}section[id^=productos] .card{display:flex;flex-direction:column;height:100%}section[id^=productos] .card>div[style*="padding:16px"]{flex:1;display:flex;flex-direction:column}section[id^=productos] .card>div[style*="padding:16px"]>div:last-child{margin-top:auto}section[id^=productos] .card img{background:var(--cd)}*{caret-color:transparent}input:focus,textarea:focus{caret-color:auto}body{cursor:default}a,button,select,summary,[data-cart],[data-wc],.btn{cursor:pointer}input,textarea{cursor:text}input[type=checkbox],input[type=radio],input[type=color],input[type=file]{cursor:pointer}</style></body>');
   }catch(e){console.error("pay css:",e);}
   try{
     const wn=String(s.wa||"").replace(/\D/g,""),ig=String(s.ig||"").replace(/^.*instagram\.com\//i,"").replace(/[^A-Za-z0-9._]/g,"");
@@ -1144,9 +1144,11 @@ body .pane-edit::after{left:0!important;right:0!important;height:240px!important
 #panel .t9ls{flex:1 1 0;min-height:0;gap:8px}
 #panel .t9sr{flex:1 1 0;min-height:0;max-height:none;padding:2px 10px}
 @media(prefers-reduced-motion:reduce){.main,#t9-tg svg{transition:none}}
-body{cursor:default;caret-color:transparent}
+*{caret-color:transparent}
+input:focus,textarea:focus{caret-color:auto}
+body{cursor:default}
 a,button,select,summary,label.tog,.rb,.t9s,[data-t9],[data-act]{cursor:pointer}
-input,textarea{cursor:text;caret-color:auto}
+input,textarea{cursor:text}
 input[type=checkbox],input[type=radio],input[type=color],input[type=file]{cursor:pointer}
 `;
 document.head.appendChild(css);
