@@ -78,7 +78,7 @@ li svg{flex:none;stroke:var(--cy)}
 </style>
 </head>
 <body>
-<a class="back" id="back" href="/">← Volver</a>
+<a class="back" id="back" href="app.html">← Volver</a>
 <main>
   <header>
     <div class="logo">
@@ -224,7 +224,7 @@ btns.forEach(b=>b.addEventListener("click",async e=>{
 document.getElementById("back").addEventListener("click",e=>{
   e.preventDefault();
   window.close();
-  setTimeout(()=>{location.href="/"},150);
+  setTimeout(()=>{location.href="app.html"},150);
 });
 </script>
 </body>
