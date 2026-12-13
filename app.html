@@ -10,8 +10,7 @@
 
 <meta name="description" content="Creá tu tienda online en Argentina sin saber programar. Publicá tus productos, recibí pedidos y probala gratis 7 días al publicar.">
 
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://tiendaonline.site/">
+<meta name="robots" content="noindex">
 
 <!-- FAVICON: ICONO DE PESTAÑA Y GOOGLE -->
 <link rel="icon" type="image/png" href="https://i.postimg.cc/9F647Rds/Uno-Carro-(1).png">
@@ -558,6 +557,14 @@ document.getElementById('bPlans').addEventListener('click', function () {
     }, 3000);
   })();
 })();
+</script>
+<script>
+addEventListener("load",function(){
+  var id={"#login":"bLogin","#signup":"bSignup"}[location.hash];
+  if(!id)return;
+  document.getElementById(id).click();
+  history.replaceState(null,"",location.pathname+location.search);
+});
 </script>
 </body>
 </html>
