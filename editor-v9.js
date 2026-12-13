@@ -35,12 +35,11 @@ st("limpio","Limpio","Fondo claro, grilla ordenada, un acento","Simple","claro",
 st("puro","Blanco Puro","Blanco y negro, sin adornos","Simple","blanco","catalogo","swiss","bar","grid","grid","line","off",["moderna","recto","normal","flat",false,100,0,false,"solid",false,false,"none"],B);
 st("grafito","Grafito","Oscuro sobrio y legible","Simple","grafito","catalogo","base","bar","grid","grid","cards","soft",["moderna","suave","normal","border",false,100,0,false,"solid",false,false,"none"],B);
 st("durazno","Durazno Suave","Tonos tiernos, bordes redondos","Simple","durazno","catalogo","soft","center","grid","quote","cards","soft",["suave","redondo","normal","shadow",false,105,0,false,"solid",false,false,"none"],B);
-const catOf=v=>v.cat==="Simple"?"Simple":(v.cat==="Diseñador"||v.cat==="Autor")?"Diseñador":"Clásicos";
    ["aurora","ion","glamour","ivory","swiss","cyber","vapor","couture","festivo","riot","chrome","cinema"].forEach(k=>delete STYLES[k]);
 ["marfil","ivory","italian","emerald","borgona","bordeaux","esmeralda","lilac","powder","peach","stone","olive","paper_rose","midnight","vino","violeta","sunset","coral","menta","verde","tienda","brutal","arcade","terracotta","bosque","titanio","tierra","rosegold"].forEach(k=>delete PRESETS[k]);
 
 /* ---------- 2) Estado y helpers ---------- */
-let v9="style",f9="Todos",mp9={known:false,on:false,id:""},adm9=null;
+let v9="style",mp9={known:false,on:false,id:""},adm9=null;
 const O=new Set();
 const route=k=>({prod:"prod",about:"brand",brand:"brand"})[k]||"sec:"+k;
 const IC={
@@ -81,7 +80,6 @@ function pStyle(s){
   +sg("Movimiento","mo",s.mo||"soft",{off:"Sin",soft:"Suave",epic:"Épico"})
   +`</div></details>`;
 }
-const upRow=(k,lb,v)=>`<div class="t9up"><div class="t9th">${v?`<img src="${safeHref(v)}" alt="">`:lb[0]}</div><span>${lb}</span><button class="b" data-up="${k}">${v?"Cambiar":"Subir"}</button>${v?`<button class="b dng" data-clr="${k}">Quitar</button>`:""}</div>`;
 function pBrand(s){
   return head("Marca","Tu identidad: portada, logo y textos.")
   +`<div class="t9hero${s.hero?" has":""}" ${s.hero?`style="background-image:url('${safeCssUrl(s.hero)}')"`:""}>${s.hero?"":`<div class="ph"><b>Portada</b><span>Ideal horizontal, 1600×600</span></div>`}<div class="bar"><button class="b" data-up="hero">${s.hero?"Cambiar portada":"Subir portada"}</button>${s.hero?`<button class="b dng" data-clr="hero">Quitar</button>`:""}</div></div>`
@@ -94,7 +92,6 @@ const catList=s=>[...new Set([...(s.cats||[]),...s.productos.map(p=>p.cat).filte
 const catSel=(s,i,p)=>`<label class="f"><span>Categoría</span><select data-a="productos" data-i="${i}" data-f="cat"><option value="">Sin categoría</option>${catList(s).map(c=>`<option value="${esc(c)}" ${c===p.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`;
 const catCard=s=>`<div class="t9card"><b>Nueva categoría</b><div class="t9in"><input id="t9catin" placeholder="Ej: Remeras" maxlength="24"><button class="b pri" data-act="catadd">+ Agregar</button></div><small>Cada categoría es un grupo: agregás los productos adentro.</small></div>`;
 function pProd(s){
-  const n=s.productos.length;
   const row=(p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div>${A("productos",i,"link","Link de pago",p.link,"Opcional")}<div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`;
   const grp=(title,cat,rm)=>{const idx=s.productos.map((p,i)=>[p,i]).filter(x=>(x[0].cat||"")===cat);return `<div class="t9grp"><div class="t9gh"><b>${esc(title)}</b><span>${idx.length} prod.</span>${rm?`<button class="b dng" data-act="catrm" data-c="${esc(cat)}" title="Quitar categoría">✕</button>`:""}</div>${idx.map(x=>row(x[0],x[1])).join("")}<button class="b" data-act="addin" data-c="${esc(cat)}">+ Agregar producto</button></div>`;};
   const cl=catList(s),loose=s.productos.some(p=>!p.cat);
@@ -154,6 +151,12 @@ function pOrders(s){
     return head("Pedidos","Esperá a que cargue la tienda…");
   }
   
+  if(ordersRealtime && ordersRealtime._sid !== sid){
+    try{ supabaseClient.removeChannel(ordersRealtime); }catch(e){}
+    ordersRealtime = null;
+    ordersCache = null;
+    ordersLoading = false;
+  }
   if(ordersCache === null && !ordersLoading){
     ordersLoading = true;
     ordersError = null;
@@ -183,6 +186,7 @@ function pOrders(s){
                 ordersRefresh(sid);
       })
       .subscribe();
+    ordersRealtime._sid = sid;
   }
   
   if(ordersCache === null){
@@ -192,7 +196,6 @@ function pOrders(s){
   // FILTRO: Solo mostramos las órdenes que realmente están pagadas
   const orders = (ordersCache || []).filter(o => o.status === "paid");
   const paidOrders = orders;
-  const pendingOrders = []; 
   const now = new Date();
   const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const weekAgo = new Date(now.getTime() - 7*24*60*60*1000);
@@ -218,39 +221,6 @@ function pOrders(s){
     cancelled:{ l: "Cancelado",  c: "#ff5c6e", icon: "✕"  }
   };
 
-  const rowOrder = (o) => {
-    const isPaid = o.status === "paid";
-    const items = Array.isArray(o.items) ? o.items : [];
-    const itemsTxt = items.map(it => it.q + "× " + (it.n || "?")).join(", ");
-    const fs = FSTATUS[o.fulfillment_status || "new"] || FSTATUS.new;
-    const method = o.delivery_method === "pickup" ? "Retiro" : "Envío";
-    return `<details class="t9r2" style="margin-bottom:6px">
-      <summary style="min-height:auto;padding:10px 12px">
-        <div class="t9th" style="background:${isPaid ? fs.c : '#999'}">${isPaid ? fs.icon : "⏳"}</div>
-        <div class="nm">
-          <b>${esc(o.buyer || "Sin nombre")} · ${money(o.total)} ${o.currency || "ARS"}</b>
-          <span>${fd(o.paid_at || o.created_at)} · ${items.length} ítem${items.length === 1 ? "" : "s"} · ${method}</span>
-        </div>
-      </summary>
-      <div class="bd" style="gap:8px">
-        <div style="font-size:12px;color:var(--mut)">${esc(itemsTxt.slice(0, 200))}</div>
-        <div style="font-size:12px;display:flex;flex-direction:column;gap:4px;padding:8px;background:var(--bg3);border-radius:8px">
-          ${o.buyer_email ? `<div>📧 ${esc(o.buyer_email)}</div>` : ""}
-          ${o.buyer_phone ? `<div>📱 ${esc(o.buyer_phone)}</div>` : ""}
-          ${o.delivery_method === "delivery" && o.delivery_address ? `<div>📍 ${esc(o.delivery_address)}</div>` : (o.delivery_method === "pickup" ? `<div>🏪 Retira en el local</div>` : "")}
-          ${o.notes ? `<div>📝 ${esc(o.notes)}</div>` : ""}
-        </div>
-        ${isPaid ? `<div class="t9act" style="gap:4px;flex-wrap:wrap">
-          <span style="font-size:11px;color:var(--mut);margin-right:4px">Estado:</span>
-          ${Object.entries(FSTATUS).map(([k,v]) => `<button class="b" style="padding:4px 8px;font-size:11px;${o.fulfillment_status === k ? `background:${v.c};color:#fff` : ''}" data-order-fs="${esc(o.id)}|${k}">${v.icon} ${v.l}</button>`).join("")}
-        </div>` : ""}
-        <div class="t9act" style="gap:6px">
-          <button class="b" data-order-copy="${esc(o.id)}">📋 Copiar texto</button>
-          ${o.payment_id ? `<span style="font-size:11px;color:var(--mut)">ID MP: ${esc(o.payment_id)}</span>` : ""}
-        </div>
-      </div>
-    </details>`;
-  };
 
   return `<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
             ${head("Pedidos","Ventas con Mercado Pago. Se actualiza en vivo.")}
@@ -277,16 +247,37 @@ function pOrders(s){
     + `<p class="t9n">Los pedidos pagados también llegan a tu WhatsApp cuando el cliente completa la compra.</p>`;
 }
 
+function t9copy(txt, msg){
+  const done = () => { if(typeof UIToast === "function") UIToast(msg, "ok"); };
+  function fb(){
+    const t = document.createElement("textarea");
+    t.value = txt; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try{ document.execCommand("copy"); done(); }catch(e){}
+    t.remove();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(fb);
+  } else fb();
+}
 document.addEventListener("click", ev => {
+  const m = ev.target.closest("[data-copy]");
+  if(m){ t9copy(m.dataset.copy, m.dataset.msg || "Copiado"); return; }
   const b = ev.target.closest("[data-order-copy]");
   if(!b) return;
   const id = b.dataset.orderCopy;
-  const order = (ordersCache || []).find(o => o.id === id);
-  if(!order || !order.text) return;
-  try {
-    navigator.clipboard.writeText(order.text);
-    if(typeof UIToast === "function") UIToast("Texto copiado", "ok");
-  } catch(e) {}
+  const order = (ordersCache || []).find(o => String(o.id) === id);
+  if(!order) return;
+  const items = Array.isArray(order.items) ? order.items : [];
+  const txt = order.text || (
+    "Pedido de " + (order.buyer || "") + "\n" +
+    items.map(it => (it.q || 1) + "× " + (it.n || "?")).join("\n") +
+    "\nTotal: $" + Number(order.total || 0).toLocaleString("es-AR") +
+    (order.buyer_phone ? "\nTel: " + order.buyer_phone : "") +
+    (order.buyer_email ? "\nEmail: " + order.buyer_email : "") +
+    (order.delivery_address ? "\nDirección: " + order.delivery_address : "")
+  );
+  t9copy(txt, "Pedido copiado");
 });
 
 document.addEventListener("click", async ev => {
@@ -456,8 +447,6 @@ document.addEventListener("click",ev=>{
     setTimeout(()=>{renderTabs();renderPanel();},0);   /* por si Métricas estaba activo */
     return;
   }
-  const f=ev.target.closest("[data-f9]");
-  if(f){f9=f.dataset.f9;renderPanel();}
 },true);
 document.addEventListener("click",ev=>{
   if(ev.target.closest('[data-add="productos"]')){
@@ -623,36 +612,6 @@ function __th(cfg){
       if((a&&a.getAttribute("href").charAt(0)!=="#")||e.target.closest("button.btn:not([data-cart])")){e.preventDefault();e.stopPropagation();}
     },true);
   }
-}
-function __cat(cats,all){
-  var d=document,P=d.getElementById("productos");
-  if(!P)return;
-  var hs=P.querySelectorAll("h3"),els=[],cc=cats.map(function(c){return String(c||"").trim();});
-  for(var i=0;i<hs.length;i++){
-    var el=hs[i];
-    while(el.parentElement&&el.parentElement.querySelectorAll("h3").length===1&&el.parentElement.tagName!=="SECTION"&&!el.parentElement.classList.contains("wrap"))el=el.parentElement;
-    els.push(el);
-  }
-  if(!els.length)return;
-  var list=[];cc.forEach(function(c){if(c&&list.indexOf(c)<0)list.push(c);});
-  if(!list.length)return;
-  var st=d.createElement("style");
-  st.textContent=".t9cats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;position:relative;z-index:1}.t9cats button{all:unset;display:inline-block;box-sizing:border-box;cursor:pointer;padding:9px 18px;border-radius:99px;border:1px solid var(--ln);font-weight:700;font-size:14px}.t9cats button.on{background:var(--acf);color:var(--ink);border-color:transparent}";
-  d.head.appendChild(st);
-  var bar=d.createElement("div");bar.className="t9cats";
-  function show(c){
-    els.forEach(function(el,i){el.style.display=(!c||cc[i]===c)?"":"none";});
-    [].forEach.call(bar.children,function(b){b.classList.toggle("on",(b.getAttribute("data-c")||"")===(c||""));});
-  }
-  [all||"Todos"].concat(list).forEach(function(n,i){
-    var b=d.createElement("button");b.type="button";b.textContent=n;b.setAttribute("data-c",i?n:"");
-    b.addEventListener("click",function(){show(i?n:"");});
-    bar.appendChild(b);
-  });
-  var host=els[0].parentNode;
-  if(host.classList.contains("wrap"))host.insertBefore(bar,els[0]);
-  else host.parentNode.insertBefore(bar,host);
-  show("");
 }
    function __cart(c){
   var d=document,K="wb_cart_"+c.sid,cart=[],buyer="";
@@ -916,13 +875,6 @@ const mi=h.indexOf("animation:mq 32s linear infinite");
       h=h.replace('<div class="wh-footer-copy">',()=>row+'<div class="wh-footer-copy">');
     }
   }catch(e){console.error("social:",e);}
-  try{
-    const cs=(s.productos||[]).map(p=>p.cat||"");
-    if(false){
-      const sc2="<script>("+__cat.toString()+")("+JSON.stringify(cs)+","+JSON.stringify(String(s.prodT||"Todos")).replace(/</g,"\\u003c")+")<\/script>",j=h.lastIndexOf("</body>");
-      h=j>-1?h.slice(0,j)+sc2+h.slice(j):h+sc2;
-    }
-  }catch(e){console.error("cats:",e);}
   try{
     if(s.hero&&s.heroPos!=null&&+s.heroPos!==50){
       const hp=Math.max(0,Math.min(100,+s.heroPos||0));
@@ -1192,20 +1144,21 @@ function ordCard(o,FSTATUS,money,fd){
   const cur=o.fulfillment_status||"new";
   const fs=FSTATUS[cur]||FSTATUS.new;
   const pickup=o.delivery_method==="pickup";
-  const tel=String(o.buyer_phone||"").replace(/\D/g,"").replace(/^0+/,"").replace(/^54/,"").replace(/^9/,"");
-  const line=(ic,txt)=>`<div class="t9ol"><i>${ic}</i><span>${esc(txt)}</span></div>`;
-  return `<details class="t9o" style="--c:${fs.c}" data-oid="${esc(o.id)}" ${ordOpen.has(String(o.id))?"open":""}>
+  const tel=String(o.buyer_phone||"").replace(/\D/g,"").replace(/^0+/,"").replace(/^54/,"").replace(/^9/,"").replace(/^(\d{2,4})15(\d{6,8})$/,(m,a,b)=>m.length===12?a+b:m);
+  const line=(ic,txt,cp)=>{const i=`<i>${ic}</i><span>${esc(txt)}</span>`;return cp?`<button type="button" class="t9ol t9cp" data-copy="${esc(txt)}" data-msg="Copiado" title="Tocá para copiar">${i}<em>📋</em></button>`:`<div class="t9ol">${i}</div>`;};
+  return `<details name="t9ped" class="t9o" style="--c:${fs.c}" data-oid="${esc(o.id)}" ${ordOpen.has(String(o.id))?"open":""}>
     <summary>
       <div class="t9oa">${esc((String(o.buyer||"").trim()[0]||"?").toUpperCase())}</div>
       <div class="t9on"><b>${esc(o.buyer||"Sin nombre")}</b><span>${fd(o.paid_at||o.created_at)} · ${pickup?"Retiro":"Envío"}</span></div>
       <div class="t9ot"><b>${money(o.total)}</b><span>${fs.l}</span></div>
+      <i class="t9ar"></i>
     </summary>
     <div class="t9ob">
       <div class="t9oi">${items.map(ordItem).join("")}</div>
       <div class="t9oc">
-        ${o.buyer_email?line("📧",o.buyer_email,"mailto:"+o.buyer_email):""}
-        ${tel?line("💬",o.buyer_phone,"https://wa.me/549"+tel):""}
-        ${!pickup&&o.delivery_address?line("📍",o.delivery_address,"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(o.delivery_address)):""}
+        ${o.buyer_email?line("📧",o.buyer_email,true):""}
+        ${tel?`<a class="t9ol" href="https://wa.me/549${tel}" target="_blank" rel="noopener"><i>💬</i><span>+54${tel}</span><em>↗</em></a>`:""}
+        ${!pickup&&o.delivery_address?line("📍",o.delivery_address,true):""}
         ${pickup?line("🏪","Retira en el local"):""}
         ${o.notes?line("📝",o.notes):""}
       </div>
@@ -1213,7 +1166,7 @@ function ordCard(o,FSTATUS,money,fd){
       <div class="t9of">
         <button type="button" data-order-copy="${esc(o.id)}">📋 Copiar</button>
         <button type="button" class="x${cur==="cancelled"?" on":""}" data-order-fs="${esc(o.id)}|cancelled">✕ ${cur==="cancelled"?"Cancelado":"Cancelar pedido"}</button>
-        ${o.payment_id?`<small><b>MP</b>${esc(o.payment_id)}</small>`:""}
+        ${o.payment_id?`<button type="button" class="t9mpid" data-copy="${esc(o.payment_id)}" data-msg="ID de Mercado Pago copiado" title="Tocá para copiar"><b>MP</b>${esc(o.payment_id)} 📋</button>`:""}
       </div>
     </div>
   </details>`;
@@ -1298,6 +1251,14 @@ ordCss2.textContent=`
 .t9of button{height:36px;white-space:nowrap}
 .t9of small{flex:1;min-width:140px;height:36px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;background:var(--bg3,#0d121e);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .t9of small b{color:#009ee3}
+.t9ar{flex:none;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--c);transition:transform .2s}
+.t9o[open] .t9ar{transform:rotate(180deg)}
+.t9of .t9mpid{border:0;flex:1;min-width:140px;height:36px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;background:var(--bg3,#0d121e);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.t9of .t9mpid b{color:#009ee3}
+button.t9cp{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;font-size:13px;color:inherit;cursor:pointer}
+button.t9cp:hover{background:#1ea0ff1f}
+button.t9cp span{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left}
+button.t9cp em{font-style:normal}
 `;
 document.head.appendChild(ordCss2);
 
