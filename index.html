@@ -2,6 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>
+(function(){
+  var h=location.hostname,
+      sub=/\.tiendaonline\.site$/.test(h)&&h!=="www.tiendaonline.site",
+      params=Array.from(new URLSearchParams(location.search).keys()).some(function(k){return !/^(utm_|fbclid|gclid|gbraid|wbraid|msclkid|ttclid|igsh)/.test(k)});
+  if(sub||params||location.hash.length>1)location.replace("app.html"+location.search+location.hash);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TiendaOnline | Creá tu tienda online en Argentina</title>
 <meta name="description" content="Creá tu tienda online en Argentina sin saber programar. Cargá tus productos, cobrá con Mercado Pago y publicá con tu propio link. 7 días gratis al publicar.">
@@ -69,6 +77,12 @@ h1{font-size:clamp(46px,min(7.6vw,14vh),128px);line-height:.95;letter-spacing:-.
   .btn.lg{padding:16px 28px;font-size:17px}
 }
 </style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"TiendaOnline","alternateName":"TiendaOnline.site","url":"https://tiendaonline.site/"},
+{"@type":"Organization","name":"TiendaOnline","url":"https://tiendaonline.site/","logo":"https://i.postimg.cc/9F647Rds/Uno-Carro-(1).png"}
+]}
+</script>
 </head>
 <body>
 
@@ -81,16 +95,16 @@ h1{font-size:clamp(46px,min(7.6vw,14vh),128px);line-height:.95;letter-spacing:-.
       <img src="https://i.postimg.cc/XqVjWDq6/Dos-A-(1).gif" alt="">
       <span>Tienda<b>Online</b></span>
     </a>
-    <a class="btn" href="index.html">Iniciar sesión</a>
-    <a class="btn pri" href="index.html#signup">Crear mi tienda</a>
+    <a class="btn" href="app.html#login">Iniciar sesión</a>
+    <a class="btn pri" href="app.html#signup">Crear mi tienda</a>
   </header>
 
   <div class="copy">
     <h1>Tu tienda online, lista para vender hoy.</h1>
     <p class="lead">Cargá tus productos, cobrá con Mercado Pago y publicá tu web con link propio.</p>
     <div class="cta">
-      <a class="btn pri lg" href="index.html#signup">Crear mi tienda</a>
-      <a class="btn lg" href="index.html">Ya tengo cuenta</a>
+      <a class="btn pri lg" href="app.html#signup">Crear mi tienda</a>
+      <a class="btn lg" href="app.html#login">Ya tengo cuenta</a>
     </div>
     <p class="note">7 días gratis al publicar</p>
   </div>
