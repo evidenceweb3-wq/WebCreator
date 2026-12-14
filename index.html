@@ -65,17 +65,16 @@ h1{font-size:clamp(46px,min(7.6vw,14vh),128px);line-height:.95;letter-spacing:-.
 }
 
 @media(max-width:900px){
-  .copy{max-width:90vw}
+  .bg{bottom:auto;height:60vh;height:60dvh}
   .bg img{object-position:50% 0%}
-.shade{background:
-  linear-gradient(180deg,rgba(5,7,13,.55) 0%,transparent 18%,transparent 38%,rgba(5,7,13,.85) 62%,rgba(5,7,13,.97) 100%)}
-.copy{top:auto;bottom:0;transform:none;left:0;right:0;max-width:none;padding:0 6vw max(28px,env(safe-area-inset-bottom))}
-h1{font-size:clamp(38px,11vw,60px)}
-.lead{max-width:none}
-.cta .btn.lg{flex:1 1 100%}
-}
-@media(max-width:560px){
-  .btn.lg{padding:16px 28px;font-size:17px}
+  .shade{background:
+    linear-gradient(180deg,rgba(5,7,13,.45) 0%,transparent 16%,transparent 42%,rgba(5,7,13,.9) 58%,var(--bg) 62%)}
+  .copy{top:auto;bottom:0;transform:none;left:0;right:0;max-width:none;padding:0 6vw max(24px,env(safe-area-inset-bottom))}
+  h1{font-size:clamp(32px,9.5vw,46px);line-height:1}
+  .lead{max-width:none;font-size:16px;margin:12px 0 20px}
+  .cta{flex-wrap:nowrap;gap:10px}
+  .cta .btn.lg{flex:1 1 0;padding:15px 8px;font-size:15px;white-space:nowrap}
+  .note{font-size:17px;font-weight:700;text-align:center;margin-top:16px}
 }
 </style>
 <script type="application/ld+json">
