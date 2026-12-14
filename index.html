@@ -66,10 +66,13 @@ h1{font-size:clamp(46px,min(7.6vw,14vh),128px);line-height:.95;letter-spacing:-.
 
 @media(max-width:900px){
   .copy{max-width:90vw}
-  .bg img{object-position:68% 20%}
-  .shade{background:
-    linear-gradient(90deg,rgba(5,7,13,.9) 0%,rgba(5,7,13,.55) 60%,rgba(5,7,13,.15) 100%),
-    linear-gradient(180deg,rgba(5,7,13,.5) 0%,transparent 20%,transparent 55%,rgba(5,7,13,.9) 100%)}
+  .bg img{object-position:50% 0%}
+.shade{background:
+  linear-gradient(180deg,rgba(5,7,13,.55) 0%,transparent 18%,transparent 38%,rgba(5,7,13,.85) 62%,rgba(5,7,13,.97) 100%)}
+.copy{top:auto;bottom:0;transform:none;left:0;right:0;max-width:none;padding:0 6vw max(28px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(38px,11vw,60px)}
+.lead{max-width:none}
+.cta .btn.lg{flex:1 1 100%}
 }
 @media(max-width:560px){
   .btn.lg{padding:16px 28px;font-size:17px}
@@ -85,7 +88,12 @@ h1{font-size:clamp(46px,min(7.6vw,14vh),128px);line-height:.95;letter-spacing:-.
 <body>
 
 <main class="scene">
-  <div class="bg"><img src="https://i.postimg.cc/7YzJP1fL/freestocks-3Q3ts-J01nc-unsplash-(1).png" alt="Mujer con anteojos de sol y tapado bordó cargando bolsas de compras" fetchpriority="high"></div>
+  <div class="bg">
+  <picture>
+    <source media="(max-width:900px)" srcset="https://i.postimg.cc/d1yYK2K8/Compras-con-estilo-en-azul-frio-(2).png">
+    <img src="https://i.postimg.cc/7YzJP1fL/freestocks-3Q3ts-J01nc-unsplash-(1).png" alt="Mujer con anteojos de sol y tapado bordó cargando bolsas de compras" fetchpriority="high">
+  </picture>
+</div>
   <div class="shade"></div>
 
   <header>
