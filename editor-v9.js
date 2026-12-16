@@ -4,7 +4,7 @@
    - Flecha para plegar el panel (vista limpia)
    - Edición sobre la página: productos y secciones (hover + botones)
    - Paneles simples: Estilo · Marca · Productos · Secciones · Contacto · Pagos · Publicar
-   - 10 estilos nuevos (6 de diseñador, 4 simples) + grilla de colores prolija
+   - 7 estilos (5 de diseñador, 2 simples) + grilla de colores prolija
    - Pagos: solo conectar/desconectar Mercado Pago + medios de pago on/off
    ========================================================================= */
 (function(){
@@ -42,7 +42,7 @@ Object.keys(STYLES).forEach(k=>{if(!KEEP.includes(k))delete STYLES[k];});
 /* ---------- 2) Estado y helpers ---------- */
 let v9="style",mp9={known:false,on:false,id:""},adm9=null;
 const O=new Set();
-const route=k=>({prod:"prod",about:"brand",brand:"brand"})[k]||"sec:"+k;
+const route=k=>({prod:"prod",about:"brand",brand:"brand",map:"contact"})[k]||"sec:"+k;
 const IC={
  style:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/>',
  brand:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
@@ -129,7 +129,9 @@ function pContact(s){
   return head("Contacto","Aparecen como íconos en el pie de tu web.")
   +`<label class="f"><span>WhatsApp ( código de país, sin el + )</span><div class="t9in"><i class="t9ic wa">${ICWA}</i><input type="tel" data-k="wa" value="${esc(s.wa)}" placeholder="5493462123456"></div></label>`
   +TOG("Botón flotante de WhatsApp","fab.on",s.fab.on)
-  +`<label class="f"><span>Instagram</span><div class="t9in"><i class="t9ic ig">${ICIG}</i><input data-k="ig" value="${esc(s.ig)}" placeholder="@usuario"></div></label>`;
+  +`<label class="f"><span>Instagram</span><div class="t9in"><i class="t9ic ig">${ICIG}</i><input data-k="ig" value="${esc(s.ig)}" placeholder="@usuario"></div></label>`
+  +TOG("Mostrar mapa en la web","sections.map",s.sections.map)
+  +F("Dirección del local","dir",s.dir,"text","Ej: Av. Belgrano 123, Venado Tuerto");
 }
 function pPay(s){
   const k=mp9.known&&mp9.sid===cloudStoreId,on=k&&mp9.on,err=!k&&mp9.err===cloudStoreId;
@@ -1139,8 +1141,6 @@ body.t9-off #t9-tg svg{transform:rotate(180deg)}
 body #tabs.tabs{scrollbar-width:none}
 body #tabs.tabs::-webkit-scrollbar{display:none}
 body .pane-edit::after{left:0!important;right:0!important;height:240px!important;background:radial-gradient(75% 100% at 50% 125%,#0a4fb555,transparent)!important}
-#panel .t9ls{gap:5px}
-#panel .t9sr{min-height:40px;padding:2px 8px}
 #panel .t9sr .tog{min-height:34px}
 #panel .t9sr .b{min-height:30px}
 .t9in{display:flex;align-items:center;gap:10px}
@@ -1152,7 +1152,6 @@ body .pane-edit::after{left:0!important;right:0!important;height:240px!important
 .t9seg button{min-height:36px}
 .t9g .t9s{height:100%}
 .t9r2>summary{min-height:62px}
-.t9sr{min-height:58px}
 .t9sr .tog{border:0;background:transparent;padding:6px 8px}
 .t9sr .b{width:38px;padding:0!important}
 .t9card>.b{width:100%}
@@ -1178,8 +1177,9 @@ body .pane-edit::after{left:0!important;right:0!important;height:240px!important
 .t9gh b{flex:1;font-size:15px}
 .t9gh span{color:var(--mut,#6b7a94);font-size:12px}
 .t9gh .b{width:38px;padding:0!important}
-#panel .t9ls{gap:8px}
-#panel .t9sr{min-height:52px;padding:4px 10px}
+#panel .t9ls{gap:4px}
+#panel .t9sr{min-height:40px;padding:2px 8px}
+#panel iframe[title="Vista previa del mapa"]{height:clamp(90px,14vh,130px)!important}
 @media(prefers-reduced-motion:reduce){.main,#t9-tg svg{transition:none}}
 *{caret-color:transparent}
 input:focus,textarea:focus{caret-color:auto}
