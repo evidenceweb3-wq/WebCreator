@@ -372,14 +372,15 @@ async function slugLoad(){
     const {data,error}=await supabaseClient.rpc("wb_store_slug_info",{p_store_id:cloudStoreId});
     if(error)throw error;
     slugInfo={sid:cloudStoreId,loaded:true,slug:data.slug||"",changed:!!data.changed};
-    if(v9==="pub")renderPanel();
+    const si=$("t9slug");
+    if(v9==="pub"&&(!si||si.disabled||si.dataset.t===undefined))renderPanel();
   }catch(e){console.error("slugLoad:",e);}
 }
 function pPub(s){
   const p=s.pub,can=slugInfo.loaded&&!slugInfo.changed;
   return head("Publicar","Tu web online con un click.")
   +`<div class="t9card pub${p?" on":""}"><b>${p?"Tu web está online":"Todavía no publicaste"}</b>${p?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(String(p.url).replace(/^https?:\/\//i,"").replace(/\/+$/,""))}</a><small>Actualizada: ${new Date(p.at).toLocaleString("es-AR")}</small>`:`<small>Queda online con link propio y HTTPS.</small>`}<button class="b pri" data-pub="go" id="t9go">${p?"Actualizar sitio":"Publicar sitio"}</button>${p?`<div class="t9act"><button class="b" data-pub="copy">Copiar link</button><button class="b" data-pub="open">Abrir</button><button class="b dng" data-pub="off">Despublicar</button></div>`:""}</div>`
-  +`<div class="t9card"><b>Link de tu tienda</b><div class="t9in"><input id="t9slug" value="${esc(slugInfo.slug)}" placeholder="mitienda" maxlength="42" autocapitalize="none" spellcheck="false" ${can?"":"disabled"}><button class="b pri" data-act="slugsave" ${can?"":"disabled"}>Guardar</button></div><small>.tiendaonline.site · ${!slugInfo.loaded?"Cargando…":can?"Se puede cambiar una sola vez. El título de tu web no afecta el link.":"Ya usaste el cambio de link."}</small></div>`;
+  +`<div class="t9card"><div class="t9warn${can?"":" off"}">${!slugInfo.loaded?"Cargando…":can?"⚠️ Se puede cambiar solo una vez":"Ya usaste el cambio de link"}</div><div class="t9slug${can?"":" dis"}"><input id="t9slug" value="${esc(slugInfo.slug)}" placeholder="mitienda" maxlength="42" autocapitalize="none" autocomplete="off" spellcheck="false" ${can?"":"disabled"}><span>.tiendaonline.site</span></div><div class="t9sst" id="t9sst"></div><button class="b pri" data-act="slugsave" disabled>Guardar</button></div>`;
 }
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest('[data-act="slugsave"]');if(!b||b.disabled)return;
@@ -397,6 +398,48 @@ document.addEventListener("click",async ev=>{
   UIToast(pub?"Link guardado. Tocá Actualizar sitio para aplicarlo.":"Link guardado.","ok",5000);
   renderPanel();
 });
+
+   /* Link de tienda: sufijo fijo + chequeo de disponibilidad */
+const SLUG_RES=["www","app","admin","api","mail","smtp","panel","login","soporte","tienda","planes"];
+let slugT=null,slugSeq=0;
+function slugStatus(t,cls,ok){
+  const e=$("t9sst"),b=document.querySelector('[data-act="slugsave"]');
+  if(e){e.textContent=t;e.className="t9sst "+cls;}
+  if(b)b.disabled=!ok;
+}
+document.addEventListener("input",ev=>{
+  const i=ev.target;if(!i||i.id!=="t9slug"||i.disabled)return;
+  const v=i.value.toLowerCase().replace(/[^a-z0-9-]/g,"");
+  if(v!==i.value)i.value=v;
+  i.dataset.t="1";
+  clearTimeout(slugT);slugSeq++;
+  if(!v){slugStatus("","",false);return;}
+  if(v===slugInfo.slug){slugStatus("Es tu link actual","",false);return;}
+  if(v.length<3){slugStatus("Mínimo 3 caracteres","bad",false);return;}
+  if(/^-|-$/.test(v)){slugStatus("No puede empezar ni terminar con guion","bad",false);return;}
+  if(SLUG_RES.includes(v)){slugStatus("Ese nombre está reservado","bad",false);return;}
+  slugStatus("Verificando…","chk",false);
+  const my=++slugSeq;
+  slugT=setTimeout(async()=>{
+    const {data,error}=await supabaseClient.rpc("wb_check_slug",{p_slug:v});
+    if(my!==slugSeq)return;
+    if(error){slugStatus("No se pudo verificar. Probá de nuevo.","bad",false);return;}
+    data?slugStatus(v+".tiendaonline.site está libre ✓","ok",true):slugStatus("Ese link ya está en uso","bad",false);
+  },400);
+});
+const slugCss=document.createElement("style");
+slugCss.textContent=`
+.t9warn{font-size:18px;font-weight:800;color:#ffb020;letter-spacing:-.01em}
+.t9warn.off{color:var(--mut,#6b7a94)}
+.t9slug{display:flex;align-items:center;min-height:52px;border:1px solid var(--ln2,#1e283d);border-radius:14px;background:var(--bg,#000);overflow:hidden}
+.t9slug:focus-within{border-color:#1ea0ff;box-shadow:0 0 0 3px #1ea0ff33}
+.t9slug.dis{opacity:.6}
+.t9slug input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;padding:0 4px 0 16px;min-height:50px;color:var(--tx,#eef3ff);font-size:17px;font-weight:700;font-family:inherit;text-align:right}
+.t9slug span{flex:none;padding:0 16px 0 0;font-size:17px;font-weight:700;color:var(--mut,#6b7a94);user-select:none;pointer-events:none}
+.t9sst{min-height:18px;font-size:13px;font-weight:600;color:var(--mut,#6b7a94)}
+.t9sst.ok{color:#16c784}.t9sst.bad{color:#ff5c6e}.t9sst.chk{color:#ffb020}
+`;
+document.head.appendChild(slugCss);
 
 /* ---------- 4) Rail + render ---------- */
 renderTabs=function(){
