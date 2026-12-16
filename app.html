@@ -100,6 +100,18 @@ html.has-session #authGate{display:none!important}
 </head>
 
 <body>
+<div id="t9-load"><i></i><b>TiendaOnline</b><small>Cargando tu tienda…</small></div>
+<style>
+#t9-load{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-family:system-ui,sans-serif;background:radial-gradient(60% 50% at 50% 48%,#0a3a8a55,transparent 70%),#05070d;transition:opacity .45s ease,visibility .45s}
+html:not(.has-session) #t9-load:not([style]){display:none}
+#t9-load.out{opacity:0;visibility:hidden;pointer-events:none}
+#t9-load i{width:72px;height:72px;border-radius:50%;background:conic-gradient(transparent 20%,#0a5cff,#1ea0ff,#7fdcff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:t9spin .9s linear infinite}
+#t9-load b{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#fff}
+#t9-load small{margin-top:-16px;font-size:13px;color:#8d9cb8;animation:t9pulse 1.6s ease-in-out infinite}
+@keyframes t9spin{to{transform:rotate(360deg)}}
+@keyframes t9pulse{50%{opacity:.4}}
+</style>
+<script>setTimeout(function(){var l=document.getElementById("t9-load");if(l)l.remove();},15000);</script>
 
 <div class="top" style="position:relative;">
   <span class="logo">
@@ -565,6 +577,43 @@ addEventListener("load",function(){
   document.getElementById(id).click();
   history.replaceState(null,"",location.pathname+location.search);
 });
+</script>
+<script>
+(function(){
+  var out=document.getElementById("bSignOut");
+  var gate=document.getElementById("authGate");
+  var base=document.getElementById("t9-load");
+  if(!out||!gate||!base)return;
+  var inner=base.innerHTML,manual=false;
+
+  /* marca que la persona está usando el formulario de ingreso */
+  gate.addEventListener("pointerdown",function(){manual=true},true);
+  gate.addEventListener("keydown",function(){manual=true},true);
+
+  function show(){
+    var old=document.getElementById("t9-load");
+    if(old)old.remove();
+    var ov=document.createElement("div");
+    ov.id="t9-load";
+    ov.innerHTML=inner;
+    ov.style.display="flex";
+    document.body.appendChild(ov);
+    var start=Date.now(),ready=0;
+    var iv=setInterval(function(){
+      if(!ready&&typeof cloudReady!=="undefined"&&cloudReady)ready=Date.now();
+      if((ready&&Date.now()-ready>1800)||Date.now()-start>12000){
+        clearInterval(iv);
+        ov.classList.add("out");
+        setTimeout(function(){ov.remove()},450);
+      }
+    },200);
+  }
+
+  /* cuando aparece el botón "Salir", el ingreso funcionó */
+  new MutationObserver(function(){
+    if(manual&&out.style.display!=="none"){manual=false;show();}
+  }).observe(out,{attributes:true,attributeFilter:["style"]});
+})();
 </script>
 </body>
 </html>
