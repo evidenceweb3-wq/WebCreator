@@ -35,7 +35,8 @@ st("limpio","Limpio","Fondo claro, grilla ordenada, un acento","Simple","claro",
 st("puro","Blanco Puro","Blanco y negro, sin adornos","Simple","blanco","catalogo","swiss","bar","grid","grid","line","off",["moderna","recto","normal","flat",false,100,0,false,"solid",false,false,"none"],B);
 st("grafito","Grafito","Oscuro sobrio y legible","Simple","grafito","catalogo","base","bar","grid","grid","cards","soft",["moderna","suave","normal","border",false,100,0,false,"solid",false,false,"none"],B);
 st("durazno","Durazno Suave","Tonos tiernos, bordes redondos","Simple","durazno","catalogo","soft","center","grid","quote","cards","soft",["suave","redondo","normal","shadow",false,105,0,false,"solid",false,false,"none"],B);
-   ["aurora","ion","glamour","ivory","swiss","cyber","vapor","couture","festivo","riot","chrome","cinema"].forEach(k=>delete STYLES[k]);
+   const KEEP=["limpio","puro","drop","pista","lino","cafe","medit"];
+Object.keys(STYLES).forEach(k=>{if(!KEEP.includes(k))delete STYLES[k];});
 ["marfil","ivory","italian","emerald","borgona","bordeaux","esmeralda","lilac","powder","peach","stone","olive","paper_rose","midnight","vino","violeta","sunset","coral","menta","verde","tienda","brutal","arcade","terracotta","bosque","titanio","tierra","rosegold"].forEach(k=>delete PRESETS[k]);
 
 /* ---------- 2) Estado y helpers ---------- */
@@ -75,7 +76,6 @@ function pStyle(s){
   +`<div class="t9h2">3 · Retocá lo que quieras</div>`
   +`<div class="t9card"><div class="t9col" style="grid-template-columns:repeat(2,1fr)">${F("Color principal","colors.ac",s.colors.ac,"color")}${F("Fondo","colors.bg",s.colors.bg,"color")}</div>${SEL("Fuente","font",s.font,FN)}${sg("Bordes","radius",s.radius,{recto:"Rectos",suave:"Suaves",redondo:"Redondos"})}</div>`
   +`<details class="t9m"><summary>Más opciones</summary><div class="t9mb">`
-  +`<div class="f"><span>Estructura</span><div class="t9seg">${Object.entries(LAYOUTS).map(([k,v])=>`<button data-layout="${k}" class="${s.layout===k?"on":""}">${v.n}</button>`).join("")}</div></div>`
   +`<div class="t9col" style="grid-template-columns:repeat(3,1fr)">${F("Texto","colors.tx",s.colors.tx,"color")}${F("Tarjeta","colors.card",s.colors.card,"color")}${F("Acento 2","colors.ac2",s.colors.ac2,"color")}</div>`
   +sg("Movimiento","mo",s.mo||"soft",{off:"Sin",soft:"Suave",epic:"Épico"})
   +`</div></details>`;
@@ -95,10 +95,11 @@ function pProd(s){
   const row=(p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div>${A("productos",i,"link","Link de pago",p.link,"Opcional")}<div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`;
   const grp=(title,cat,rm)=>{const idx=s.productos.map((p,i)=>[p,i]).filter(x=>(x[0].cat||"")===cat);return `<div class="t9grp"><div class="t9gh"><b>${esc(title)}</b><span>${idx.length} prod.</span>${rm?`<button class="b dng" data-act="catrm" data-c="${esc(cat)}" title="Quitar categoría">✕</button>`:""}</div>${idx.map(x=>row(x[0],x[1])).join("")}<button class="b" data-act="addin" data-c="${esc(cat)}">+ Agregar producto</button></div>`;};
   const cl=catList(s),loose=s.productos.some(p=>!p.cat);
-  return head("Productos","Creá categorías y poné los productos adentro. En la web se ven separadas.")
+  return head("Productos","Creá una categoría y poné los productos adentro. Cada categoría se ve separada en tu web.")
   +catCard(s)
+  +((!cl.length&&!loose)?`<div class="t9card" style="text-align:center"><b>Todavía no hay productos</b><small>Empezá creando una categoría (ej: Remeras, Tortas, Servicios).</small></div>`:"")
   +cl.map(c=>grp(c,c,true)).join("")
-  +((loose||!cl.length)?F("Título de esta sección en la web","prodT",s.prodT,"text","Ej: Productos")+grp("Sin categoría","",false):"")
+  +(loose?F("Título de los productos sin categoría","prodT",s.prodT,"text","Ej: Productos")+grp("Sin categoría","",false):"")
   +`<p class="t9n">Podés borrar cualquier categoría. Sus productos pasan a “Sin categoría” (no se pierden) y los movés con el selector de cada producto. Las categorías vacías no aparecen en la web.</p>`;
 }
 function pSec(s){
@@ -363,11 +364,39 @@ function attachDirAutocomplete(root){
   });
 }
 
-function pPub(s){
-  const p=s.pub;
-  return head("Publicar","Tu web online con un click.")
-  +`<div class="t9card pub${p?" on":""}"><b>${p?"Tu web está online":"Todavía no publicaste"}</b>${p?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(String(p.url).replace(/^https?:\/\//i,"").replace(/\/+$/,""))}</a><small>Actualizada: ${new Date(p.at).toLocaleString("es-AR")}</small>`:`<small>Queda online con link propio y HTTPS.</small>`}<button class="b pri" data-pub="go" id="t9go">${p?"Actualizar sitio":"Publicar sitio"}</button>${p?`<div class="t9act"><button class="b" data-pub="copy">Copiar link</button><button class="b" data-pub="open">Abrir</button><button class="b dng" data-pub="off">Despublicar</button></div>`:""}</div>`;
+let slugInfo={sid:null,loaded:false,slug:"",changed:false};
+async function slugLoad(){
+  if(typeof cloudReady==="undefined"||!cloudReady||!supabaseClient||!cloudStoreId)return;
+  if(slugInfo.sid===cloudStoreId&&slugInfo.loaded)return;
+  try{
+    const {data,error}=await supabaseClient.rpc("wb_store_slug_info",{p_store_id:cloudStoreId});
+    if(error)throw error;
+    slugInfo={sid:cloudStoreId,loaded:true,slug:data.slug||"",changed:!!data.changed};
+    if(v9==="pub")renderPanel();
+  }catch(e){console.error("slugLoad:",e);}
 }
+function pPub(s){
+  const p=s.pub,can=slugInfo.loaded&&!slugInfo.changed;
+  return head("Publicar","Tu web online con un click.")
+  +`<div class="t9card pub${p?" on":""}"><b>${p?"Tu web está online":"Todavía no publicaste"}</b>${p?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(String(p.url).replace(/^https?:\/\//i,"").replace(/\/+$/,""))}</a><small>Actualizada: ${new Date(p.at).toLocaleString("es-AR")}</small>`:`<small>Queda online con link propio y HTTPS.</small>`}<button class="b pri" data-pub="go" id="t9go">${p?"Actualizar sitio":"Publicar sitio"}</button>${p?`<div class="t9act"><button class="b" data-pub="copy">Copiar link</button><button class="b" data-pub="open">Abrir</button><button class="b dng" data-pub="off">Despublicar</button></div>`:""}</div>`
+  +`<div class="t9card"><b>Link de tu tienda</b><div class="t9in"><input id="t9slug" value="${esc(slugInfo.slug)}" placeholder="mitienda" maxlength="42" autocapitalize="none" spellcheck="false" ${can?"":"disabled"}><button class="b pri" data-act="slugsave" ${can?"":"disabled"}>Guardar</button></div><small>.tiendaonline.site · ${!slugInfo.loaded?"Cargando…":can?"Se puede cambiar una sola vez. El título de tu web no afecta el link.":"Ya usaste el cambio de link."}</small></div>`;
+}
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest('[data-act="slugsave"]');if(!b||b.disabled)return;
+  const i=$("t9slug");if(!i)return;
+  const v=i.value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"").replace(/^-+|-+$/g,"");
+  if(v.length<3){UIToast("Mínimo 3 letras o números.","err");return;}
+  if(v===slugInfo.slug){UIToast("Es el mismo link.","info");return;}
+  const s=S(),pub=s&&s.pub;
+  const ok=await UIConfirm({title:"Cambiar link",message:"Vas a cambiar tu link a "+v+".tiendaonline.site. Solo se puede hacer una vez."+(pub?" El link anterior deja de funcionar al actualizar el sitio.":""),confirmText:"Cambiar"});
+  if(!ok)return;
+  b.disabled=true;
+  const {data,error}=await supabaseClient.rpc("change_store_slug",{p_store_id:cloudStoreId,p_slug:v});
+  if(error){UIToast(error.message,"err",6000);b.disabled=false;return;}
+  slugInfo.slug=data.slug;slugInfo.changed=true;
+  UIToast(pub?"Link guardado. Tocá Actualizar sitio para aplicarlo.":"Link guardado.","ok",5000);
+  renderPanel();
+});
 
 /* ---------- 4) Rail + render ---------- */
 renderTabs=function(){
@@ -420,6 +449,7 @@ renderPanel=function(){
     attachDirAutocomplete(p);
   },0);
   if(key==="pay")mpLoad();
+  if(key==="pub")slugLoad();
 };
 async function mpLoad(){
   if(typeof cloudReady==="undefined"||!cloudReady||!supabaseClient||!cloudStoreId)return;
@@ -468,7 +498,7 @@ document.addEventListener("click",ev=>{
   if(b.dataset.act==="catadd"){
     const inp=$("t9catin"),v=(inp&&inp.value||"").trim();
     if(!v)return;
-    if(!s.cats.includes(v))s.cats.push(v);
+    if(!s.cats.includes(v)){s.cats.push(v);const np=NEW_ITEM.productos();np.cat=v;s.productos.push(np);s.sections.prod=true;O.clear();O.add(String(s.productos.length-1));}
   }else{
     const c=b.dataset.c;
     s.cats=s.cats.filter(x=>x!==c);
@@ -544,9 +574,9 @@ function __th(cfg){
     s.textContent='[data-t9p]{position:relative}.t9eb{position:absolute;top:10px;right:10px;z-index:30;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:rgba(10,14,24,.9);color:#fff;border:1px solid rgba(255,255,255,.18);font:700 12px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}.t9eb svg{width:13px;height:13px}.t9eb:hover,.t9hb button:hover{background:#2f6bff}.t9hb{position:absolute;right:14px;bottom:14px;z-index:30;display:flex;align-items:center;gap:4px;padding:4px;border-radius:99px;background:rgba(10,14,24,.9);border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 18px rgba(0,0,0,.35);user-select:none}.t9hb span{padding:0 8px 0 10px;font:600 12px system-ui,sans-serif;color:#cfe0ff}.t9hb button{all:unset;cursor:pointer;padding:7px 12px;border-radius:99px;font:700 12px system-ui,sans-serif;color:#fff}.t9drag{cursor:grab!important;touch-action:none}.t9drag:active{cursor:grabbing!important}.t9add{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed color-mix(in srgb,var(--ac) 60%,transparent);border-radius:var(--r);color:var(--ac);background:color-mix(in srgb,var(--ac) 6%,transparent);cursor:pointer;transition:background .15s;position:relative;z-index:2}.t9add:hover{background:color-mix(in srgb,var(--ac) 16%,transparent)}.t9add span{font-size:44px;line-height:1;font-weight:300}.t9add b{font:700 14px system-ui,sans-serif}';
     d.head.appendChild(s);
     var PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
-    var PS=[].slice.call(d.querySelectorAll('section[id^="productos"]')),last=null,gi=0,ORD=(cfg&&cfg.o)||[];
+    var PS=[].slice.call(d.querySelectorAll('section[id^="productos"]')),gi=0,ORD=(cfg&&cfg.o)||[];
     PS.forEach(function(P){
-      var hs=P.querySelectorAll("h3");
+      var hs=P.querySelectorAll("h3"),last=null,g0=gi;
       for(var i=0;i<hs.length;i++){
         var el=hs[i];
         while(el.parentElement&&el.parentElement.querySelectorAll("h3").length===1&&el.parentElement.tagName!=="SECTION"&&!el.parentElement.classList.contains("wrap"))el=el.parentElement;
@@ -555,13 +585,14 @@ function __th(cfg){
         el.appendChild(b);
         last=el;
       }
+      if(last){
+        var add=d.createElement("div");add.className="t9add";
+        add.setAttribute("data-sp",ORD.length?ORD[g0]:g0);
+        add.innerHTML='<span>+</span><b>Agregar producto</b>';
+        add.style.minHeight=Math.max(last.offsetHeight,160)+"px";
+        last.parentNode.insertBefore(add,last.nextSibling);
+      }
     });
-    if(last){
-      var add=d.createElement("div");add.className="t9add";
-      add.innerHTML='<span>+</span><b>Agregar producto</b>';
-      add.style.minHeight=Math.max(last.offsetHeight,160)+"px";
-      last.parentNode.insertBefore(add,last.nextSibling);
-    }
     var h1=d.querySelector("h1");
     var box=h1&&(h1.closest('[style*="min-height"]')||h1.parentElement);
     var ban=d.querySelector('img[style*="object-fit:cover"][style*="clamp(180px"]');
@@ -607,7 +638,7 @@ function __th(cfg){
       var eb=e.target.closest(".t9eb"),hbtn=e.target.closest(".t9hb button"),ad=e.target.closest(".t9add");
       if(eb){e.preventDefault();e.stopPropagation();var c=eb.closest("[data-t9p]");send({a:"prod",i:+c.getAttribute("data-t9p"),op:"edit"});return;}
       if(hbtn){e.preventDefault();e.stopPropagation();send({a:"sec",k:"brand",op:"edit"});return;}
-      if(ad){e.preventDefault();e.stopPropagation();send({a:"padd"});return;}
+      if(ad){e.preventDefault();e.stopPropagation();send({a:"padd",i:+ad.getAttribute("data-sp")});return;}
       var a=e.target.closest("a[href]");
       if((a&&a.getAttribute("href").charAt(0)!=="#")||e.target.closest("button.btn:not([data-cart])")){e.preventDefault();e.stopPropagation();}
     },true);
@@ -931,7 +962,7 @@ addEventListener("message",ev=>{
   if(d.a==="ready"){ev.source.postMessage({t9:"on"},"*");return;}
   if(d.a==="sec")secAct(s,d.k,d.op);
   else if(d.a==="prod")prodAct(s,+d.i,d.op);
-  else if(d.a==="padd"){s.sections.prod=true;s.productos.push(NEW_ITEM.productos());commit(true);open9("prod",s.productos.length-1);}
+  else if(d.a==="padd"){const bp=s.productos[d.i],np=NEW_ITEM.productos();np.cat=(bp&&bp.cat)||"";s.sections.prod=true;s.productos.push(np);commit(true);open9("prod",s.productos.length-1);}
   else if(d.a==="addsec")pickSec(s);
   else if(d.a==="heroPos"){
     s.heroPos=Math.max(0,Math.min(100,+d.v||0));
@@ -1091,9 +1122,8 @@ body .pane-edit::after{left:0!important;right:0!important;height:240px!important
 .t9gh b{flex:1;font-size:15px}
 .t9gh span{color:var(--mut,#6b7a94);font-size:12px}
 .t9gh .b{width:38px;padding:0!important}
-#panel:has(.t9ls){overflow:hidden;padding-bottom:14px!important}
-#panel .t9ls{flex:1 1 0;min-height:0;gap:8px}
-#panel .t9sr{flex:1 1 0;min-height:0;max-height:none;padding:2px 10px}
+#panel .t9ls{gap:8px}
+#panel .t9sr{min-height:52px;padding:4px 10px}
 @media(prefers-reduced-motion:reduce){.main,#t9-tg svg{transition:none}}
 *{caret-color:transparent}
 input:focus,textarea:focus{caret-color:auto}
