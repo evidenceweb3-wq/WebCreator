@@ -249,11 +249,8 @@ const newSite = (name="Mi Negocio") => ({
   gallery:[],
   testimonials:[{n:"Cliente feliz",t:"Excelente atención y muy rápido todo. Lo recomiendo."},{n:"Otra clienta",t:"Superó mis expectativas, volvería a comprar sin dudar."}],
   faq:[{q:"¿Hacen envíos?",a:"Sí, enviamos a todo el país."},{q:"¿Qué medios de pago aceptan?",a:"Mercado Pago, transferencia y efectivo."}],
-  productos:[
-    {n:"Producto 1",p:"$10.000",old:"",badge:"",d:"Descripción corta",img:"",link:""},
-    {n:"Producto 2",p:"$15.000",old:"",badge:"",d:"Descripción corta",img:"",link:""},
-    {n:"Producto 3",p:"$20.000",old:"",badge:"",d:"Descripción corta",img:"",link:""}
-  ]
+    productos:[],
+  cats:[]
 });
 
 const P = (n,p,d,b="") => ({n,p,old:"",badge:b,d,img:"",link:""});
@@ -377,7 +374,7 @@ ${skinCss}`;
 
   const brand=`<a href="#" style="display:flex;align-items:center;gap:10px">${s.logo?`<img src="${safeHref(s.logo)}" alt="" style="height:38px;width:auto">`:""}<span class="ht" style="font-size:21px">${e(s.name)}</span></a>`;
   const LBL={prod:s.prodT,about:s.aboutT,gal:s.galT,test:"Opiniones",faq:"FAQ",cont:s.contT};
-  const navItems=["prod","about","gal","test","faq","cont"].filter(k=>s.sections[k]).map(k=>`<a href="#${ANCH[k]}">${e(LBL[k]||k)}</a>`).join("");
+  const navItems=["prod","about","gal","test","faq","cont"].filter(k=>s.sections[k]&&(k!=="prod"||s.productos.length)).map(k=>`<a href="#${ANCH[k]}">${e(LBL[k]||k)}</a>`).join("");
   const nav=navItems?`<nav class="nav">${navItems}</nav>`:"";
 
   let header;
@@ -391,7 +388,7 @@ ${skinCss}`;
 
   const heroBg=s.hero?`background:linear-gradient(rgba(0,0,0,${(oa*.75).toFixed(2)}),rgba(0,0,0,${oa.toFixed(2)})),url('${safeCssUrl(s.hero)}') center/cover;color:#fff;`:`background:linear-gradient(160deg,var(--cd),var(--bg));`;
   const tcls=s.titleGrad?"title-grad":"";
-  const heroInner=`${s.kicker?`<div class="kick">${e(s.kicker)}</div>`:""}<h1 class="${tcls}" style="font-size:clamp(40px,8.5vw,84px)">${e(s.name)}</h1><p style="font-size:clamp(17px,2.4vw,22px);margin:18px 0 30px;opacity:.88;max-width:600px;${al==="center"?"margin-left:auto;margin-right:auto;":""}">${e(s.tagline)}</p><div style="display:flex;gap:12px;flex-wrap:wrap;${al==="center"?"justify-content:center":""}"><a class="btn" href="${waMain}" target="_blank" rel="noopener">${e(s.cta)}</a>${s.sections.prod?`<a class="btn gh" href="#productos">Ver más</a>`:""}</div>`;
+  const heroInner=`${s.kicker?`<div class="kick">${e(s.kicker)}</div>`:""}<h1 class="${tcls}" style="font-size:clamp(40px,8.5vw,84px)">${e(s.name)}</h1><p style="font-size:clamp(17px,2.4vw,22px);margin:18px 0 30px;opacity:.88;max-width:600px;${al==="center"?"margin-left:auto;margin-right:auto;":""}">${e(s.tagline)}</p><div style="display:flex;gap:12px;flex-wrap:wrap;${al==="center"?"justify-content:center":""}"><a class="btn" href="${waMain}" target="_blank" rel="noopener">${e(s.cta)}</a>${s.sections.prod&&s.productos.length?`<a class="btn gh" href="#productos">Ver más</a>`:""}</div>`;
   const heroBox=`<div style="max-width:820px;margin:0 ${al==="center"?"auto":"0"}">${heroInner}</div>`;
   const heroBanner=s.hero?`<div class="wrap"><img src="${safeHref(s.hero)}" alt="" style="width:100%;height:clamp(180px,34vw,400px);object-fit:cover;border-radius:var(--r)"></div>`:"";
 
@@ -470,7 +467,7 @@ ${skinCss}`;
   } else if(s.layout==="portfolio"){
     top=header(false)+`<div class="wrap" style="padding-top:70px;padding-bottom:34px">${s.kicker?`<div class="kick">${e(s.kicker)}</div>`:""}<h1 class="${tcls}" style="font-size:clamp(48px,11vw,128px);word-break:break-word">${e(s.name)}</h1><p class="mu" style="font-size:clamp(18px,2.6vw,24px);margin:20px 0 28px;max-width:560px">${e(s.tagline)}</p><a class="btn" href="${waMain}" target="_blank" rel="noopener">${e(s.cta)}</a></div>${heroBanner}`;
   } else {
-    top=`<div class="wrap" style="padding-top:44px;padding-bottom:10px;text-align:center"><div style="width:104px;height:104px;border-radius:50%;margin:0 auto 16px;border:3px solid var(--ac);overflow:hidden;display:grid;place-items:center;background:var(--cd);font-size:42px;font-weight:900;color:var(--ac)">${s.logo?`<img src="${safeHref(s.logo)}" alt="" style="width:100%;height:100%;object-fit:cover">`:e((s.name||"?")[0])}</div>${s.kicker?`<div class="kick">${e(s.kicker)}</div>`:""}<h1 style="font-size:32px">${e(s.name)}</h1><p class="mu" style="margin:8px 0 26px">${e(s.tagline)}</p><div>${num?`<a class="lk" href="${waMain}" target="_blank" rel="noopener"><span>${e(s.cta)}</span><span class="pr">WhatsApp</span></a>`:""}${s.sections.prod?`<div class="mu" style="font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:22px 0 12px">${e(s.prodT)}</div>${Pr.map(p=>`<a class="lk" href="${e(p.link||wa("Hola! Quiero consultar por: "+p.n))}" target="_blank" rel="noopener"><span>${e(p.n)}${p.badge?` <small class="pr">${e(p.badge)}</small>`:""}${p.d?`<br><small class="mu" style="font-weight:400">${e(p.d)}</small>`:""}</span>${priceH(p)}</a>`).join("")}`:""}${s.mp?`<a class="lk" href="${e(s.mp)}" target="_blank" rel="noopener"><span>Pagar con Mercado Pago</span><span class="pr">→</span></a>`:""}${igUrl?`<a class="lk" href="${e(igUrl)}" target="_blank" rel="noopener"><span>Instagram</span><span class="pr">@${e(s.ig.replace(/^@/,""))}</span></a>`:""}${s.fb?`<a class="lk" href="${e(s.fb)}" target="_blank" rel="noopener"><span>Facebook</span><span class="pr">→</span></a>`:""}${s.tt?`<a class="lk" href="${e(s.tt)}" target="_blank" rel="noopener"><span>TikTok</span><span class="pr">→</span></a>`:""}${s.yt?`<a class="lk" href="${e(s.yt)}" target="_blank" rel="noopener"><span>YouTube</span><span class="pr">→</span></a>`:""}${s.mail?`<a class="lk" href="mailto:${e(s.mail)}"><span>Email</span><span class="pr">→</span></a>`:""}</div></div>`;
+    top=`<div class="wrap" style="padding-top:44px;padding-bottom:10px;text-align:center"><div style="width:104px;height:104px;border-radius:50%;margin:0 auto 16px;border:3px solid var(--ac);overflow:hidden;display:grid;place-items:center;background:var(--cd);font-size:42px;font-weight:900;color:var(--ac)">${s.logo?`<img src="${safeHref(s.logo)}" alt="" style="width:100%;height:100%;object-fit:cover">`:e((s.name||"?")[0])}</div>${s.kicker?`<div class="kick">${e(s.kicker)}</div>`:""}<h1 style="font-size:32px">${e(s.name)}</h1><p class="mu" style="margin:8px 0 26px">${e(s.tagline)}</p><div>${num?`<a class="lk" href="${waMain}" target="_blank" rel="noopener"><span>${e(s.cta)}</span><span class="pr">WhatsApp</span></a>`:""}${s.sections.prod&&Pr.length?`<div class="mu" style="font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:22px 0 12px">${e(s.prodT)}</div>${Pr.map(p=>`<a class="lk" href="${e(p.link||wa("Hola! Quiero consultar por: "+p.n))}" target="_blank" rel="noopener"><span>${e(p.n)}${p.badge?` <small class="pr">${e(p.badge)}</small>`:""}${p.d?`<br><small class="mu" style="font-weight:400">${e(p.d)}</small>`:""}</span>${priceH(p)}</a>`).join("")}`:""}${s.mp?`<a class="lk" href="${e(s.mp)}" target="_blank" rel="noopener"><span>Pagar con Mercado Pago</span><span class="pr">→</span></a>`:""}${igUrl?`<a class="lk" href="${e(igUrl)}" target="_blank" rel="noopener"><span>Instagram</span><span class="pr">@${e(s.ig.replace(/^@/,""))}</span></a>`:""}${s.fb?`<a class="lk" href="${e(s.fb)}" target="_blank" rel="noopener"><span>Facebook</span><span class="pr">→</span></a>`:""}${s.tt?`<a class="lk" href="${e(s.tt)}" target="_blank" rel="noopener"><span>TikTok</span><span class="pr">→</span></a>`:""}${s.yt?`<a class="lk" href="${e(s.yt)}" target="_blank" rel="noopener"><span>YouTube</span><span class="pr">→</span></a>`:""}${s.mail?`<a class="lk" href="mailto:${e(s.mail)}"><span>Email</span><span class="pr">→</span></a>`:""}</div></div>`;
   }
 
   const skip=bio?["prod","cta","pts"]:[];
@@ -653,7 +650,7 @@ async function prepareCloudConfig(config){
   const copy=JSON.parse(JSON.stringify(config));
   if(copy.logo)copy.logo=await uploadCloudImage(copy.logo,cloudStoreId+"/logo/main");
   if(copy.hero)copy.hero=await uploadCloudImage(copy.hero,cloudStoreId+"/hero/main");
-  if(Array.isArray(copy.productos)){for(let i=0;i<copy.productos.length;i++)if(copy.productos[i]?.img)copy.productos[i].img=await uploadCloudImage(copy.productos[i].img,cloudStoreId+"/products/product-"+i);}
+  if(Array.isArray(copy.productos)){for(let i=0;i<copy.productos.length;i++)if(copy.productos[i]?.img)copy.productos[i].img=await uploadCloudImage(copy.productos[i].img,cloudStoreId+"/products/"+(copy.productos[i].id||"product-"+i));}
   if(Array.isArray(copy.gallery)){for(let i=0;i<copy.gallery.length;i++)if(copy.gallery[i])copy.gallery[i]=await uploadCloudImage(copy.gallery[i],cloudStoreId+"/gallery/image-"+i);}
   return copy;
 }
@@ -1024,7 +1021,7 @@ function fileToData(file,max,cb){
 }
 
 function applyLayoutDefaults(s,l){const d=LAYOUT_DEF[l]||{};if(d.heroAlign)s.heroAlign=d.heroAlign;if(d.heroH)s.heroH=d.heroH;Object.assign(s.sections,d.sections||{});}
-const NEW_ITEM={productos:()=>({n:"Nuevo producto",p:"$0",old:"",badge:"",d:"",img:"",link:""}),testimonials:()=>({n:"Nombre",t:"Escribí acá la opinión del cliente."}),faq:()=>({q:"Nueva pregunta",a:"Respuesta."})};
+const NEW_ITEM={productos:()=>({id:uid(),n:"Nuevo producto",p:"$0",old:"",badge:"",d:"",img:"",link:""}),testimonials:()=>({n:"Nombre",t:"Escribí acá la opinión del cliente."}),faq:()=>({q:"Nueva pregunta",a:"Respuesta."})};
 
 document.addEventListener("input",ev=>{
   const el=ev.target,s=S();if(!s)return;
@@ -1060,6 +1057,9 @@ document.addEventListener("click",ev=>{
       if(!ok)return;
       const tp=JSON.parse(JSON.stringify(TEMPLATES[d.tpl]));delete tp.n;
       const sec=tp.sections||{};delete tp.sections;
+      const catName=(tp.prodT||"Productos");
+      if(Array.isArray(tp.productos))tp.productos.forEach(p=>{p.cat=catName;});
+      tp.cats=[catName];
       Object.assign(s,tp);s.colors={...tp.colors};applyLayoutDefaults(s,tp.layout);
       if(tp.heroAlign)s.heroAlign=tp.heroAlign;if(tp.heroH)s.heroH=tp.heroH;
       if(tp.grad===undefined)s.grad=false;
@@ -1683,10 +1683,9 @@ html=html.split("${SUPABASE_URL}").join(SUPABASE_URL);
 });
     if(error)throw new Error(await errOf(error));
     if(!data||!data.url)throw new Error("Respuesta inesperada del servidor.");
-    if(!s.backUrl){
-  s.backUrl=data.url;
-}
-s.pub={url:data.url,at:new Date().toISOString()};commit(false);
+    const prevUrl=s.pub&&s.pub.url;
+    if(!s.backUrl||s.backUrl===prevUrl)s.backUrl=data.url;
+    s.pub={url:data.url,at:new Date().toISOString()};commit(false);
     PUB.msg="¡Listo! En 1 o 2 minutos ya se ve online.";
     UIToast("¡Sitio publicado! En 1-2 min ya se ve online.","ok",6000);
   }catch(e){PUB.err=e.message||String(e);PUB.msg="";console.error("publish:",e);UIToast("Error al publicar: "+(e.message||e),"err",7000);}
