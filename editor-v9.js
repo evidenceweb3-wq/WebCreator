@@ -132,9 +132,9 @@ function pContact(s){
   +`<label class="f"><span>Instagram</span><div class="t9in"><i class="t9ic ig">${ICIG}</i><input data-k="ig" value="${esc(s.ig)}" placeholder="@usuario"></div></label>`;
 }
 function pPay(s){
-  const on=mp9.on,k=mp9.known;
+  const k=mp9.known&&mp9.sid===cloudStoreId,on=k&&mp9.on,err=!k&&mp9.err===cloudStoreId;
   return head("Pagos","Cobrá con Mercado Pago, directo a tu cuenta.")
-  +`<div class="t9card${on?" on":""}"><div class="t9mp"><span class="t9logo"><img src="${MP_LOGO_URL}" alt="Mercado Pago"></span><div><b>${!k?"Verificando…":on?"Cuenta conectada":"Cuenta sin conectar"}</b><small>${on?"ID de vendedor: "+esc(mp9.id):"Autorizá a TiendaOnline a cobrar por vos. No compartís tus claves."}</small></div></div>${on?`<button class="b dng" data-act="mpoff">Desconectar</button>`:`<button class="b mpb" data-act="mpon">Conectar con Mercado Pago</button>`}</div>`
+  +`<div class="t9card${on?" on":""}"><div class="t9mp"><span class="t9logo"><img src="${MP_LOGO_URL}" alt="Mercado Pago"></span><div><b>${err?"No se pudo verificar":!k?"Verificando…":on?"Cuenta conectada":"Cuenta sin conectar"}</b><small>${err?"Revisá tu conexión y reintentá.":!k?"Consultando tu cuenta…":on?"ID de vendedor: "+esc(mp9.id):"Autorizá a TiendaOnline a cobrar por vos. No compartís tus claves."}</small></div></div>${err?`<button class="b" data-act="mpretry">Reintentar</button>`:!k?`<div class="t9sk"><i style="height:44px"></i></div>`:on?`<button class="b dng" data-act="mpoff">Desconectar</button>`:`<button class="b mpb" data-act="mpon">Conectar con Mercado Pago</button>`}</div>`
   +`<div class="t9card">${TOG("Mostrar medios de pago en el pie de la web","showPayFooter",s.showPayFooter!==false)}<p class="t9n">Visa, Mastercard, American Express, Naranja X, Maestro, Pago Fácil y Rapipago.</p></div>`;
 }
    /* ---------- PANEL PEDIDOS ---------- */
@@ -502,13 +502,19 @@ renderPanel=function(){
 };
 async function mpLoad(){
   if(typeof cloudReady==="undefined"||!cloudReady||!supabaseClient||!cloudStoreId)return;
+  const sid=cloudStoreId;
   try{
-    const {data}=await supabaseClient.from("wb_stores").select("mp_user_id").eq("id",cloudStoreId).maybeSingle();
+    const {data,error}=await supabaseClient.from("wb_stores").select("mp_user_id").eq("id",sid).maybeSingle();
+    if(error)throw error;
+    if(sid!==cloudStoreId)return;
     const id=(data&&data.mp_user_id)?String(data.mp_user_id):"";
-    const ch=!mp9.known||mp9.on!==!!id||mp9.id!==id;
-    mp9={known:true,on:!!id,id:id};
+    const ch=!mp9.known||mp9.sid!==sid||mp9.id!==id;
+    mp9={known:true,on:!!id,id:id,sid:sid};
     if(ch&&v9==="pay")renderPanel();
-  }catch(e){}
+  }catch(e){
+    console.error("mpLoad:",e);
+    if(sid===cloudStoreId&&!(mp9.known&&mp9.sid===sid)&&mp9.err!==sid){mp9.err=sid;if(v9==="pay")renderPanel();}
+  }
 }
 function open9(v,i){
   v9=v;if(i!=null){O.clear();O.add(String(i));}
@@ -533,6 +539,7 @@ document.addEventListener("click",ev=>{
     O.clear();O.add(String(s.productos.length-1));renderPanel();
     const p=$("panel");if(p)p.scrollTo({top:p.scrollHeight,behavior:"smooth"});
   }
+  if(ev.target.closest('[data-act="mpretry"]')){mp9.err="";renderPanel();}
   if(ev.target.closest('[data-act="mpon"],[data-act="mpoff"]'))[1500,4000,9000].forEach(t=>setTimeout(mpLoad,t));
   if(ev.target.closest('[data-pub="go"],#bPub')){
     const s=S(),at=s&&s.pub&&s.pub.at,g=$("t9go");let n=0;
@@ -1385,7 +1392,7 @@ renderPrev();renderPrev();
   setTimeout(finish,12000);
   const iv2=setInterval(()=>{
     if(done){clearInterval(iv2);return;}
-    if(typeof cloudReady!=="undefined"&&cloudReady){clearInterval(iv2);clearTimeout(t);t=setTimeout(finish,1200);}
+    if(typeof cloudReady!=="undefined"&&cloudReady){clearInterval(iv2);clearTimeout(t);mpLoad();t=setTimeout(finish,1200);}
   },200);
 })();
 
