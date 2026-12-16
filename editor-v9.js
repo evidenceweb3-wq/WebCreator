@@ -380,7 +380,7 @@ function pPub(s){
   const p=s.pub,can=slugInfo.loaded&&!slugInfo.changed;
   return head("Publicar","Tu web online con un click.")
   +`<div class="t9card pub${p?" on":""}"><b>${p?"Tu web está online":"Todavía no publicaste"}</b>${p?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(String(p.url).replace(/^https?:\/\//i,"").replace(/\/+$/,""))}</a><small>Actualizada: ${new Date(p.at).toLocaleString("es-AR")}</small>`:`<small>Queda online con link propio y HTTPS.</small>`}<button class="b pri" data-pub="go" id="t9go">${p?"Actualizar sitio":"Publicar sitio"}</button>${p?`<div class="t9act"><button class="b" data-pub="copy">Copiar link</button><button class="b" data-pub="open">Abrir</button><button class="b dng" data-pub="off">Despublicar</button></div>`:""}</div>`
-  +`<div class="t9card"><div class="t9warn${can?"":" off"}">${!slugInfo.loaded?"Cargando…":can?"⚠️ Se puede cambiar solo una vez":"Ya usaste el cambio de link"}</div><div class="t9slug${can?"":" dis"}"><input id="t9slug" value="${esc(slugInfo.slug)}" placeholder="mitienda" maxlength="42" autocapitalize="none" autocomplete="off" spellcheck="false" ${can?"":"disabled"}><span>.tiendaonline.site</span></div><div class="t9sst" id="t9sst"></div><button class="b pri" data-act="slugsave" disabled>Guardar</button></div>`;
+  +`<div class="t9card t9lk${can?"":" used"}"><div class="t9lkh"><b>Link de tu tienda</b>${!slugInfo.loaded?`<em>Cargando…</em>`:can?`<em class="w">⚠️ Se puede cambiar solo una vez</em>`:`<em>🔒 Cambio ya usado</em>`}</div><div class="t9slug${can?"":" dis"}"><label class="t9sz" data-v="${esc(slugInfo.slug||"mitienda")}"><input id="t9slug" value="${esc(slugInfo.slug)}" placeholder="mitienda" maxlength="42" autocapitalize="none" autocomplete="off" spellcheck="false" ${can?"":"disabled"}></label><span>.tiendaonline.site</span></div><div class="t9sst" id="t9sst"></div>${can?`<button class="b pri" data-act="slugsave" disabled>Guardar</button>`:""}</div>`;
 }
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest('[data-act="slugsave"]');if(!b||b.disabled)return;
@@ -412,6 +412,7 @@ document.addEventListener("input",ev=>{
   const v=i.value.toLowerCase().replace(/[^a-z0-9-]/g,"");
   if(v!==i.value)i.value=v;
   i.dataset.t="1";
+  i.parentNode.dataset.v=v||"mitienda";
   clearTimeout(slugT);slugSeq++;
   if(!v){slugStatus("","",false);return;}
   if(v===slugInfo.slug){slugStatus("Es tu link actual","",false);return;}
@@ -429,14 +430,19 @@ document.addEventListener("input",ev=>{
 });
 const slugCss=document.createElement("style");
 slugCss.textContent=`
-.t9warn{font-size:18px;font-weight:800;color:#ffb020;letter-spacing:-.01em}
-.t9warn.off{color:var(--mut,#6b7a94)}
-.t9slug{display:flex;align-items:center;min-height:52px;border:1px solid var(--ln2,#1e283d);border-radius:14px;background:var(--bg,#000);overflow:hidden}
+.t9lkh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.t9lkh b{font-size:16px}
+.t9lkh em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mut,#6b7a94)}
+.t9lkh em.w{color:#ffb020;background:#ffb02018;border:1px solid #ffb02044;padding:4px 10px;border-radius:99px}
+.t9slug{display:flex;align-items:center;justify-content:center;min-height:60px;padding:0 16px;border:1px solid var(--ln2,#1e283d);border-radius:14px;background:var(--bg,#000);overflow:hidden;font-size:18px;font-weight:700;letter-spacing:-.01em}
 .t9slug:focus-within{border-color:#1ea0ff;box-shadow:0 0 0 3px #1ea0ff33}
-.t9slug.dis{opacity:.6}
-.t9slug input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;padding:0 4px 0 16px;min-height:50px;color:var(--tx,#eef3ff);font-size:17px;font-weight:700;font-family:inherit;text-align:right}
-.t9slug span{flex:none;padding:0 16px 0 0;font-size:17px;font-weight:700;color:var(--mut,#6b7a94);user-select:none;pointer-events:none}
-.t9sst{min-height:18px;font-size:13px;font-weight:600;color:var(--mut,#6b7a94)}
+.t9slug.dis{opacity:.75;background:transparent;border-style:dashed}
+.t9sz{display:inline-grid;min-width:3ch;max-width:100%;font:inherit}
+.t9sz::after{content:attr(data-v);visibility:hidden;white-space:pre;grid-area:1/1;font:inherit}
+.t9sz input{grid-area:1/1;width:100%;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;padding:0!important;min-height:0!important;color:var(--tx,#eef3ff);font:inherit;text-align:left}
+.t9slug span{flex:none;padding:0;color:var(--mut,#6b7a94);user-select:none;pointer-events:none}
+.t9sst{min-height:18px;font-size:13px;font-weight:600;color:var(--mut,#6b7a94);text-align:center}
+.t9sst:empty{min-height:0}
 .t9sst.ok{color:#16c784}.t9sst.bad{color:#ff5c6e}.t9sst.chk{color:#ffb020}
 `;
 document.head.appendChild(slugCss);
