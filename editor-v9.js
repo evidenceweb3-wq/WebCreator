@@ -1355,32 +1355,35 @@ place();
 pcat="Todas";
 renderPrev();renderPrev();
 
-/* Carga: panel y vista previa aparecen juntos */
+/* Carga: una sola pantalla centrada con blur */
 (function(){
-  const pv=document.querySelector(".pane-prev"),pe2=document.querySelector(".pane-edit");
-  if(!pv)return;
+  const host=document.querySelector(".main")||document.body;
+  if(!document.querySelector(".pane-prev"))return;
   const st=document.createElement("style");
-  st.textContent=".t9sk{display:flex;flex-direction:column;gap:14px;width:100%;max-width:600px;margin:0 auto}.t9sk i{display:block;border-radius:14px;background:linear-gradient(90deg,var(--bg2,#080b14) 0,var(--bg3,#0d121e) 50%,var(--bg2,#080b14) 100%);background-size:200% 100%;animation:t9sk 1.2s linear infinite}@keyframes t9sk{to{background-position:-200% 0}}.pane-prev,.pane-edit{position:relative}#t9-load,#t9-pload{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg,#05070d);transition:opacity .3s ease}#t9-load.out,#t9-pload.out{opacity:0;pointer-events:none}#t9-load b,#t9-pload b{font-size:15px;color:var(--tx2,#9aa9c4);font-weight:600}#t9-load .bar,#t9-pload .bar{width:min(260px,60%);height:4px;border-radius:9px;background:var(--ln2,#1e283d);overflow:hidden}#t9-load .bar i,#t9-pload .bar i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#0a5cff,#1ea0ff,#7fdcff);animation:t9ld 1.1s ease-in-out infinite}@keyframes t9ld{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}";
+  st.textContent=`
+.t9sk{display:flex;flex-direction:column;gap:14px;width:100%;max-width:600px;margin:0 auto}
+.t9sk i{display:block;border-radius:14px;background:linear-gradient(90deg,var(--bg2,#080b14) 0,var(--bg3,#0d121e) 50%,var(--bg2,#080b14) 100%);background-size:200% 100%;animation:t9sk 1.2s linear infinite}
+@keyframes t9sk{to{background-position:-200% 0}}
+.pane-prev,.pane-edit{position:relative}
+#t9-load{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(5,7,13,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:opacity .35s ease}
+#t9-load.out{opacity:0;pointer-events:none}
+#t9-load i{width:42px;height:42px;border-radius:50%;border:3px solid #1ea0ff2e;border-top-color:#1ea0ff;animation:t9spin .8s linear infinite}
+#t9-load b{font-size:14px;font-weight:600;color:var(--tx2,#9aa9c4)}
+@keyframes t9spin{to{transform:rotate(360deg)}}`;
   document.head.appendChild(st);
+  if(getComputedStyle(host).position==="static")host.style.position="relative";
   const ov=document.createElement("div");
   ov.id="t9-load";
-  ov.innerHTML='<div class="bar"><i></i></div><b>Cargando vista previa…</b>';
-  pv.appendChild(ov);
-  let pov=null;
-  if(pe2){
-    pov=document.createElement("div");
-    pov.id="t9-pload";
-    pov.innerHTML='<div class="bar"><i></i></div><b>Cargando panel…</b>';
-    pe2.appendChild(pov);
-  }
+  ov.innerHTML='<i></i><b>Cargando tu tienda…</b>';
+  host.appendChild(ov);
   let done=false,t=null;
   const finish=()=>{
     if(done)return;done=true;clearTimeout(t);removeEventListener("message",onMsg);
     renderTabs();renderPanel();
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       document.documentElement.classList.add("t9-ui");
-      ov.classList.add("out");if(pov)pov.classList.add("out");
-      setTimeout(()=>{ov.remove();if(pov)pov.remove();},400);
+      ov.classList.add("out");
+      setTimeout(()=>ov.remove(),400);
       setTimeout(()=>document.body.classList.add("t9-ready"),450);
     }));
   };
