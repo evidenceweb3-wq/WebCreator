@@ -1373,10 +1373,13 @@ renderPrev();renderPrev();
 @keyframes t9spin{to{transform:rotate(360deg)}}
 @keyframes t9pulse{50%{opacity:.4}}`;
   document.head.appendChild(st);
-  const ov=document.createElement("div");
-  ov.id="t9-load";
-  ov.innerHTML='<i></i><b>TiendaOnline</b><small>Cargando tu tienda…</small>';
-  document.body.appendChild(ov);
+  let ov=$("t9-load");
+  if(!ov){
+    ov=document.createElement("div");
+    ov.id="t9-load";
+    ov.innerHTML='<i></i><b>TiendaOnline</b><small>Cargando tu tienda…</small>';
+    document.body.appendChild(ov);
+  }
   let done=false,t=null;
   const finish=()=>{
     if(done)return;done=true;clearTimeout(t);removeEventListener("message",onMsg);
