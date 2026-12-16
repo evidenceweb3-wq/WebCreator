@@ -1365,21 +1365,22 @@ renderPrev();renderPrev();
 .t9sk i{display:block;border-radius:14px;background:linear-gradient(90deg,var(--bg2,#080b14) 0,var(--bg3,#0d121e) 50%,var(--bg2,#080b14) 100%);background-size:200% 100%;animation:t9sk 1.2s linear infinite}
 @keyframes t9sk{to{background-position:-200% 0}}
 .pane-prev,.pane-edit{position:relative}
-#t9-load{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(5,7,13,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:opacity .35s ease}
-#t9-load.out{opacity:0;pointer-events:none}
-#t9-load i{width:42px;height:42px;border-radius:50%;border:3px solid #1ea0ff2e;border-top-color:#1ea0ff;animation:t9spin .8s linear infinite}
-#t9-load b{font-size:14px;font-weight:600;color:var(--tx2,#9aa9c4)}
-@keyframes t9spin{to{transform:rotate(360deg)}}`;
+#t9-load{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(60% 50% at 50% 48%,#0a3a8a55,transparent 70%),#05070d;transition:opacity .45s ease,visibility .45s}
+#t9-load.out{opacity:0;visibility:hidden;pointer-events:none}
+#t9-load i{position:relative;width:72px;height:72px;border-radius:50%;background:conic-gradient(transparent 20%,#0a5cff,#1ea0ff,#7fdcff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:t9spin .9s linear infinite}
+#t9-load b{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#fff}
+#t9-load small{margin-top:-16px;font-size:13px;color:#8d9cb8;animation:t9pulse 1.6s ease-in-out infinite}
+@keyframes t9spin{to{transform:rotate(360deg)}}
+@keyframes t9pulse{50%{opacity:.4}}`;
   document.head.appendChild(st);
-  if(getComputedStyle(host).position==="static")host.style.position="relative";
   const ov=document.createElement("div");
   ov.id="t9-load";
-  ov.innerHTML='<i></i><b>Cargando tu tienda…</b>';
-  host.appendChild(ov);
+  ov.innerHTML='<i></i><b>TiendaOnline</b><small>Cargando tu tienda…</small>';
+  document.body.appendChild(ov);
   let done=false,t=null;
   const finish=()=>{
     if(done)return;done=true;clearTimeout(t);removeEventListener("message",onMsg);
-    renderTabs();renderPanel();
+    try{renderTabs();renderPanel();}catch(e){console.error("t9 load:",e);}
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       document.documentElement.classList.add("t9-ui");
       ov.classList.add("out");
