@@ -85,14 +85,14 @@ function pBrand(s){
   +`<div class="t9hero${s.hero?" has":""}" ${s.hero?`style="background-image:url('${safeCssUrl(s.hero)}')"`:""}>${s.hero?"":`<div class="ph"><b>Portada</b><span>Ideal horizontal, 1600×600</span></div>`}<div class="bar"><button class="b" data-up="hero">${s.hero?"Cambiar portada":"Subir portada"}</button>${s.hero?`<button class="b dng" data-clr="hero">Quitar</button>`:""}</div></div>`
   +`<div class="t9lg"><div class="t9lgi">${s.logo?`<img src="${safeHref(s.logo)}" alt="">`:`<span>Logo</span>`}</div><div class="t9lgb"><b>Logo</b><small>Se muestra grande arriba en tu web.</small><div class="t9act"><button class="b" data-up="logo">${s.logo?"Cambiar":"Subir logo"}</button>${s.logo?`<button class="b dng" data-clr="logo">Quitar</button>`:""}</div></div></div>`
   +`<div class="t9fav"><div class="t9favh"><i>${s.favEmoji||"🌐"}</i><div><b>Ícono de la pestaña</b><small>Tocá un emoji para elegirlo</small></div>${s.favEmoji?`<button type="button" data-favpick="">Quitar</button>`:""}</div><div class="t9favg">${FAVS.map(e=>`<button type="button" data-favpick="${e}" class="${s.favEmoji===e?"on":""}">${e}</button>`).join("")}</div></div>`
-+F("Nombre","name",s.name)+F("Texto chico sobre el título (dejalo vacío para ocultarlo)","kicker",s.kicker,"text","Ej: Nueva colección")+F("Frase principal","tagline",s.tagline)+F("Texto del botón","cta",s.cta)
++F("Título","name",s.name)+F("Texto chico sobre el título (dejalo vacío para ocultarlo)","kicker",s.kicker,"text","Ej: Nueva colección")+F("Frase principal","tagline",s.tagline)+F("Texto del botón","cta",s.cta)
   +F("Título de “Quiénes somos”","aboutT",s.aboutT)+T("Quiénes somos","about",s.about,4);
 }
 const catList=s=>[...new Set([...(s.cats||[]),...s.productos.map(p=>p.cat).filter(Boolean)])];
 const catSel=(s,i,p)=>`<label class="f"><span>Categoría</span><select data-a="productos" data-i="${i}" data-f="cat"><option value="">Sin categoría</option>${catList(s).map(c=>`<option value="${esc(c)}" ${c===p.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`;
 const catCard=s=>`<div class="t9card"><b>Nueva categoría</b><div class="t9in"><input id="t9catin" placeholder="Ej: Remeras" maxlength="24"><button class="b pri" data-act="catadd">+ Agregar</button></div><small>Cada categoría es un grupo: agregás los productos adentro.</small></div>`;
 function pProd(s){
-  const row=(p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div>${A("productos",i,"link","Link de pago",p.link,"Opcional")}<div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`;
+  const row=(p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div><div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`;
   const grp=(title,cat,rm)=>{const idx=s.productos.map((p,i)=>[p,i]).filter(x=>(x[0].cat||"")===cat);return `<div class="t9grp"><div class="t9gh"><b>${esc(title)}</b><span>${idx.length} prod.</span>${rm?`<button class="b dng" data-act="catrm" data-c="${esc(cat)}" title="Quitar categoría">✕</button>`:""}</div>${idx.map(x=>row(x[0],x[1])).join("")}<button class="b" data-act="addin" data-c="${esc(cat)}">+ Agregar producto</button></div>`;};
   const cl=catList(s),loose=s.productos.some(p=>!p.cat);
   return head("Productos","Creá una categoría y poné los productos adentro. Cada categoría se ve separada en tu web.")
@@ -119,7 +119,7 @@ function pSecEd(s,k){
   else if(k==="faq")b=F("Título","faqT",s.faqT)+s.faq.map((q,i)=>`<div class="t9card">${A("faq",i,"q","Pregunta",q.q)}${AT("faq",i,"a","Respuesta",q.a)}<button class="b dng" data-rm="faq:${i}">Quitar</button></div>`).join("")+`<button class="b" data-add="faq">+ Agregar pregunta</button>`;
   if(k==="map")b=F("Dirección (se muestra en Google Maps)","dir",s.dir,"text","Ej: Av. Belgrano 123, Venado Tuerto")+`<p class="t9n">Escribí calle, número y ciudad (ej: Córdoba 1450, Rosario). Abajo ves cómo queda en el mapa. Si queda vacía, el mapa no se muestra.</p>`;
   else if(k==="cont")b=F("Título","contT",s.contT)+F("Teléfono","tel",s.tel,"tel")+F("Email","mail",s.mail,"email")+F("Dirección","dir",s.dir)+T("Horarios","horarios",s.horarios,3);
-  if(k==="marq")b=F("Texto de la cinta","marqT",s.marqT!=null?s.marqT:(s.steps==="ticker"?(s.points||[]).filter(Boolean).join(", "):s.tagline),"text","Ej: Envíos gratis, Calidad garantizada")+`<p class="t9n">Separá con comas: entre cada palabra o frase se ve un punto. Se muestra en estilos con cinta (Editorial, Drop Urbano, Noir) y se apaga con el toggle.</p>`;
+  if(k==="marq")b=F("Texto de la cinta","marqT",s.marqT!=null?s.marqT:(s.steps==="ticker"?(s.points||[]).filter(Boolean).join(", "):s.tagline),"text","Ej: Envíos gratis, Calidad garantizada")+`<p class="t9n">Separá con comas: entre cada palabra o frase se ve un punto. Se muestra en todos los estilos y se apaga con el toggle.</p>`;
   if(k==="announce")b=F("Texto del anuncio","announce.text",s.announce.text)+F("Link (opcional)","announce.link",s.announce.link,"url");
   return `<button class="t9bk" data-t9="sec">← Secciones</button>`+head(k==="announce"?"Barra de anuncio":k==="marq"?"Cinta animada":(SL[k]||"Sección"),"")+(k==="announce"?TOG("Mostrar la barra arriba","announce.on",s.announce.on):k==="marq"?TOG("Mostrar la cinta","marqOn",s.marqOn!==false):TOG("Mostrar esta sección","sections."+k,s.sections[k]))+b;
 }
@@ -196,7 +196,7 @@ function pOrders(s){
   
   // FILTRO: Solo mostramos las órdenes que realmente están pagadas
   const orders = (ordersCache || []).filter(o => o.status === "paid");
-  const paidOrders = orders;
+  const paidOrders = orders.filter(o => o.fulfillment_status !== "cancelled");
   const now = new Date();
   const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const weekAgo = new Date(now.getTime() - 7*24*60*60*1000);
@@ -231,7 +231,7 @@ function pOrders(s){
         ${statBox("Facturado total", money(totalAll), paidOrders.length + " pedido" + (paidOrders.length === 1 ? "" : "s"))}
         ${statBox("Este mes", money(totalMonth), now.toLocaleDateString("es-AR", { month: "long" }))}
         ${statBox("Últimos 7 días", money(totalWeek))}
-        ${statBox("Pedidos pagados", String(paidOrders.length), "ventas concretadas")}
+        ${statBox("Ticket promedio", money(paidOrders.length ? totalAll / paidOrders.length : 0), "por pedido")}
       </div>`
     + (ordersError 
       ? `<div class="t9card" style="text-align:center;padding:32px 20px;color:#ff5c6e">
@@ -241,11 +241,11 @@ function pOrders(s){
       : orders.length === 0
       ? `<div class="t9card" style="text-align:center;padding:32px 20px;color:var(--mut)">
           Todavía no tenés pedidos.<br><br>
-          <span style="font-size:11px;color:var(--ac)">ID usado: ${esc(sid)}</span>
+          Cuando alguien pague, aparece acá.
          </div>`
       : `<div class="t9h2" style="margin-top:8px">Últimos ${orders.length} pedidos</div>
          <div style="display:flex;flex-direction:column;gap:4px">${orders.map(o=>ordCard(o,FSTATUS,money,fd)).join("")}</div>`)
-    + `<p class="t9n">Los pedidos pagados también llegan a tu WhatsApp cuando el cliente completa la compra.</p>`;
+    + `<p class="t9n">Los pedidos pagados quedan acá. El cliente además puede avisarte por WhatsApp.</p>`;
 }
 
 function t9copy(txt, msg){
@@ -879,15 +879,15 @@ function __th(cfg){
   try{
     var q=new URLSearchParams(window.__wbq||location.search),s2=q.get("status")||q.get("collection_status");
     var pid=q.get("payment_id")||q.get("collection_id"),ref=q.get("external_reference");
-    if(s2==="approved"&&pid&&ref&&c.wa){
+    if(s2==="approved"&&pid&&ref){
       fetch(c.vf,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({store_id:c.sid,payment_id:pid,ref:ref})})
       .then(function(r){return r.json();})
       .then(function(j){
         if(!j.ok||!j.text)return;
         cart=[];save();render();
         var ok=d.createElement("div");ok.id="wc-ok";
-        ok.innerHTML='<div><h3>¡Pago confirmado!</h3><p>Mandanos tu pedido por WhatsApp para coordinar la entrega.</p><button class="wcb">Enviar pedido por WhatsApp</button></div>';
-        ok.querySelector("button").onclick=function(){openWA(j.text);ok.remove();};
+        ok.innerHTML='<div><h3>¡Pago confirmado!</h3><p>'+(c.wa?'Mandanos tu pedido por WhatsApp para coordinar la entrega.':'Tu pedido quedó registrado.')+'</p><button class="wcb">'+(c.wa?'Enviar pedido por WhatsApp':'Listo')+'</button></div>';
+        ok.querySelector("button").onclick=function(){if(c.wa)openWA(j.text);ok.remove();};
         d.body.appendChild(ok);
       }).catch(function(){});
     }
@@ -952,8 +952,22 @@ const mi=h.indexOf("animation:mq 32s linear infinite");
     }
   }catch(e){console.error("marq:",e);}
   try{
+    if(s.marqOn!==false&&!h.includes("animation:mq ")&&!/class="[^"]*\bticker\b/.test(h)){
+      const raw=String(s.marqT||"").trim()||(s.steps==="ticker"?(s.points||[]).filter(Boolean).join(","):"")||s.tagline||s.name||"";
+      const one=String(raw).split(",").map(x=>esc(x.trim())).filter(Boolean).join(" &nbsp;•&nbsp; ");
+      if(one){
+        const tk=Array(8).fill(one).join(" &nbsp;•&nbsp; ")+" &nbsp;•&nbsp; ";
+        const band='<style>.t9mq{width:100%;overflow:hidden;padding:12px 0;background:var(--acf);color:var(--ink)}.t9mq>div{display:flex;width:max-content;animation:t9mq 32s linear infinite}.t9mq span{white-space:nowrap;font-weight:800;padding-right:.5em}@keyframes t9mq{to{transform:translateX(-50%)}}</style><div class="t9mq"><div><span>'+tk+'</span><span>'+tk+'</span></div></div>';
+        let i=h.indexOf('<section id="productos"');
+        if(i<0)i=h.indexOf("<footer");
+        if(i<0)i=h.lastIndexOf("</body>");
+        if(i>-1)h=h.slice(0,i)+band+h.slice(i);
+      }
+    }
+  }catch(e){console.error("t9 cinta:",e);}
+  try{
     h=h.split('style="height:38px;width:auto"').join('style="height:54px;width:auto;max-width:200px;object-fit:contain"');
-    h=h.replace("</body>",()=>PAYCSS+'<style>.ticker .ht::after{content:"•";margin-left:40px;opacity:.85}section[id^=productos] .card{display:flex;flex-direction:column;height:100%}section[id^=productos] .card>div[style*="padding:16px"]{flex:1;display:flex;flex-direction:column}section[id^=productos] .card>div[style*="padding:16px"]>div:last-child{margin-top:auto}section[id^=productos] .card img{background:var(--cd)}*{caret-color:transparent}input:focus,textarea:focus{caret-color:auto}body{cursor:default}a,button,select,summary,[data-cart],[data-wc],.btn{cursor:pointer}input,textarea{cursor:text}input[type=checkbox],input[type=radio],input[type=color],input[type=file]{cursor:pointer}</style></body>');
+    h=h.replace("</body>",()=>PAYCSS+'<style>.ticker .ht::after{content:"•";margin-left:40px;opacity:.85}section[id^=productos] .card{display:flex;flex-direction:column;height:100%}section[id^=productos] .card>div[style*="padding:16px"]{flex:1;display:flex;flex-direction:column}section[id^=productos] .card>div[style*="padding:16px"]>div:last-child{margin-top:auto}section[id^=productos] .card img{background:var(--cd)}header,footer,.wh-site-footer{background:color-mix(in srgb,var(--ac) 12%,var(--bg))!important}header{border-bottom:1px solid color-mix(in srgb,var(--ac) 30%,var(--bg))!important}footer,.wh-site-footer{border-top:1px solid color-mix(in srgb,var(--ac) 30%,var(--bg))!important}*{caret-color:transparent}input:focus,textarea:focus{caret-color:auto}body{cursor:default}a,button,select,summary,[data-cart],[data-wc],.btn{cursor:pointer}input,textarea{cursor:text}input[type=checkbox],input[type=radio],input[type=color],input[type=file]{cursor:pointer}</style></body>');
   }catch(e){console.error("pay css:",e);}
   try{
     const wn=String(s.wa||"").replace(/\D/g,""),ig=String(s.ig||"").replace(/^.*instagram\.com\//i,"").replace(/[^A-Za-z0-9._]/g,"");
@@ -1346,6 +1360,103 @@ button.t9cp span{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left}
 button.t9cp em{font-style:normal}
 `;
 document.head.appendChild(ordCss2);
+
+   /* ---------- ESTILO EN 3 PESTAÑAS: Diseño · Colores · Ajustes ---------- */
+(function(){
+const hx=c=>{c=String(c||"").trim();if(/^#[0-9a-f]{3}$/i.test(c))c="#"+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return /^#[0-9a-f]{6}$/i.test(c)?c:null;};
+const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>(v/=255)<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);};
+const cr=(a,b)=>{a=hx(a);b=hx(b);if(!a||!b)return 21;const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+const ink=c=>cr(c,"#111111")>cr(c,"#ffffff")?"#111111":"#ffffff";
+
+/* 16 combinaciones: fondo, texto, principal, secundario, tarjeta */
+const PAL={
+ nieve:["#ffffff","#14161a","#2451ff","#ff5a36","#f2f4f8"], crema:["#fbf5ea","#2a1f14","#c2410c","#0f766e","#ffffff"],
+ rosa:["#fff1f4","#3b1020","#d6246e","#7c3aed","#ffffff"], menta:["#eefaf4","#0c2b20","#047857","#f59e0b","#ffffff"],
+ cielo:["#eef6ff","#0b2545","#0369a1","#f97316","#ffffff"], lila:["#f6f1ff","#241047","#6d28d9","#db2777","#ffffff"],
+ sol:["#ffd60a","#161200","#161200","#d7263d","#fff1a8"], coral:["#ff5a4f","#1c0503","#fff1d6","#1c0503","#ff776e"],
+ noche:["#0b1020","#eef2ff","#4cc9f0","#f72585","#151c33"], asfaltox:["#101010","#fafaf5","#ff5400","#ffd000","#1c1c1c"],
+ bosque:["#0e2a20","#f1f7ee","#c6f432","#ff9f5a","#163b2d"], vinotinto:["#2a0a18","#ffeef2","#ff6b8b","#ffc15e","#3b1224"],
+ cacao:["#1f130d","#f8ebdc","#e9a15b","#7fc8a9","#2e1d14"], marino:["#062a4a","#f0f8ff","#ffb703","#3ddbd9","#0c3a63"],
+ uva:["#1b0b3a","#f5efff","#b388ff","#2ee6a6","#291455"], oro:["#0f0e0c","#f6f1e4","#d4af37","#d94f5c","#1b1914"]
+};
+Object.entries(PAL).forEach(([k,c])=>PRESETS[k]={cat:"Combos",bg:c[0],tx:c[1],ac:c[2],ac2:c[3],card:c[4]});
+
+/* 8º estilo (para que sean pares) */
+st("studio","Studio","Portfolio redondeado con mosaico","Diseñador","lila","portfolio","soft","pill","mosaic","grid","cards","soft",["moderna","redondo","amplio","shadow",false,110,0,false,"solid",false,false,"none"],E);
+
+/* colores, layout, skin, nav, productos, opiniones, beneficios: distintos en cada uno */
+const SET={
+ drop:["asfaltox","catalogo","brutal","bar","mosaic","wall","ticker"],
+ pista:["noche","landing","neon","bar","grid","grid","line"],
+ lino:["crema","editorial","organic","center","lookbook","quote","line"],
+ cafe:["cacao","carta","luxe","center","auto","quote","cards"],
+ medit:["marino","landing","soft","pill","lookbook","wall","cards"],
+ limpio:["nieve","catalogo","base","bar","grid","grid","cards"],
+ puro:["blanco","portfolio","swiss","center","grid","quote","line"],
+ studio:["lila","portfolio","soft","pill","mosaic","grid","cards"]
+};
+Object.entries(SET).forEach(([k,a])=>{if(STYLES[k])Object.assign(STYLES[k],{colors:a[0],layout:a[1],skin:a[2],nav:a[3],prod:a[4],test:a[5],steps:a[6]});});
+
+let tab3="dis";
+pStyle=function(s){
+  const tabs=`<div class="t9seg">${[["dis","Diseño"],["col","Colores"],["aj","Ajustes"]].map(([k,l])=>`<button data-stab="${k}" class="${k===tab3?"on":""}">${l}</button>`).join("")}</div>`;
+  let b="";
+  if(tab3==="dis")b=`<div class="t9g">${Object.entries(STYLES).map(([k,v])=>{
+    const p=PRESETS[v.colors]||PRESETS.blanco,on=s.layout===v.layout&&s.skin===v.skin;
+    return `<button class="t9s${on?" on":""}" data-style="${k}" title="${esc(v.n)}"><div class="t9k k-${k}" style="--b:${p.bg};--t:${p.tx};--a:${p.ac};--a2:${p.ac2};--c:${p.card}"><div class="hd"><i></i><u></u></div><div class="mn"><h4></h4><em></em><div class="rw"><s></s><s></s><s></s></div></div><div class="ft"><i></i></div></div><b>${esc(v.n)}</b></button>`;
+  }).join("")}</div>`;
+  else if(tab3==="col")b=`<div class="t9pal">${Object.keys(PAL).map(k=>{
+    const p=PRESETS[k],on=s.colors.bg===p.bg&&s.colors.ac===p.ac;
+    return `<button data-preset="${k}" title="${k}" aria-label="${k}" class="${on?"on":""}" style="background:linear-gradient(135deg,${p.bg} 0 50%,${p.ac} 50% 75%,${p.ac2} 75%)"></button>`;
+  }).join("")}</div><p class="t9n">Cada círculo muestra fondo, color principal y secundario. El texto se ajusta solo para que se lea.</p>`;
+  else b=`<div class="t9card"><div class="t9col" style="grid-template-columns:repeat(3,1fr)">${F("Principal","colors.ac",s.colors.ac,"color")}${F("Fondo","colors.bg",s.colors.bg,"color")}${F("Secundario","colors.ac2",s.colors.ac2,"color")}</div>${SEL("Fuente","font",s.font,FN)}${sg("Bordes","radius",s.radius,{recto:"Rectos",suave:"Suaves",redondo:"Redondos"})}${sg("Movimiento","mo",s.mo||"soft",{off:"Sin",soft:"Suave",epic:"Épico"})}</div>`;
+  return head("Estilo","")+tabs+b;
+};
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-stab]");if(!b)return;
+  tab3=b.dataset.stab;renderPanel();
+});
+
+/* el texto siempre se lee, sin importar el fondo */
+const _bc=buildSite;
+buildSite=function(s){
+  const c=s.colors,tx=c.tx,card=c.card;
+  if(cr(c.tx,c.bg)<4.5)c.tx=ink(c.bg);
+  if(cr(c.card,c.tx)<4.5)c.card=c.bg;
+  try{return _bc(s);}finally{c.tx=tx;c.card=card;}
+};
+
+const x=document.createElement("style");
+x.textContent=`
+#panel .t9g{grid-template-columns:repeat(4,1fr);gap:8px}
+#panel .t9s{padding:6px;gap:5px}
+#panel .t9s b{font-size:11.5px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t9k{height:clamp(56px,9vh,84px);display:flex;flex-direction:column;background:var(--b);border-radius:8px;overflow:hidden;border:1px solid #8884}
+.t9k .hd{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;background:var(--c);border-bottom:1px solid #8883}
+.t9k i,.t9k u,.t9k h4,.t9k em,.t9k s{display:block;margin:0;border-radius:2px;text-decoration:none}
+.t9k .hd i{width:22%;height:4px;background:var(--t)}
+.t9k .hd u{width:30%;height:3px;background:var(--t);opacity:.5}
+.t9k .mn{flex:1;display:flex;flex-direction:column;gap:3px;padding:5px 6px;min-height:0}
+.t9k h4{width:55%;height:7px;background:var(--t)}
+.t9k em{width:24%;height:5px;background:var(--a)}
+.t9k .rw{display:flex;gap:3px;flex:1;min-height:0}
+.t9k s{flex:1;background:var(--c);border-bottom:3px solid var(--a2)}
+.t9k .ft{padding:3px 6px;background:var(--a)}
+.t9k .ft i{width:35%;height:3px;margin:auto;background:var(--b)}
+.k-drop h4{width:90%;height:10px}.k-drop s:first-child{flex:2}
+.k-pista .hd{justify-content:center;background:var(--b)}.k-pista .mn{align-items:center}.k-pista h4{width:80%}.k-pista em{margin:auto}
+.k-lino .hd{flex-direction:column;gap:2px}
+.k-lino .mn{display:grid;grid-template-columns:1fr 1fr;align-content:center}.k-lino .rw{grid-column:2;grid-row:1/3}
+.k-cafe .hd{flex-direction:column;gap:2px}.k-cafe .mn{align-items:center}.k-cafe .rw{flex-direction:column;width:70%}.k-cafe s{border-bottom-width:2px}
+.k-medit .hd{margin:3px 8px 0;border-radius:99px;border:0}.k-medit h4{width:40%}.k-medit s{border-radius:8px 8px 2px 2px}
+.k-limpio .rw{order:3}.k-limpio h4{width:35%}
+.k-puro h4{width:85%;height:9px;margin:auto}.k-puro em{margin:auto}
+.k-studio .hd{margin:3px 18px 0;border-radius:99px;border:0}.k-studio s:nth-child(2){flex:2}.k-studio s{border-radius:6px}
+.t9pal{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.t9pal button{aspect-ratio:1;padding:0;border-radius:50%;border:1px solid #8886;cursor:pointer}
+.t9pal button.on{outline:2px solid #fff;outline-offset:2px}`;
+document.head.appendChild(x);
+})();
 
 /* ---------- 10) Arranque ---------- */
 try{if(localStorage.getItem("t9_off")==="1")document.body.classList.add("t9-off");}catch(e){}
