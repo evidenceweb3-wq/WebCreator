@@ -1519,6 +1519,76 @@ x.textContent=`
 document.head.appendChild(x);
 })();
 
+   /* ---------- MOBILE: todo ajustado, sin zoom, menú simple ---------- */
+(function(){
+const mq=document.createElement("style");mq.id="t9-mobile";
+mq.textContent=`
+html,body{max-width:100%;overflow-x:hidden;overscroll-behavior:none}
+*{touch-action:manipulation;-webkit-text-size-adjust:100%}
+@media(max-width:900px){
+.top{flex-wrap:nowrap!important;gap:6px!important;padding:8px 10px!important}
+.top .logo .wm,#projNameDisplay,#bUndo,#bRedo,#cloudStatus{display:none!important}
+.top .logo .cart{height:30px!important}
+.top .b{padding:8px 10px!important;font-size:13px!important;white-space:nowrap}
+#bSignOut{margin-left:0!important}
+#bPub{padding:9px 14px!important}
+#planBar{font-size:12px!important;padding:6px 10px!important}
+body .tabs{padding:4px 4px calc(4px + env(safe-area-inset-bottom))!important;gap:2px!important;overflow:hidden!important}
+body #tabs .rb{flex:1 1 0!important;min-width:0!important;min-height:48px!important;padding:6px 0!important}
+body #tabs .rb span{display:none!important}
+body #tabs .rb svg{width:24px;height:24px}
+body #tabs .rb i{font-size:22px}
+#panel{padding:12px 12px 20px!important;gap:12px!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}
+#panel>*{max-width:100%!important}
+#panel input,#panel select,#panel textarea,#authGate input{font-size:16px!important}
+#panel .t9h{font-size:19px}
+#panel .t9g{grid-template-columns:repeat(3,1fr)!important;grid-auto-rows:auto!important;height:auto!important;overflow:visible!important;gap:8px!important}
+#panel .t9s .t9k{flex:none!important;height:66px!important}
+#panel .t9s b{font-size:11px}
+.t9pal{grid-template-columns:repeat(5,1fr)!important;gap:8px!important}
+.t9ag{grid-template-columns:1fr!important}
+.t9favg{grid-template-columns:repeat(6,1fr)!important}
+.t9lgi{width:80px;height:80px}
+.t9slug{font-size:15px;padding:0 10px;min-height:52px}
+.t9seg button{padding:8px 4px;font-size:12.5px}
+#panel .t9sr{max-height:none!important;flex:none!important}
+#panel iframe[title="Vista previa del mapa"]{height:200px!important}
+.t9card.pub .t9act{grid-template-columns:1fr!important}
+#authGate{padding:12px!important}
+.authCard{padding:22px 16px!important}
+}`;
+document.head.appendChild(mq);
+
+/* sin pellizco ni doble toque (iOS) */
+["gesturestart","gesturechange"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
+
+/* botón de vista: Ver / Editar */
+const bv=$("bView");
+if(bv){
+  bv.textContent="👁 Ver";
+  bv.addEventListener("click",()=>setTimeout(()=>{bv.textContent=document.body.classList.contains("show-prev")?"✏️ Editar":"👁 Ver";},0));
+}
+
+/* la web generada: nada fuera de pantalla, sin zoom */
+const SITEM=`html,body{max-width:100%;overflow-x:hidden}
+img,video,iframe{max-width:100%}
+@media(max-width:700px){
+html body .wrap{padding-left:16px;padding-right:16px}
+html body section[id^=productos] [style*="repeat(4,1fr)"]{grid-template-columns:repeat(2,1fr)!important}
+html body section[id^=productos] [style*="repeat(4,1fr)"]>*{grid-column:auto!important;grid-row:auto!important;min-height:200px}
+html body section[id^=productos] .card{transition:transform .2s}
+}`;
+const _bMob=buildSite;
+buildSite=function(s){
+  let h=_bMob(s);
+  try{
+    h=h.replace("width=device-width,initial-scale=1","width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no");
+    h=h.replace("</head>",()=>"<style>"+SITEM+"</style></head>");
+  }catch(e){console.error("mobile site:",e);}
+  return h;
+};
+})();
+
 /* ---------- 10) Arranque ---------- */
 try{if(localStorage.getItem("t9_off")==="1")document.body.classList.add("t9-off");}catch(e){}
 tg.title=document.body.classList.contains("t9-off")?"Mostrar panel":"Ocultar panel";tg.setAttribute("aria-label",tg.title);
