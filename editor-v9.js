@@ -855,6 +855,7 @@ function __th(cfg){
         items:cart.map(function(x){return {index:x.i,qty:x.q,n:(c.items[x.i]||{}).n};}),
         buyer:{name:nameV,email:emailV,phone:phoneV},
         delivery_method:methodV,
+        shipping:shipping(),
         delivery_address:methodV==="delivery"?addrV:"",
         notes:notesV,
         idempotency_key:idemKey
