@@ -1437,14 +1437,14 @@ pStyle=function(s){
     return `<button class="t9s${on?" on":""}" data-style="${k}" title="${esc(v.n)}"><div class="t9k k-${k}" style="--b:${p.bg};--t:${p.tx};--a:${p.ac};--a2:${p.ac2};--c:${p.card}"><div class="hd"><i></i><u></u></div><div class="mn"><h4></h4><em></em><div class="rw"><s></s><s></s><s></s></div></div><div class="ft"><i></i></div></div><b>${esc(v.n)}</b></button>`;
   }).join("")}</div>`;
   else if(tab3==="col")b=`<div class="t9pal">${Object.keys(PAL).map(k=>{
-    const p=PRESETS[k],on=s.colors.bg===p.bg&&s.colors.ac===p.ac;
-    return `<button data-preset="${k}" title="${k}" aria-label="${k}" class="${on?"on":""}" style="background:linear-gradient(135deg,${p.bg} 0 50%,${p.ac} 50% 75%,${p.ac2} 75%)"></button>`;
-  }).join("")}</div><p class="t9n">Cada círculo muestra fondo, color principal y secundario. El texto se ajusta solo para que se lea.</p>`;
+    const p=PRESETS[k],on=s.colors.bg===p.bg&&s.colors.ac===p.ac&&s.colors.ac2===p.ac2;
+    return `<button data-preset="${k}" title="${k}" aria-label="${k}" class="${on?"on":""}" style="--b:${p.bg};--t:${p.tx};--a:${p.ac};--a2:${p.ac2}"><i>Aa</i><span></span><span></span></button>`;
+  }).join("")}</div>`;
   else{
     const key=Object.keys(STYLES).find(k=>STYLES[k].layout===s.layout&&STYLES[k].skin===s.skin);
     b=`<div class="t9card"><div class="t9col" style="grid-template-columns:repeat(3,1fr)">${F("Principal","colors.ac",s.colors.ac,"color")}${F("Fondo","colors.bg",s.colors.bg,"color")}${F("Secundario","colors.ac2",s.colors.ac2,"color")}</div>`
-    +`<div class="t9ag">${SEL("Fuente","font",s.font,FN)}${sg("Bordes","radius",s.radius,{recto:"Rectos",suave:"Suaves",redondo:"Redondos"})}${sg("Tarjetas","cardStyle",s.cardStyle,{border:"Borde",flat:"Plano",shadow:"Sombra"})}${sg("Botones","btnStyle",s.btnStyle,{solid:"Sólido",outline:"Contorno"})}${sg("Espaciado","spacing",s.spacing,{normal:"Normal",amplio:"Amplio"})}${sg("Movimiento","mo",s.mo||"soft",{off:"Sin",soft:"Suave",epic:"Épico"})}</div>`
-    +`<div class="t9tg3">${TOG("Mayúsculas","upper",!!s.upper)}${TOG("Grano","grain",!!s.grain)}${TOG("Degradado","grad",!!s.grad)}</div>`
+    +`<div class="t9ag">${SEL("Fuente","font",s.font,FN)}${sg("Bordes","radius",s.radius,{recto:"Rect.",suave:"Suave",redondo:"Redond."})}${sg("Tarjetas","cardStyle",s.cardStyle,{border:"Borde",flat:"Plano",shadow:"Sombra"})}${sg("Botones","btnStyle",s.btnStyle,{solid:"Sólido",outline:"Contorno"})}</div>`
+    +`<div class="t9tg3">${TOG("Mayúsculas","upper",!!s.upper)}</div>`
     +(key?`<button class="b" data-style="${key}">↺ Restablecer estilo</button>`:"")+`</div>`;
   }
   return head("Estilo","")+tabs+b;
@@ -1454,19 +1454,25 @@ document.addEventListener("click",ev=>{
   tab3=b.dataset.stab;renderPanel();
 });
 
-/* el texto siempre se lee, sin importar el fondo */
+/* texto legible + footer con tinte del principal y borde del secundario */
 const _bc=buildSite;
 buildSite=function(s){
   const c=s.colors,tx=c.tx,card=c.card;
   if(cr(c.tx,c.bg)<4.5)c.tx=ink(c.bg);
   if(cr(c.card,c.tx)<4.5)c.card=c.bg;
-  try{return _bc(s);}finally{c.tx=tx;c.card=card;}
+  try{
+    const out=_bc(s);
+    if(typeof out!=="string")return out;
+    const css=`<style>html body footer,html body .wh-site-footer{background:color-mix(in srgb,${c.ac} 18%,${c.bg})!important;color:${c.tx}!important;border-top:4px solid ${c.ac2}!important}</style>`;
+    return out.includes("</head>")?out.replace("</head>",css+"</head>"):out+css;
+  }finally{c.tx=tx;c.card=card;}
 };
 
 const x=document.createElement("style");
 x.textContent=`
-#panel .t9g{grid-template-columns:repeat(4,1fr);gap:8px}
-#panel .t9s{padding:6px;gap:5px}
+#panel .t9g{grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:8px;height:calc(100vh - 210px);min-height:0;overflow:hidden}
+#panel .t9s{padding:6px;gap:5px;display:flex;flex-direction:column;min-height:0}
+#panel .t9s .t9k{flex:1;height:auto;min-height:0}
 #panel .t9s b{font-size:11.5px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t9k{height:clamp(46px,8vh,72px);display:flex;flex-direction:column;background:var(--b);border-radius:8px;overflow:hidden;border:1px solid #8884}
 .t9k .hd{display:flex;justify-content:space-between;align-items:center;padding:3px 6px;background:var(--c);border-bottom:1px solid #8883}
@@ -1497,15 +1503,19 @@ x.textContent=`
 .k-bosque .hd{background:transparent;border:0}.k-bosque h4{width:72%;height:8px}.k-bosque s{border-bottom:0;border-left:3px solid var(--a)}
 .k-vino .hd{flex-direction:column;gap:2px;background:var(--b)}.k-vino .hd u{width:46%}.k-vino h4{width:34%;margin:0 auto}.k-vino em{width:14%;margin:0 auto}.k-vino s{background:transparent;border:1px solid var(--a2)}
 .k-oro .rw s:first-child{flex:3}.k-oro s{border-bottom-color:var(--a)}.k-oro .ft{background:var(--b);border-top:2px solid var(--a)}.k-oro .ft i{background:var(--a)}
-.t9pal{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}
-.t9pal button{aspect-ratio:1;padding:0;border-radius:50%;border:1px solid #8886;cursor:pointer;transition:transform .15s}
-.t9pal button:hover{transform:scale(1.12)}
+.t9pal{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.t9pal button{aspect-ratio:1;padding:0;border-radius:14px;border:1px solid #8886;cursor:pointer;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.4fr 1fr;transition:transform .15s}
+.t9pal button i{grid-column:1/3;background:var(--b);color:var(--t);font:700 13px/1 system-ui,sans-serif;font-style:normal;display:grid;place-items:center}
+.t9pal button span:nth-of-type(1){background:var(--a)}
+.t9pal button span:nth-of-type(2){background:var(--a2)}
+.t9pal button:hover{transform:scale(1.08)}
 .t9pal button.on{outline:2px solid #fff;outline-offset:2px}
 .t9ag{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .t9ag .t9seg{flex-wrap:nowrap}
 .t9ag .t9seg button{padding:6px 2px;font-size:12px;min-width:0}
-.t9tg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.t9tg3 .tog{min-width:0}`;
+.t9tg3{display:grid;grid-template-columns:1fr;gap:8px}
+.t9tg3 .tog{min-width:0}
+`;
 document.head.appendChild(x);
 })();
 
