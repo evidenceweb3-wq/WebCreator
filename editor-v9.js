@@ -128,9 +128,7 @@ const ICIG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function pContact(s){
   return head("Contacto","Aparecen como íconos en el pie de tu web.")
   +`<label class="f"><span>WhatsApp ( código de país, sin el + )</span><div class="t9in"><i class="t9ic wa">${ICWA}</i><input type="tel" data-k="wa" value="${esc(s.wa)}" placeholder="5493462123456"></div></label>`
-  +TOG("Botón flotante de WhatsApp","fab.on",s.fab.on)
   +`<label class="f"><span>Instagram</span><div class="t9in"><i class="t9ic ig">${ICIG}</i><input data-k="ig" value="${esc(s.ig)}" placeholder="@usuario"></div></label>`
-  +TOG("Mostrar mapa en la web","sections.map",s.sections.map)
   +F("Dirección del local","dir",s.dir,"text","Ej: Av. Belgrano 123, Venado Tuerto");
 }
 function pPay(s){
@@ -901,6 +899,7 @@ const PAYCSS='<style>.wh-site-footer .wh-pay-head{font-size:14px!important;gap:1
 const _b9=buildSite;
 buildSite=function(s){
   if(s.fab&&s.fab.label!=="WhatsApp")s.fab.label="WhatsApp";
+  if(s.fab)s.fab.on=false;
   s.sections.gal=false;
   const _tx=String(s.marqT||"").trim(),_s1=(s.layout==="editorial"&&s.steps==="ticker")?Object.assign({},s,{steps:"line"}):s,_tk=_s1.steps==="ticker"?Object.assign({},_s1,{points:_tx?_tx.split(",").map(x=>x.trim()).filter(Boolean):_s1.points,sections:Object.assign({},_s1.sections,{pts:_s1.marqOn!==false})}):_s1;
   const _nl=Object.assign({},_tk,{prod:(s.layout==="carta"&&(s.prod==="auto"||s.prod==="menu"))?"grid":s.prod,productos:(_tk.productos||[]).map(p=>Object.assign({},p,{link:""}))});
@@ -1177,9 +1176,9 @@ body .pane-edit::after{left:0!important;right:0!important;height:240px!important
 .t9gh b{flex:1;font-size:15px}
 .t9gh span{color:var(--mut,#6b7a94);font-size:12px}
 .t9gh .b{width:38px;padding:0!important}
-#panel .t9ls{gap:4px}
-#panel .t9sr{min-height:40px;padding:2px 8px}
-#panel iframe[title="Vista previa del mapa"]{height:clamp(90px,14vh,130px)!important}
+#panel .t9ls{gap:6px;flex:1 1 auto}
+#panel .t9sr{flex:1 1 0;min-height:40px;max-height:60px;padding:2px 10px}
+#panel iframe[title="Vista previa del mapa"]{height:clamp(200px,32vh,300px)!important}
 @media(prefers-reduced-motion:reduce){.main,#t9-tg svg{transition:none}}
 *{caret-color:transparent}
 input:focus,textarea:focus{caret-color:auto}
