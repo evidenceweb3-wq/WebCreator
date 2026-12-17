@@ -25,7 +25,7 @@ Object.assign(PRESETS,{
  durazno:{cat:"Románticos",bg:"#fff4ee",tx:"#3a2218",ac:"#c4552b",ac2:"#e8a07f",card:"#ffffff"}
 });
 const st=(k,n,d,cat,col,lay,skin,nav,prod,test,steps,mo,a,sec)=>{STYLES[k]={n,d,cat,colors:col,layout:lay,skin,nav,prod,test,steps,mo,sec,apply:{font:a[0],radius:a[1],spacing:a[2],cardStyle:a[3],upper:a[4],headScale:a[5],ls:a[6],grad:a[7],btnStyle:a[8],grain:a[9],titleGrad:a[10],fx:a[11],animate:true}}};
-const E={prod:true,pts:true,test:true},B={prod:true};
+const E={prod:true,pts:true},B={prod:true};
 st("drop","Drop Urbano","Streetwear: negro, naranja y mosaico","Diseñador","asfalto","catalogo","brutal","bar","mosaic","wall","ticker","epic",["urbana","recto","normal","border",true,120,2,false,"solid",false,false,"none"],E);
 st("pista","Sport Pro","Deporte técnico: azul eléctrico y rejilla","Diseñador","pista","landing","neon","bar","grid","grid","line","soft",["arquitecta","recto","normal","border",true,115,1,true,"solid",false,false,"grid"],E);
 st("lino","Lino y Seda","Boutique cálida con fotos grandes","Diseñador","lino","editorial","organic","center","lookbook","quote","line","soft",["editorial","suave","amplio","flat",false,115,0,false,"outline",true,false,"none"],E);
@@ -318,7 +318,9 @@ function fmtBRL(inp){
     var out = "$" + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     var pos = 1, seen = 0;
     while(pos < out.length && seen < before){ if(/\d/.test(out[pos])) seen++; pos++; }
-    return { v: out, c: pos };
+    if(cut < 0) return { v: out, c: pos };
+    var full = out + "," + raw.slice(cut + 1).replace(/\D/g, "").slice(0, 2);
+    return { v: full, c: caret > cut ? Math.min(out.length + caret - cut, full.length) : pos };
   }
   inp.addEventListener("input", function(){
     var r = fmt(inp.value, inp.selectionStart || inp.value.length);
