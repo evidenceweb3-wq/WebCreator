@@ -247,7 +247,7 @@ const newSite = (name="Mi Negocio") => ({
   order:[...ORDER],
   sections:{pts:false,prod:true,about:true,gal:false,test:false,faq:false,map:false,cta:false,cont:true},
   gallery:[],
-  testimonials:[{n:"Cliente feliz",t:"Excelente atención y muy rápido todo. Lo recomiendo."},{n:"Otra clienta",t:"Superó mis expectativas, volvería a comprar sin dudar."}],
+  testimonials:[],
   faq:[{q:"¿Hacen envíos?",a:"Sí, enviamos a todo el país."},{q:"¿Qué medios de pago aceptan?",a:"Mercado Pago, transferencia y efectivo."}],
     productos:[],
   cats:[]
@@ -278,6 +278,7 @@ function merge(d,o){
 }
 function normalize(o){
   const s=merge(newSite(),o||{});
+  s.testimonials=(s.testimonials||[]).filter(t=>!["Excelente atención y muy rápido todo. Lo recomiendo.","Superó mis expectativas, volvería a comprar sin dudar."].includes(t.t));
   ORDER.forEach(k=>{if(!s.order.includes(k))s.order.push(k);});
   s.order=s.order.filter(k=>ORDER.includes(k));
   if(!FONTS[s.font])s.font="moderna";
@@ -641,7 +642,7 @@ async function uploadCloudImage(dataUrl,objectPath){
   const response=await fetch(dataUrl);
   const blob=await response.blob();
   const ext=blob.type.includes("png")?"png":blob.type.includes("webp")?"webp":"jpg";
-  const path=objectPath+"."+ext;
+  const path=objectPath+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+"."+ext;
   const {error}=await supabaseClient.storage.from("wb-store-assets").upload(path,blob,{upsert:true,contentType:blob.type||"image/jpeg",cacheControl:"3600"});
   if(error)throw error;
   return supabaseClient.storage.from("wb-store-assets").getPublicUrl(path).data.publicUrl;
@@ -660,14 +661,19 @@ async function saveCloudConfig(){
   // Guardia: nunca guardar si el store activo no coincide (evita contaminación cruzada)
   if(cloudStoreId !== DB.cur){console.error("saveCloudConfig: store mismatch", {cloudStoreId, cur: DB.cur}); return;}
   cloudBusy=true;setCloudStatus("Guardando…");
-  let snapshot;
-  try{snapshot=await prepareCloudConfig(JSON.parse(JSON.stringify(current)));}
+    const before=JSON.stringify(current),storeId=cloudStoreId;
+   let snapshot;
+  try{snapshot=await prepareCloudConfig(JSON.parse(before));}
   catch(uploadError){cloudBusy=false;setCloudStatus("Error al subir imágenes",true);console.error("WebHub image upload:",uploadError);return;}
   const {error}=await supabaseClient.from("wb_site_configs").upsert({store_id:cloudStoreId,config:snapshot,version:1,updated_at:new Date().toISOString()},{onConflict:"store_id"});
   cloudBusy=false;
   if(error){setCloudStatus("Error al guardar",true);console.error("WebHub cloud save:",error);return;}
   setCloudStatus("Guardado en la nube");
-  if(JSON.stringify(S())!==JSON.stringify(snapshot))scheduleCloudSave();
+  const live=DB.list[storeId];
+  if(!live)return;
+  if(JSON.stringify(live)!==before){scheduleCloudSave();return;}
+  live.logo=snapshot.logo;live.hero=snapshot.hero;live.gallery=snapshot.gallery;
+  (live.productos||[]).forEach((p,i)=>{p.img=snapshot.productos[i].img;});
 }
 async function loadOrCreateCloudStore(user){
   // 1. Capture the local "pending" name in case this is a brand-new user
@@ -1182,7 +1188,6 @@ setDev((function(){
 $("bLogin").onclick=()=>authAction("login");
 $("bSignup").onclick=()=>authAction("signup");
 $("bSignOut").onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();};
-$("authPassword").addEventListener("keydown",e=>{if(e.key==="Enter")authAction("login");});
 initCloudAuth();
 
 
@@ -2128,8 +2133,9 @@ authAction = async function(){
     }
 
     // Si pasan las contraseñas, chequea el slug
+    authBusy = true;
     const avail = await checkSlugAvailability(slug);
-    if(avail === "taken"){ setAuthMessage(`El nombre "${slug}.tiendaonline.site" ya está en uso. Probá otro.`, true); return; }
+    if(avail === "taken"){ authBusy = false; setAuthMessage(`El nombre "${slug}.tiendaonline.site" ya está en uso. Probá otro.`, true); return; }
 
     // Chequea el email
     authBusy = true;
