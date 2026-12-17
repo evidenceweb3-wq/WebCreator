@@ -4,7 +4,7 @@
    - Flecha para plegar el panel (vista limpia)
    - Edición sobre la página: productos y secciones (hover + botones)
    - Paneles simples: Estilo · Marca · Productos · Secciones · Contacto · Pagos · Publicar
-   - 7 estilos (5 de diseñador, 2 simples) + grilla de colores prolija
+   - 8 estilos (6 de diseñador, 2 simples) + grilla de colores prolija
    - Pagos: solo conectar/desconectar Mercado Pago + medios de pago on/off
    ========================================================================= */
 (function(){
@@ -30,11 +30,9 @@ st("drop","Drop Urbano","Streetwear: negro, naranja y mosaico","Diseñador","asf
 st("pista","Sport Pro","Deporte técnico: azul eléctrico y rejilla","Diseñador","pista","landing","neon","bar","grid","grid","line","soft",["arquitecta","recto","normal","border",true,115,1,true,"solid",false,false,"grid"],E);
 st("lino","Lino y Seda","Boutique cálida con fotos grandes","Diseñador","lino","editorial","organic","center","lookbook","quote","line","soft",["editorial","suave","amplio","flat",false,115,0,false,"outline",true,false,"none"],E);
 st("cafe","Café de Autor","Carta íntima en tonos tostados","Diseñador","cafe","carta","luxe","center","auto","quote","cards","soft",["romance","suave","amplio","border",false,115,1,false,"solid",true,false,"none"],B);
-st("medit","Costa Mediterránea","Azul profundo, terracota y aire","Diseñador","medit","landing","soft","pill","lookbook","quote","line","soft",["fraunces","redondo","amplio","shadow",false,115,0,false,"solid",false,false,"none"],E);
+st("medit","Mediterránea","Azul profundo, terracota y aire","Diseñador","medit","landing","soft","pill","lookbook","quote","line","soft",["fraunces","redondo","amplio","shadow",false,115,0,false,"solid",false,false,"none"],E);
 st("limpio","Limpio","Fondo claro, grilla ordenada, un acento","Simple","claro","catalogo","base","bar","grid","grid","cards","soft",["moderna","suave","normal","border",false,100,0,false,"solid",false,false,"none"],B);
 st("puro","Blanco Puro","Blanco y negro, sin adornos","Simple","blanco","catalogo","swiss","bar","grid","grid","line","off",["moderna","recto","normal","flat",false,100,0,false,"solid",false,false,"none"],B);
-st("grafito","Grafito","Oscuro sobrio y legible","Simple","grafito","catalogo","base","bar","grid","grid","cards","soft",["moderna","suave","normal","border",false,100,0,false,"solid",false,false,"none"],B);
-st("durazno","Durazno Suave","Tonos tiernos, bordes redondos","Simple","durazno","catalogo","soft","center","grid","quote","cards","soft",["suave","redondo","normal","shadow",false,105,0,false,"solid",false,false,"none"],B);
    const KEEP=["limpio","puro","drop","pista","lino","cafe","medit"];
 Object.keys(STYLES).forEach(k=>{if(!KEEP.includes(k))delete STYLES[k];});
 ["marfil","ivory","italian","emerald","borgona","bordeaux","esmeralda","lilac","powder","peach","stone","olive","paper_rose","midnight","vino","violeta","sunset","coral","menta","verde","tienda","brutal","arcade","terracotta","bosque","titanio","tierra","rosegold"].forEach(k=>delete PRESETS[k]);
@@ -135,6 +133,7 @@ function pPay(s){
   const k=mp9.known&&mp9.sid===cloudStoreId,on=k&&mp9.on,err=!k&&mp9.err===cloudStoreId;
   return head("Pagos","Cobrá con Mercado Pago, directo a tu cuenta.")
   +`<div class="t9card${on?" on":""}"><div class="t9mp"><span class="t9logo"><img src="${MP_LOGO_URL}" alt="Mercado Pago"></span><div><b>${err?"No se pudo verificar":!k?"Verificando…":on?"Cuenta conectada":"Cuenta sin conectar"}</b><small>${err?"Revisá tu conexión y reintentá.":!k?"Consultando tu cuenta…":on?"ID de vendedor: "+esc(mp9.id):"Autorizá a TiendaOnline a cobrar por vos. No compartís tus claves."}</small></div></div>${err?`<button class="b" data-act="mpretry">Reintentar</button>`:!k?`<div class="t9sk"><i style="height:44px"></i></div>`:on?`<button class="b dng" data-act="mpoff">Desconectar</button>`:`<button class="b mpb" data-act="mpon">Conectar con Mercado Pago</button>`}</div>`
+  +`<div class="t9card"><b>Envío a domicilio</b>${F("¿Cuánto cobrás el envío? ($)","shipCost",s.shipCost||"","text")}${F("Gratis si la compra llega a ($)","shipFree",s.shipFree||"","text")}<p class="t9n">Ejemplo: 3000 y 50000. Se cobra $3.000, y desde $50.000 es gratis. El retiro en el local no paga envío.</p></div>`
   +`<div class="t9card">${TOG("Mostrar medios de pago en el pie de la web","showPayFooter",s.showPayFooter!==false)}<p class="t9n">Visa, Mastercard, American Express, Naranja X, Maestro, Pago Fácil y Rapipago.</p></div>`;
 }
    /* ---------- PANEL PEDIDOS ---------- */
@@ -723,6 +722,7 @@ function __th(cfg){
   }
   function count(){return cart.reduce(function(a,l){return a+l.q;},0);}
   function total(){return cart.reduce(function(a,l){return a+num(c.items[l.i].p)*l.q;},0);}
+  function shipping(){var m=d.getElementById("wc-method");if(!cart.length||(m&&m.value==="pickup")||(c.free&&total()>=c.free))return 0;return c.ship||0;}
   var st=d.createElement("style");
   st.textContent='#wc-btn{position:fixed;right:30px;bottom:80px;z-index:60;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;background:var(--acf);color:var(--ink);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}#wc-btn svg{width:26px;height:26px}#wc-btn b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#fff;color:#111;font:800 12px system-ui,sans-serif;display:grid;place-items:center}#wc-ov{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.55);display:none}#wc-ov.on{display:block}#wc-dr{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);color:var(--tx);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5);font-family:system-ui,sans-serif}.wc-h{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--ln);font-weight:800;font-size:18px}.wc-x{all:unset;cursor:pointer;font-size:26px;line-height:1;padding:0 6px}#wc-list{flex:1;overflow:auto;padding:8px 20px}.wc-r{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--ln)}.wc-r div{flex:1;min-width:0}.wc-r b{display:block;font-size:15px}.wc-r span{font-size:13px;opacity:.7}.wc-q{display:flex;align-items:center;gap:8px}.wc-q button{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-weight:800}.wc-e{padding:40px 0;text-align:center;opacity:.6}.wc-f{padding:16px 20px 20px;border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:10px}.wc-f input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font-size:15px}.wc-t{display:flex;justify-content:space-between;font-weight:800;font-size:18px}.wcb{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:14px;border-radius:var(--br);font:800 15px system-ui,sans-serif;background:var(--acf);color:var(--ink)}.wcb.mp{background:#009ee3;color:#fff}.wcb.wa{background:transparent;color:var(--tx);border:2px solid var(--ln)}.wcb[disabled]{opacity:.5}.wc-m{font-size:13px;color:#ff6b6b;min-height:16px}#wc-ok{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}#wc-ok div{background:var(--bg);color:var(--tx);border-radius:20px;padding:30px;max-width:380px;text-align:center;display:flex;flex-direction:column;gap:14px;font-family:system-ui,sans-serif}#wc-ok h3{font-size:22px}.wc-hb{display:none;position:relative;width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;background:var(--acf);color:var(--ink);place-items:center;flex:none;z-index:45}.wc-hb svg{width:22px;height:22px}.wc-hb b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#fff;color:#111;font:800 11px system-ui,sans-serif;display:grid;place-items:center}@media(max-width:760px){.wc-hb{display:grid}body.wc-hh #wc-btn{display:none}body.wc-hh header .wrap{padding-right:64px}}';
   d.head.appendChild(st);
@@ -743,6 +743,7 @@ function __th(cfg){
   }
   var ov=d.createElement("div");ov.id="wc-ov";
   ov.innerHTML='<div id="wc-dr"><div class="wc-h"><span>Tu carrito<em id="wc-cnt"></em></span><button class="wc-x" data-wc="close">×</button></div><div id="wc-list"></div><div class="wc-f">'
+    +'<div id="wc-ship" style="display:flex;justify-content:space-between;font-size:14px;opacity:.75"><span>Envío</span><span></span></div>'
     +'<div class="wc-t"><span>Total</span><span id="wc-tot"></span></div>'
     +'<div class="wc-form">'
       +'<input id="wc-name" placeholder="Tu nombre *" autocomplete="name">'
@@ -769,13 +770,18 @@ function __th(cfg){
     l.innerHTML=cart.length?cart.map(function(x,k){var it=c.items[x.i],u=num(it.p);return '<div class="wc-r">'+(it.img?'<img class="wc-i" src="'+esc(it.img)+'" alt="">':'<div class="wc-i ph">'+esc((it.n||"?").charAt(0))+'</div>')+'<div class="wc-d"><b>'+esc(it.n)+'</b><span>'+money(u)+'</span><div class="wc-q"><button data-wc="dec:'+k+'">−</button><b>'+x.q+'</b><button data-wc="inc:'+k+'">+</button></div></div><div class="wc-s">'+money(u*x.q)+'</div></div>';}).join(""):'<div class="wc-e">Tu carrito está vacío</div>';
     dr.classList.toggle("empty",!cart.length);
     if(!cart.length)dr.classList.remove("co");
-    d.getElementById("wc-tot").textContent=money(total());
+    var sh=shipping(),row=d.getElementById("wc-ship"),m=d.getElementById("wc-method");
+    row.style.display=c.ship&&cart.length&&(!m||m.value!=="pickup")?"flex":"none";
+    row.lastChild.textContent=sh?money(sh):"Gratis";
+    row.firstChild.textContent=sh&&c.free?"Envío (gratis si sumás "+money(c.free-total())+")":"Envío";
+    d.getElementById("wc-tot").textContent=money(total()+sh);
     var h=d.getElementById("wc-cnt");if(h)h.textContent=n?"("+n+")":"";
   }
   function orderTxt(paid){
     var t=(paid?"¡Hola! Ya pagué mi pedido en ":"¡Hola! Quiero hacer este pedido en ")+c.name+(paid?" por Mercado Pago:":":")+"\n\n";
     cart.forEach(function(x){var it=c.items[x.i];t+="• "+x.q+" x "+it.n+" - "+it.p+"\n";});
-    t+="\nTotal: "+money(total());
+    var sh=shipping();if(sh)t+="• Envío: "+money(sh)+"\n";
+    t+="\nTotal: "+money(total()+sh);
     if(buyer)t+="\n\nDatos del cliente:";
     if(buyer)t+="\n• Nombre: "+buyer;
     var eF=(d.getElementById("wc-email")||{}).value||"";
@@ -873,6 +879,7 @@ function __th(cfg){
       addrInput.style.display = methodSel.value === "delivery" ? "" : "none";
     };
     methodSel.addEventListener("change", syncAddr);
+    methodSel.addEventListener("change", function(){save(true);render();});
     syncAddr();
   })();
 
@@ -930,7 +937,7 @@ buildSite=function(s){
     if(s.sections.prod&&s.layout!=="bio"&&(s.productos||[]).length){
       h=h.replace(/<button class="btn sm" onclick="pagarConMP\('[^']*', (\d+), this\)">Comprar<\/button>/g,'<button class="btn sm" data-cart="$1">Agregar al carrito</button>');
       h=h.replace(/<body[^>]*>/,m=>m+'<script>window.__wbq=location.search<\/script>');
-      const cc={sid:(typeof cloudStoreId!=="undefined"&&cloudStoreId)||DB.cur,fn:SUPABASE_URL+"/functions/v1/mp-cart-checkout",vf:SUPABASE_URL+"/functions/v1/mp-order-verify",wa:String(s.wa||"").replace(/\D/g,""),name:s.name||"",items:s.productos.map(p=>({n:p.n,p:p.p,img:p.img||""}))};
+      const cc={sid:(typeof cloudStoreId!=="undefined"&&cloudStoreId)||DB.cur,fn:SUPABASE_URL+"/functions/v1/mp-cart-checkout",vf:SUPABASE_URL+"/functions/v1/mp-order-verify",wa:String(s.wa||"").replace(/\D/g,""),name:s.name||"",ship:+String(s.shipCost||"").split(",")[0].replace(/\D/g,""),free:+String(s.shipFree||"").split(",")[0].replace(/\D/g,""),items:s.productos.map(p=>({n:p.n,p:p.p,img:p.img||""}))};
       const sc3="<script>("+__cart.toString()+")("+JSON.stringify(cc).replace(/</g,"\\u003c")+")<\/script>",j3=h.lastIndexOf("</body>");
       h=j3>-1?h.slice(0,j3)+sc3+h.slice(j3):h+sc3;
     }
