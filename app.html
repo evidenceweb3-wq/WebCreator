@@ -253,6 +253,7 @@ html:not(.has-session) #t9-load:not([style]){display:none}
 (function(){
   let isAdminView = false;
   let isMetricsView = false;
+  let adminQuery = "";
   const cleanUrl = u => String(u || "").replace(/^https?:\/\//i, "").replace(/\/+$/, "");
 
   // 1. Inyectamos los botones en el menú de editor-v8
@@ -319,6 +320,9 @@ html:not(.has-session) #t9-load:not([style]){display:none}
         const pub = stores ? stores.filter(s => s.status === 'published').length : 0;
         const act = (plans || []).filter(p => p.st === 'active' && p.pl !== 'regalo').length;
 
+        const q0 = adminQuery.trim().toLowerCase();
+        const filtered = (stores || []).filter(s => !q0 || String(s.name || '').toLowerCase().startsWith(q0));
+
         panel.innerHTML = `
           <div class="vhead"><h2>👑 Admin Global</h2></div>
           <div class="lz" style="background:linear-gradient(135deg, #1e3a8a, #0f172a); margin-top:10px;">
@@ -337,11 +341,14 @@ html:not(.has-session) #t9-load:not([style]){display:none}
               </div>
             </div>
           </div>
-          <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
-          ${(stores||[]).map(s => {
+          <input id="admSearch" type="search" placeholder="Buscar tienda por nombre…"
+                 value="${esc(adminQuery)}" autocomplete="off"
+                 style="width:100%;margin-top:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg3);color:var(--tx);font-size:14px;box-sizing:border-box">
+          <div id="admList" style="margin-top:16px; display:flex; flex-direction:column; gap:10px;">
+          ${filtered.map(s => {
             const isPub = s.status === 'published';
             const link = linkBy[s.id || s.store_id] || (s.slug ? s.slug + ".tiendaonline.site" : "");
-            return `<div style="background:var(--bg3);padding:15px;border-radius:12px;border:1px solid var(--ln);">
+            return `<div data-sname="${esc(s.name || '')}" style="background:var(--bg3);padding:15px;border-radius:12px;border:1px solid var(--ln);">
               <b style="color:var(--tx);">${esc(s.name)}</b><br>
               ${link
                 ? (isPub
@@ -356,7 +363,7 @@ html:not(.has-session) #t9-load:not([style]){display:none}
                 <button class="b dng" style="flex:none;padding:9px 14px;color:#ff5c6e;font-weight:800" title="Reiniciar a 7 días" aria-label="Reiniciar a 7 días" data-resetstore="${s.id}" data-name="${esc(s.name)}">↺</button>
               </div>
             </div>`;
-          }).join('')}
+          }).join('') || (q0 ? `<div id="admEmpty" class="lz" style="text-align:center;color:var(--mut)">No hay tiendas que empiecen con "${esc(adminQuery)}".</div>` : '')}
           </div>`;
       } catch(e) { panel.innerHTML = `<div class="lz" style="color:red">Error: ${e.message}</div>`; }
       return;
@@ -438,6 +445,34 @@ html:not(.has-session) #t9-load:not([style]){display:none}
   isAdminView = false; isMetricsView = false;
   renderTabs(); renderPanel();
 }
+  });
+
+  // 4. Buscador del admin (filtra en vivo, sin re-fetch)
+  document.addEventListener('input', ev => {
+    if (!ev.target || ev.target.id !== 'admSearch') return;
+    adminQuery = ev.target.value;
+    const qq = adminQuery.trim().toLowerCase();
+    const list = document.getElementById('admList');
+    if (!list) return;
+    let any = false;
+    list.querySelectorAll('[data-sname]').forEach(el => {
+      const ok = !qq || el.dataset.sname.toLowerCase().startsWith(qq);
+      el.style.display = ok ? '' : 'none';
+      if (ok) any = true;
+    });
+    let empty = document.getElementById('admEmpty');
+    if (!any && qq) {
+      if (!empty) {
+        empty = document.createElement('div');
+        empty.id = 'admEmpty';
+        empty.className = 'lz';
+        empty.style.cssText = 'text-align:center;color:var(--mut)';
+        list.appendChild(empty);
+      }
+      empty.textContent = 'No hay tiendas que empiecen con "' + adminQuery + '".';
+    } else if (empty) {
+      empty.remove();
+    }
   });
 
 })();
