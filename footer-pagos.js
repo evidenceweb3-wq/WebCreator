@@ -6,6 +6,20 @@
 (function () {
   "use strict";
 
+  var LOGOS = [
+    "https://i.postimg.cc/SxYFyFcq/visa.webp",
+    "https://i.postimg.cc/t4nQXQFj/images-%2815%29.png",
+    "https://i.postimg.cc/bwSczc1X/logo-amex-portada.jpg",
+    "https://i.postimg.cc/vZxFQFf2/channels4-profile.jpg",
+    "https://i.postimg.cc/sgGdVd7T/visa-debito-ee7cdc2509.png",
+    "https://i.postimg.cc/4xHkJkV5/images-%2816%29.png",
+    "https://i.postimg.cc/Y9zBJ6YM/mercadopago-logo-png-seeklogo-199533.png",
+    "https://i.postimg.cc/YqsBKqGb/images-%2817%29.png",
+    "https://i.postimg.cc/KzDhdPBZ/4fa71efa2b42e14c3384c91c67a3e111bd336e9a-1920x1080.avif",
+    "https://i.postimg.cc/G2CHFjbC/mercadopago-logo-square-rounded-mercadopago-logo-free-download-mercadopago-logo-free-png.webp"
+  ];
+  LOGOS.forEach(function (u) { var i = new Image(); i.decoding = "async"; i.src = u; });
+
   function mountPaymentFooter() {
     const mount = document.getElementById("wh-payment-methods");
 
@@ -19,6 +33,8 @@
 
 <style>
 .payment-ui {
+  opacity:0;
+  transition:opacity .4s ease;
   --pm-border:#252a3c;
   --pm-text:#f5f6fb;
   --pm-muted:#9ba4ba;
@@ -33,6 +49,7 @@
   font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   overflow:hidden;
 }
+.payment-ui.pm-ready { opacity:1; }
 .payment-ui *, .payment-ui *::before, .payment-ui *::after {
   box-sizing:border-box;
 }
@@ -496,7 +513,21 @@
 <!-- END PAYMENT METHODS UI -->
 `;
 
-    mount.innerHTML = html;
+    mount.innerHTML = html.replace(/loading="lazy"/g, 'loading="eager" decoding="async"');
+
+    var box = mount.querySelector(".payment-ui");
+    var imgs = [].slice.call(mount.querySelectorAll("img"));
+    var waits = imgs.map(function (img) {
+      return new Promise(function (res) {
+        if (img.complete && img.naturalWidth) return res();
+        img.addEventListener("load", res, { once: true });
+        img.addEventListener("error", res, { once: true });
+      });
+    });
+    Promise.race([
+      Promise.all(waits),
+      new Promise(function (r) { setTimeout(r, 4000); })
+    ]).then(function () { box.classList.add("pm-ready"); });
   }
 
   if (document.readyState === "loading") {
