@@ -789,6 +789,7 @@ function __th(cfg){
   function open(){d.getElementById("wc-dr").classList.remove("co");ov.classList.add("on");render();}
   function add(i,el){
     var f=cart.filter(function(x){return x.i===i;})[0];
+    if(f?f.q>=20:cart.length>=30){open();msg("Llegaste al máximo del carrito");return;}
     if(f)f.q++;else cart.push({i:i,q:1,n:(c.items[i]||{}).n});
     save(true);render();
         if(el){
@@ -809,7 +810,7 @@ function __th(cfg){
     if(p[0]==="close")ov.classList.remove("on");
     else if(p[0]==="go")d.getElementById("wc-dr").classList.add("co");
     else if(p[0]==="back")d.getElementById("wc-dr").classList.remove("co");
-    else if(p[0]==="inc"){cart[k].q++;save(true);render();}
+    else if(p[0]==="inc"){if(cart[k].q>=20){msg("Máximo 20 por producto");return;}cart[k].q++;save(true);render();}
     else if(p[0]==="dec"){cart[k].q--;if(cart[k].q<1)cart.splice(k,1);save(true);render();}
     else if(p[0]==="wa"){buyer=d.getElementById("wc-name").value.trim();if(!cart.length)return;if(!buyer){msg("Escribí tu nombre");return;}openWA(orderTxt(false));}
     else if(p[0]==="pay"){
@@ -845,6 +846,7 @@ function __th(cfg){
         buyer:{name:nameV,email:emailV,phone:phoneV},
         delivery_method:methodV,
         shipping:shipping(),
+        total:total()+shipping(),
         delivery_address:methodV==="delivery"?addrV:"",
         notes:notesV,
         idempotency_key:idemKey
