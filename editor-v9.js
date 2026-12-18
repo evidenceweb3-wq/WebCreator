@@ -1444,7 +1444,7 @@ pStyle=function(s){
   let b="";
   if(tab3==="dis")b=`<div class="t9g">${Object.entries(STYLES).map(([k,v])=>{
     const p=PRESETS[v.colors]||PRESETS.blanco,on=s.layout===v.layout&&s.skin===v.skin;
-    return `<button class="t9s${on?" on":""}" data-style="${k}" title="${esc(v.n)}"><div class="t9k" style="background-image:url('${IMG}${k}-thumb.png')"></div><b>${esc(v.n)}</b></button>`;
+    return `<button class="t9s${on?" on":""}" data-style="${k}" title="${esc(v.n)}" aria-label="${esc(v.n)}"><div class="t9k" style="background-image:url('${IMG}${k}-thumb.png')"></div></button>`;
   }).join("")}</div>`;
   else if(tab3==="col")b=`<div class="t9pal">${Object.keys(PAL).map(k=>{
     const p=PRESETS[k],on=s.colors.bg===p.bg&&s.colors.ac===p.ac&&s.colors.ac2===p.ac2;
@@ -1464,6 +1464,24 @@ document.addEventListener("click",ev=>{
   tab3=b.dataset.stab;renderPanel();
 });
 
+/* estira la grilla hasta casi el borde inferior, sin scroll */
+function fitGrid(){
+  const g=document.querySelector("#panel .t9g,#panel .t9pal"),p=$("panel");
+  if(!g||!p)return;
+  const gt=g.getBoundingClientRect().top;
+  let bottom=Math.min(p.getBoundingClientRect().bottom,innerHeight);
+  const tb=$("tabs");
+  if(tb){const t=tb.getBoundingClientRect().top;if(t>gt)bottom=Math.min(bottom,t);}
+  g.style.flex="none";
+  g.style.height=Math.max(240,Math.floor(bottom-gt-20))+"px";
+}
+const _rpFit=renderPanel;
+renderPanel=function(){
+  _rpFit.apply(this,arguments);
+  requestAnimationFrame(fitGrid);
+};
+addEventListener("resize",()=>requestAnimationFrame(fitGrid));
+
 /* texto legible + footer con tinte del principal y borde del secundario */
 const _bc=buildSite;
 buildSite=function(s){
@@ -1481,10 +1499,9 @@ buildSite=function(s){
 const x=document.createElement("style");
 x.textContent=`
 #panel .t9g{flex:1 1 0;min-height:240px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
-#panel .t9s{padding:5px;gap:4px;min-width:0;min-height:0;overflow:hidden}
-#panel .t9s .t9k{flex:1 1 0;min-height:0}
-#panel .t9s b{flex:none;font-size:11.5px;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t9k{display:flex;flex-direction:column;border-radius:8px;overflow:hidden;border:1px solid #8884;background-size:cover;background-position:center;background-repeat:no-repeat}
+#panel .t9s{position:relative;padding:0;gap:0;min-width:0;min-height:0;overflow:hidden;border-radius:12px}
+#panel .t9s .t9k{position:absolute;left:0;top:0;width:100%;height:114%;border:0;border-radius:0}
+.t9k{display:block;background-size:cover;background-position:center top;background-repeat:no-repeat}
 #panel .t9s.on{border-color:#7fdcff;box-shadow:0 0 0 2px #1ea0ff,0 0 18px -4px #1ea0ff}
 .t9k .hd{display:flex;justify-content:space-between;align-items:center;padding:3px 6px;background:var(--c);border-bottom:1px solid #8883}
 .t9k i,.t9k u,.t9k h4,.t9k em,.t9k s{display:block;margin:0;border-radius:2px;text-decoration:none}
@@ -1526,6 +1543,7 @@ x.textContent=`
 .t9ag .t9seg button{padding:6px 2px;font-size:12px;min-width:0}
 .t9tg3{display:grid;grid-template-columns:1fr;gap:8px}
 .t9tg3 .tog{min-width:0}
+#panel:has(.t9g),#panel:has(.t9pal){overflow:hidden!important}
 `;
 document.head.appendChild(x);
 })();
