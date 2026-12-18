@@ -967,7 +967,7 @@ const mi=h.indexOf("animation:mq 32s linear infinite");
   }catch(e){console.error("t9 cinta:",e);}
   try{
     h=h.split('style="height:38px;width:auto"').join('style="height:54px;width:auto;max-width:200px;object-fit:contain"');
-    h=h.replace("</body>",()=>PAYCSS+'<style>.ticker .ht::after{content:"•";margin-left:40px;opacity:.85}section[id^=productos] .card{display:flex;flex-direction:column;height:100%}section[id^=productos] .card>div[style*="padding:16px"]{flex:1;display:flex;flex-direction:column}section[id^=productos] .card>div[style*="padding:16px"]>div:last-child{margin-top:auto}section[id^=productos] .card img{background:var(--cd)}header,.wh-site-header,[class*="site-header"],footer,.wh-site-footer,[class*="site-footer"]{background:color-mix(in srgb,var(--ac) 18%,var(--bg))!important;color:var(--tx)!important}header{border-bottom:3px solid var(--ac)!important}footer,.wh-site-footer{border-top:3px solid var(--ac)!important}*{caret-color:transparent}input:focus,textarea:focus{caret-color:auto}body{cursor:default}a,button,select,summary,[data-cart],[data-wc],.btn{cursor:pointer}input,textarea{cursor:text}input[type=checkbox],input[type=radio],input[type=color],input[type=file]{cursor:pointer}</style></body>');
+    h=h.replace("</body>",()=>PAYCSS+'<style>.ticker .ht::after{content:"•";margin-left:40px;opacity:.85}section[id^=productos] .card{display:flex;flex-direction:column;height:100%}section[id^=productos] .card>div[style*="padding:16px"]{flex:1;display:flex;flex-direction:column}section[id^=productos] .card>div[style*="padding:16px"]>div:last-child{margin-top:auto}section[id^=productos] .card img{background:var(--cd)}header,.wh-site-header,[class*="site-header"],footer,.wh-site-footer,[class*="site-footer"]{background:color-mix(in srgb,var(--ac) 18%,var(--bg))!important;color:var(--tx)!important}header{border-bottom:3px solid var(--ac)!important;top:0!important;margin-top:0!important}footer,.wh-site-footer{border-top:3px solid var(--ac)!important}*{caret-color:transparent}input:focus,textarea:focus{caret-color:auto}body{cursor:default}a,button,select,summary,[data-cart],[data-wc],.btn{cursor:pointer}input,textarea{cursor:text}input[type=checkbox],input[type=radio],input[type=color],input[type=file]{cursor:pointer}</style></body>');
   }catch(e){console.error("pay css:",e);}
   try{
     const wn=String(s.wa||"").replace(/\D/g,""),ig=String(s.ig||"").replace(/^.*instagram\.com\//i,"").replace(/[^A-Za-z0-9._]/g,"");
@@ -1516,8 +1516,8 @@ buildSite=function(s){
 
 const x=document.createElement("style");
 x.textContent=`
-#panel .t9g{flex:1 1 0;min-height:240px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
-#panel .t9s{position:relative;padding:0!important;gap:0;min-width:0;min-height:0;overflow:visible;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#panel .t9g{flex:1 1 0;min-height:240px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;justify-items:stretch}
+#panel .t9s{display:block!important;position:relative;width:100%;height:100%;justify-self:stretch;align-self:stretch;padding:0!important;gap:0;min-width:0;min-height:0;overflow:visible;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 #panel .t9s:hover{transform:scale(1.04);border:0}
 #panel .t9s .t9k{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
 .t9k{display:block;background-size:contain;background-position:center;background-repeat:no-repeat}
