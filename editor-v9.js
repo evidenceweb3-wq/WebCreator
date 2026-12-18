@@ -1383,13 +1383,68 @@ const SET={
 };
 Object.entries(SET).forEach(([k,a])=>{if(STYLES[k])Object.assign(STYLES[k],{colors:a[0],layout:a[1],skin:a[2],nav:a[3],prod:a[4],test:a[5],steps:a[6]});});
 
+   const IMG=SUPABASE_URL+"/storage/v1/object/public/styles/";
+
+/* palettes faithful to each image (must come AFTER the SET line) */
+PRESETS.medit={cat:"Combos",bg:"#f4f1e6",tx:"#16302f",ac:"#0f7f8c",ac2:"#6b7d2a",card:"#ffffff"};
+PRESETS.limpio_x={cat:"Combos",bg:"#f3f4fb",tx:"#161a2b",ac:"#4a5bd8",ac2:"#9aa6e8",card:"#ffffff"};
+if(STYLES.medit)STYLES.medit.colors="medit";
+if(STYLES.limpio)STYLES.limpio.colors="limpio_x";
+
+const P=(n,p)=>({n,p});
+const DEMO={
+ drop:["DROP URBANO","Nueva colección","Streetwear sin reglas","Ver el drop","Merch",[P("Gorra Crown","$18.000"),P("Remera Crown","$25.000"),P("Buzo Crown","$52.000"),P("Campera Crown","$78.000")]],
+ pista:["SPORT PRO","Running técnico","Rendimiento en cada paso","Comprar ahora","Zapatillas",[P("Pro Runner Azul","$95.000"),P("Pro Runner Negra","$98.000"),P("Pro Runner Flash","$102.000"),P("Pro Trail","$110.000")]],
+ lino:["Lino y Seda","Colección verano","Prendas simples, hechas para durar","Ver colección","Camisas",[P("Camisa Lino Arena","$62.000"),P("Camisa Lino Blanca","$62.000"),P("Camisa Seda","$74.000"),P("Camisa Oversize","$68.000")]],
+ cafe:["Café de Autor","Tostado artesanal","Granos elegidos, tostados con calma","Ver cafés","Café",[P("Blend Clásico 250g","$9.800"),P("Etiopía 250g","$12.500"),P("Reserva 250g","$14.000"),P("Descafeinado 250g","$10.500")]],
+ medit:["Mediterránea","Aceites y sabores","Sabor del sur, directo a tu mesa","Ver productos","Despensa",[P("Aceite de Oliva 500ml","$14.000"),P("Aceitunas Verdes","$6.500"),P("Aceitunas Negras","$6.500"),P("Aceite Premium 250ml","$9.800")]],
+ limpio:["Limpio","Tecnología","Lo esencial, bien hecho","Ver catálogo","Gadgets",[P("Auriculares Pro","$120.000"),P("Smartwatch","$150.000"),P("Funda Azul","$18.000"),P("Cargador Inalámbrico","$22.000")]],
+ puro:["Blanco Puro","Hogar","Diseño simple para tu casa","Ver colección","Hogar",[P("Almohadón Lino","$15.000"),P("Bowl Cerámica","$12.000"),P("Set Decorativo","$28.000"),P("Silla Nórdica","$85.000")]],
+ studio:["Studio","Creativos","Objetos con personalidad","Explorar","Objetos",[P("Libreta Studio","$8.500"),P("Taza Studio","$7.200"),P("Planta Deco","$11.000"),P("Set Globos","$5.500")]],
+ pop:["Pop Amarillo","Remeras","Color en cada look","Elegir mi remera","Remeras",[P("Remera Beige","$16.000"),P("Remera Roja","$16.000"),P("Remera Amarilla","$16.000"),P("Remera Azul","$16.000")]],
+ coral:["Coral Fresh","Verano","Vení con onda este verano","Ver novedades","Verano",[P("Campera Negra","$68.000"),P("Campera Liviana","$64.000"),P("Campera Cuero","$92.000"),P("Anteojos de Sol","$24.000")]],
+ menta:["Menta Bio","Cuidado natural","Natural, simple y sin vueltas","Ver productos","Bio",[P("Campera Verde","$58.000"),P("Planta Menta","$6.000"),P("Planta Deco","$8.500"),P("Helecho","$7.000")]],
+ cielo:["Cielo Claro","Abrigos","Livianos como el aire","Ver abrigos","Abrigos",[P("Buzo Gris","$45.000"),P("Campera Jean","$62.000"),P("Campera Azul","$66.000"),P("Jean Clásico","$58.000")]],
+ rosa:["Rosa Dulce","Pastelería","Dulces para cada ocasión","Hacer mi pedido","Dulces",[P("Budín Cacao","$6.500"),P("Cupcake Frutilla","$3.200"),P("Cupcake Chocolate","$3.200"),P("Caja x6","$18.000")]],
+ bosque:["Bosque","Outdoor","Equipate para la montaña","Ver equipo","Outdoor",[P("Mochila Trek","$72.000"),P("Mochila Urbana","$58.000"),P("Botella Verde","$14.000"),P("Termo Outdoor","$19.000")]],
+ vino:["Vino Noble","Bodega","Etiquetas para brindar","Ver vinos","Vinos",[P("Malbec Reserva","$18.000"),P("Cabernet","$16.500"),P("Blend Noble","$22.000"),P("Gran Reserva","$34.000")]],
+ oro:["Oro Negro","Relojería","Tiempo con presencia","Ver relojes","Relojes",[P("Reloj Gold","$320.000"),P("Cadena Oro","$95.000"),P("Colgante Oro","$88.000"),P("Reloj Classic","$280.000")]]
+};
+
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest(".t9s[data-style]");if(!b)return;
+  const k=b.dataset.style,D=null;if(!D)return;
+  setTimeout(()=>{
+    const s=S();if(!s)return;
+    const isDemo=u=>!u||String(u).startsWith(IMG);
+    const virgin=!s.hero&&!(s.productos||[]).some(p=>p.img);
+    const untouched=isDemo(s.hero)&&(s.productos||[]).every(p=>isDemo(p.img));
+    if(!untouched||!(s.demoSeed||virgin))return;
+    s.demoSeed=k;
+    s.hero=IMG+k+"-hero.webp";s.heroPos=50;
+    s.name=D[0];s.kicker=D[1];s.tagline=D[2];s.cta=D[3];
+    s.cats=[D[4]];
+    s.productos=D[5].map((x,i)=>Object.assign(NEW_ITEM.productos(),{n:x.n,p:x.p,cat:D[4],img:IMG+k+"-"+(i+1)+".webp"}));
+    s.sections.prod=true;
+    commit(true);
+  },0);
+});
+document.addEventListener("input",ev=>{
+  if(!ev.target.closest("#panel"))return;
+  const s=S();if(s&&s.demoSeed)delete s.demoSeed;
+});
+document.addEventListener("click",ev=>{
+  if(!ev.target.closest('[data-act="addin"],[data-act="catadd"],[data-act="catrm"],[data-rm]'))return;
+  const s=S();if(s&&s.demoSeed)delete s.demoSeed;
+},true);
+
 let tab3="dis";
 pStyle=function(s){
   const tabs=`<div class="t9seg">${[["dis","Diseño"],["col","Colores"],["aj","Ajustes"]].map(([k,l])=>`<button data-stab="${k}" class="${k===tab3?"on":""}">${l}</button>`).join("")}</div>`;
   let b="";
   if(tab3==="dis")b=`<div class="t9g">${Object.entries(STYLES).map(([k,v])=>{
     const p=PRESETS[v.colors]||PRESETS.blanco,on=s.layout===v.layout&&s.skin===v.skin;
-    return `<button class="t9s${on?" on":""}" data-style="${k}" title="${esc(v.n)}"><div class="t9k k-${k}" style="--b:${p.bg};--t:${p.tx};--a:${p.ac};--a2:${p.ac2};--c:${p.card}"><div class="hd"><i></i><u></u></div><div class="mn"><h4></h4><em></em><div class="rw"><s></s><s></s><s></s></div></div><div class="ft"><i></i></div></div><b>${esc(v.n)}</b></button>`;
+    return `<button class="t9s${on?" on":""}" data-style="${k}" title="${esc(v.n)}"><div class="t9k" style="background-image:url('${IMG}${k}-thumb.png')"></div><b>${esc(v.n)}</b></button>`;
   }).join("")}</div>`;
   else if(tab3==="col")b=`<div class="t9pal">${Object.keys(PAL).map(k=>{
     const p=PRESETS[k],on=s.colors.bg===p.bg&&s.colors.ac===p.ac&&s.colors.ac2===p.ac2;
@@ -1429,7 +1484,8 @@ x.textContent=`
 #panel .t9s{padding:5px;gap:4px;min-width:0;min-height:0;overflow:hidden}
 #panel .t9s .t9k{flex:1 1 0;min-height:0}
 #panel .t9s b{flex:none;font-size:11.5px;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t9k{display:flex;flex-direction:column;background:var(--b);border-radius:8px;overflow:hidden;border:1px solid #8884}
+.t9k{display:flex;flex-direction:column;border-radius:8px;overflow:hidden;border:1px solid #8884;background-size:cover;background-position:center;background-repeat:no-repeat}
+#panel .t9s.on{border-color:#7fdcff;box-shadow:0 0 0 2px #1ea0ff,0 0 18px -4px #1ea0ff}
 .t9k .hd{display:flex;justify-content:space-between;align-items:center;padding:3px 6px;background:var(--c);border-bottom:1px solid #8883}
 .t9k i,.t9k u,.t9k h4,.t9k em,.t9k s{display:block;margin:0;border-radius:2px;text-decoration:none}
 .t9k .hd i{width:22%;height:4px;background:var(--t)}
