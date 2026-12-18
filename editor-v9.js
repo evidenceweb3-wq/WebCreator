@@ -1212,6 +1212,24 @@ buildSite=function(s){
     const ic="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="54" font-size="84" text-anchor="middle" dominant-baseline="middle">'+s.favEmoji+'</text></svg>');
     h=h.replace(/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*>/gi,"").replace("</head>",()=>'<link rel="icon" href="'+ic+'"></head>');
   }
+  try{
+    if(s.showPayFooter!==false){
+      const PM=[
+        "https://i.postimg.cc/SxYFyFcq/visa.webp",
+        "https://i.postimg.cc/t4nQXQFj/images-%2815%29.png",
+        "https://i.postimg.cc/bwSczc1X/logo-amex-portada.jpg",
+        "https://i.postimg.cc/vZxFQFf2/channels4-profile.jpg",
+        "https://i.postimg.cc/sgGdVd7T/visa-debito-ee7cdc2509.png",
+        "https://i.postimg.cc/4xHkJkV5/images-%2816%29.png",
+        "https://i.postimg.cc/Y9zBJ6YM/mercadopago-logo-png-seeklogo-199533.png",
+        "https://i.postimg.cc/YqsBKqGb/images-%2817%29.png",
+        "https://i.postimg.cc/KzDhdPBZ/4fa71efa2b42e14c3384c91c67a3e111bd336e9a-1920x1080.avif",
+        "https://i.postimg.cc/G2CHFjbC/mercadopago-logo-square-rounded-mercadopago-logo-free-download-mercadopago-logo-free-png.webp"
+      ];
+      const tags='<link rel="preconnect" href="https://i.postimg.cc" crossorigin>'+PM.map(u=>'<link rel="preload" as="image" href="'+u+'">').join("");
+      h=h.replace("</head>",()=>tags+"</head>");
+    }
+  }catch(e){console.error("pm preload:",e);}
   return h;
 };
 
@@ -1500,8 +1518,8 @@ const x=document.createElement("style");
 x.textContent=`
 #panel .t9g{flex:1 1 0;min-height:240px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
 #panel .t9s{position:relative;padding:0;gap:0;min-width:0;min-height:0;overflow:hidden;border-radius:12px}
-#panel .t9s .t9k{position:absolute;left:0;top:0;width:100%;height:114%;border:0;border-radius:0}
-.t9k{display:block;background-size:cover;background-position:center top;background-repeat:no-repeat}
+#panel .t9s .t9k{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
+.t9k{display:block;background-size:auto 175%;background-position:right top;background-repeat:no-repeat}
 #panel .t9s.on{border-color:#7fdcff;box-shadow:0 0 0 2px #1ea0ff,0 0 18px -4px #1ea0ff}
 .t9k .hd{display:flex;justify-content:space-between;align-items:center;padding:3px 6px;background:var(--c);border-bottom:1px solid #8883}
 .t9k i,.t9k u,.t9k h4,.t9k em,.t9k s{display:block;margin:0;border-radius:2px;text-decoration:none}
