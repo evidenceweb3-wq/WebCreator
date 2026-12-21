@@ -68,7 +68,8 @@ function pBrand(s){
   +F("Título de “Quiénes somos”","aboutT",s.aboutT)+T("Quiénes somos","about",s.about,4);
 }
 const catList=s=>[...new Set([...(s.cats||[]),...s.productos.map(p=>p.cat).filter(Boolean)])];
-const catSel=(s,i,p)=>`<label class="f"><span>Categoría</span><select data-a="productos" data-i="${i}" data-f="cat"><option value="">Sin categoría</option>${catList(s).map(c=>`<option value="${esc(c)}" ${c===p.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`;
+const catSel=(s,i,p)=>`<label class="f"><span>Categoría</span><select data-a="productos" data-i="${i}" data-f="cat">${p.cat?"":`<option value="">Elegí una categoría…</option>`}${catList(s).map(c=>`<option value="${esc(c)}" ${c===p.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`;
+const nuevoProd=c=>Object.assign(NEW_ITEM.productos(),{n:"",p:"",old:"",d:"",badge:"",img:"",cat:c||""});
 const catCard=s=>`<div class="t9card"><b>Nueva categoría</b><div class="t9in"><input id="t9catin" placeholder="Ej: Remeras" maxlength="24"><button class="b pri" data-act="catadd">+ Agregar</button></div><small>Cada categoría es un grupo: agregás los productos adentro.</small></div>`;
 function pProd(s){
   const row=(p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div><div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`;
@@ -78,8 +79,8 @@ function pProd(s){
   +catCard(s)
   +((!cl.length&&!loose)?`<div class="t9card" style="text-align:center"><b>Todavía no hay productos</b><small>Empezá creando una categoría (ej: Remeras, Tortas, Servicios).</small></div>`:"")
   +cl.map(c=>grp(c,c,true)).join("")
-  +(loose?F("Título de los productos sin categoría","prodT",s.prodT,"text","Ej: Productos")+grp("Sin categoría","",false):"")
-  +`<p class="t9n">Podés borrar cualquier categoría. Sus productos pasan a “Sin categoría” (no se pierden) y los movés con el selector de cada producto. Las categorías vacías no aparecen en la web.</p>`;
+  +(loose?`<div class="t9grp"><div class="t9gh"><b>Elegí una categoría para estos</b></div>${s.productos.map((p,i)=>p.cat?"":row(p,i)).join("")}</div>`:"")
+  +`<p class="t9n">Al borrar una categoría también se borran sus productos.</p>`;
 }
 function pSec(s){
   if(s.order.indexOf("gal")!==s.order.length-1){s.order=s.order.filter(k=>k!=="gal");s.order.push("gal");}
@@ -511,7 +512,7 @@ function open9(v,i){
 
 /* ---------- 5) Eventos del panel ---------- */
 document.addEventListener("click",ev=>{
-  if(ev.target.closest("[data-admin-view],[data-metrics-view],#bPub"))setOff(false);
+  if(ev.target.closest("[data-admin-view],[data-metrics-view]"))setOff(false);
   const b=ev.target.closest("[data-t9]");
   if(b){
     v9=b.dataset.t9;setOff(false);renderTabs();renderPanel();
@@ -534,25 +535,28 @@ document.addEventListener("click",ev=>{
     const iv=setInterval(()=>{n++;const c=S();if(((c&&c.pub&&c.pub.at)!==at)||n>90){clearInterval(iv);if(v9==="pub")renderPanel();}},1000);
   }
 });
-document.addEventListener("click",ev=>{
+document.addEventListener("click",async ev=>{
   const b=ev.target.closest('[data-act="catadd"],[data-act="catrm"]');if(!b)return;
   const s=S();if(!s)return;
-  s.cats=catList(s);
   if(b.dataset.act==="catadd"){
     const inp=$("t9catin"),v=(inp&&inp.value||"").trim();
     if(!v)return;
-    if(!s.cats.includes(v)){s.cats.push(v);const np=NEW_ITEM.productos();np.cat=v;s.productos.push(np);s.sections.prod=true;O.clear();O.add(String(s.productos.length-1));}
+    s.cats=catList(s);
+    if(!s.cats.includes(v))s.cats.push(v);
+    s.sections.prod=true;
   }else{
-    const c=b.dataset.c;
-    s.cats=s.cats.filter(x=>x!==c);
-    s.productos.forEach(p=>{if(p.cat===c)p.cat="";});
+    const c=b.dataset.c,n=s.productos.filter(p=>p.cat===c).length;
+    if(n&&!await UIConfirm({title:"Borrar categoría",message:"Se borra “"+c+"” y sus productos ("+n+"). ¿Seguir?",confirmText:"Borrar",danger:true}))return;
+    s.cats=catList(s).filter(x=>x!==c);
+    s.productos=s.productos.filter(p=>p.cat!==c);
+    O.clear();
   }
   commit(true);
 });
 document.addEventListener("click",ev=>{
   const b=ev.target.closest('[data-act="addin"]');if(!b)return;
   const s=S();if(!s)return;
-  const p=NEW_ITEM.productos();p.cat=b.dataset.c||"";
+  const p=nuevoProd(b.dataset.c);
   s.productos.push(p);s.sections.prod=true;
   O.clear();O.add(String(s.productos.length-1));
   commit(true);
@@ -912,7 +916,7 @@ buildSite=function(s){
     const cl=catList(s);
     if(s.sections.prod&&s.layout!=="bio"&&cl.length){
       const parts=[];
-      [["",s.prodT]].concat(cl.map(c=>[c,c])).forEach(g=>{
+      [["","Productos"]].concat(cl.map(c=>[c,c])).forEach(g=>{
         const idx=[];(s.productos||[]).forEach((p,i)=>{if((p.cat||"")===g[0])idx.push(i);});
         if(!idx.length)return;
         const m=_b9(Object.assign({},_nl,{productos:idx.map(i=>_nl.productos[i]),prodT:g[1]})).match(/<section id="productos"[\s\S]*?<\/section>/);
@@ -925,6 +929,7 @@ buildSite=function(s){
       if(full&&parts.length)h=h.replace(full[0],()=>parts.join(""));
     }
   }catch(e){console.error("cats sections:",e);}
+  if(!(s.productos||[]).length)h=h.replace(/<section id="productos"[\s\S]*?<\/section>/,"");
   try{
     if(s.sections.prod&&s.layout!=="bio"&&(s.productos||[]).length){
       h=h.replace(/<button class="btn sm" onclick="pagarConMP\('[^']*', (\d+), this\)">Comprar<\/button>/g,'<button class="btn sm" data-cart="$1">Agregar al carrito</button>');
@@ -1033,7 +1038,7 @@ addEventListener("message",ev=>{
   if(d.a==="ready"){ev.source.postMessage({t9:"on"},"*");return;}
   if(d.a==="sec")secAct(s,d.k,d.op);
   else if(d.a==="prod")prodAct(s,+d.i,d.op);
-  else if(d.a==="padd"){const bp=s.productos[d.i],np=NEW_ITEM.productos();np.cat=(bp&&bp.cat)||"";s.sections.prod=true;s.productos.push(np);commit(true);open9("prod",s.productos.length-1);}
+  else if(d.a==="padd"){const bp=s.productos[d.i];s.sections.prod=true;s.productos.push(nuevoProd(bp&&bp.cat));commit(true);open9("prod",s.productos.length-1);}
   else if(d.a==="addsec")pickSec(s);
   else if(d.a==="heroPos"){
     s.heroPos=Math.max(0,Math.min(100,+d.v||0));
@@ -1044,6 +1049,8 @@ addEventListener("message",ev=>{
 /* ---------- 9) Estilos del editor ---------- */
 const css=document.createElement("style");css.id="t9-css";
 css.textContent=`
+#bSignOut{cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+#bSignOut:hover{background:#ff5c6e!important;border-color:#ff5c6e!important;color:#fff!important}
 body.t9-ready .main{transition:grid-template-columns .28s ease}
 @media(min-width:901px){
 body .main{grid-template-columns:clamp(520px,38vw,680px) minmax(0,1fr)!important}
