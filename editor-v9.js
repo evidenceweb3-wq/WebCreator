@@ -1698,20 +1698,66 @@ setInterval(() => {
     // Actualizar el nombre de la tienda en el header (por si cambia)
     const display = document.getElementById('projNameDisplay');
     const select = document.getElementById('projSel');
-    if (display && select && select.options.length > 0 && typeof cloudReady !== "undefined" && cloudReady) {
-        display.textContent = select.options[select.selectedIndex].text;
+    if (display && typeof cloudReady !== "undefined" && cloudReady) {
+        const sidNow = (typeof cloudStoreId !== "undefined") ? cloudStoreId : null;
+        if (sidNow && slugInfo.sid !== sidNow && Date.now() - (window.__t9st || 0) > 5000) {
+            window.__t9st = Date.now();
+            slugLoad();
+        }
+        const nm = (slugInfo.loaded && slugInfo.sid === sidNow && slugInfo.slug)
+            ? slugInfo.slug
+            : (select && select.options.length ? select.options[select.selectedIndex].text : "");
+        if (nm && display.textContent !== nm) display.textContent = nm;
     }
 
-    // Cambiar Publicar -> Actualizar
+    // Publicar / Actualizar / Actualizar cambios (aviso de cambios sin publicar)
     const bPub = document.getElementById('bPub');
-    if (bPub && typeof S === 'function') {
+    if (bPub && typeof S === 'function' && typeof cloudReady !== "undefined" && cloudReady) {
         const s = S();
         const isPublished = s && s.pub && s.pub.url;
-        const targetText = isPublished ? 'Actualizar' : 'Publicar';
-        if (!bPub.disabled && /Publicar|Actualizar/.test(bPub.textContent) && !bPub.textContent.includes(targetText)) {
+        let dirty = false;
+        if (isPublished) {
+            const k = "t9_pubsig2_" + cloudStoreId;
+            const c = Object.assign({}, s); delete c.pub; delete c.demoSeed;
+            if (Array.isArray(c.order)) c.order = c.order.filter(x => x !== "gal");
+            // claves ordenadas: el orden no cuenta como cambio
+            const t = JSON.stringify(c, (key, v) => v && typeof v === "object" && !Array.isArray(v)
+                ? Object.fromEntries(Object.keys(v).sort().map(n => [n, v[n]])) : v);
+            let h = 5381;
+            for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+            const sig = String(h), at = String(s.pub.at || "");
+            let saved = null, savedAt = null;
+            try { saved = localStorage.getItem(k); savedAt = localStorage.getItem(k + "_at"); } catch (e) {}
+            if (saved === null || savedAt !== at) {
+                try { localStorage.setItem(k, sig); localStorage.setItem(k + "_at", at); } catch (e) {}
+            } else dirty = saved !== sig;
+            // link cambiado y todavía sin publicar
+            const sub = String(s.pub.url).match(/\/\/([a-z0-9-]+)\.tiendaonline\.site/i);
+            if (sub && slugInfo.loaded && slugInfo.sid === cloudStoreId && slugInfo.slug
+                && sub[1].toLowerCase() !== slugInfo.slug) dirty = true;
+        }
+        window.__t9dirty = dirty;
+        bPub.classList.toggle('t9dirty', dirty);
+        const targetText = dirty ? 'Actualizar cambios' : (isPublished ? 'Actualizar' : 'Publicar');
+        if (!bPub.disabled && /Publicar|Actualizar/.test(bPub.textContent) && bPub.textContent.replace(/^\W+/, '').trim() !== targetText) {
             bPub.innerHTML = '🚀 ' + targetText;
         }
     }
 }, 1000);
+
+/* avisar si cierra la pestaña con cambios sin publicar */
+addEventListener("beforeunload", e => { if (window.__t9dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+/* "Guardado en la nube" oculto: solo avisar si hay un error */
+(function(){
+  const st = document.getElementById("cloudStatus");
+  if (!st) return;
+  let last = "";
+  new MutationObserver(() => {
+    const t = st.textContent.trim();
+    if (t !== last && /error|fall|no se pudo|sin conex/i.test(t) && typeof UIToast === "function") UIToast(t, "err", 6000);
+    last = t;
+  }).observe(st, { childList: true, characterData: true, subtree: true });
+})();
 
 })();
