@@ -93,6 +93,12 @@ html.has-session #authGate{display:none!important}
 </script>
 <style>:where(h1.sub){font-size:inherit;font-weight:inherit;margin:1em 0}</style>
 <style>
+#cloudStatus{display:none!important}
+#bPub.t9dirty{background:linear-gradient(100deg,#ff8a00,#ffc400)!important;color:#1a1000!important;border:0!important;animation:t9dirty 1.6s ease-in-out infinite}
+@keyframes t9dirty{0%,100%{box-shadow:0 0 0 0 rgba(255,170,0,.65)}50%{box-shadow:0 0 0 10px rgba(255,170,0,0)}}
+@media(prefers-reduced-motion:reduce){#bPub.t9dirty{animation:none}}
+</style>
+<style>
 @media(min-width:1100px){
   .top .devgroup{position:absolute;left:50%;transform:translateX(-50%)}
 }
@@ -126,8 +132,9 @@ html:not(.has-session) #t9-load:not([style]){display:none}
   <!-- Ocultamos el botón "+" -->
   <button class="b" id="bNew" title="Nuevo proyecto" style="display:none!important;">+</button>
   
-  <button class="b ghost" id="bUndo" title="Deshacer">↶</button>
-  <button class="b ghost" id="bRedo" title="Rehacer">↷</button>
+  <button class="b ghost" id="bUndo" title="Deshacer" hidden style="display:none!important">↶</button>
+  <button class="b ghost" id="bRedo" title="Rehacer" hidden style="display:none!important">↷</button>
+  <button class="b" id="bSignOut" style="display:none; border:1px solid #2d3748; color:#a0aec0; padding:6px 14px; border-radius:8px; font-size:13px; font-weight:600; margin-left:4px; background:transparent;">Salir</button>
 
   <!-- Selector de dispositivo: AHORA ESTÁ CENTRADO -->
    <div class="devgroup" id="devgroup" role="group" aria-label="Vista previa">
@@ -144,7 +151,6 @@ html:not(.has-session) #t9-load:not([style]){display:none}
 
   <span class="sp"></span>
   <span class="status" id="cloudStatus">Sin conectar</span>
-  <button class="b" id="bSignOut" style="display:none; border:1px solid #2d3748; color:#a0aec0; padding:6px 14px; border-radius:8px; font-size:13px; font-weight:600; margin-left:12px; background:transparent;">Salir</button>
   <button class="b mob" id="bView">👁</button>
   <button class="b" id="bPlans" title="Mi plan">⭐ Plan</button>
   <button class="b pri" id="bPub">🚀 Publicar</button>
