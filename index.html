@@ -147,23 +147,6 @@ h1{font-size:clamp(40px,min(4.5vw,11.5vh),112px);line-height:.95;letter-spacing:
   .cta .btn.lg{flex:1 1 0;padding:15px 8px;font-size:15px;white-space:nowrap}
   .note{height:auto;gap:10px;font-size:min(5.2vw,22px);margin-top:20px}
 }
-/* === CONVERSIÓN === */
-.arr{display:inline-block;margin-left:10px;transition:transform .2s}
-.btn:hover .arr{transform:translateX(5px)}
-.btn.lg:not(.pri){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
-.btn.lg:not(.pri):hover{background:rgba(255,255,255,.16)}
-.from{margin-top:14px;font-size:13.5px;color:var(--tx2);text-shadow:0 2px 12px rgba(0,0,0,.7)}
-@media(prefers-reduced-motion:no-preference) and (min-width:901px){
-  .btn.pri.lg{position:relative;overflow:hidden;animation:cta-pulse 2.8s ease-in-out infinite}
-  .btn.pri.lg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%);background-size:220% 100%;animation:cta-shine 3.4s linear infinite}
-  @keyframes cta-pulse{0%,100%{box-shadow:0 10px 40px -6px #2f8cff,0 0 0 0 rgba(47,140,255,.5)}50%{box-shadow:0 10px 48px -4px #5ee7ff,0 0 0 12px rgba(47,140,255,0)}}
-  @keyframes cta-shine{from{background-position:120% 0}to{background-position:-120% 0}}
-}
-@media(min-width:901px){
-  .ctaw{margin-bottom:0!important}
-  .note{position:static!important;flex-direction:row!important;flex-wrap:wrap;align-self:flex-start!important;width:auto!important;height:auto!important;margin:24px 0 0!important;gap:10px 24px!important;font-size:15px!important;font-weight:600}
-}
-@media(max-width:900px){.d-only,.arr,.from{display:none}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -237,11 +220,10 @@ h1{font-size:clamp(40px,min(4.5vw,11.5vh),112px);line-height:.95;letter-spacing:
     <p class="lead">Cargá tus productos, cobrá con Mercado Pago y publicá tu web con link propio.</p>
     <div class="ctaw">
       <div class="cta">
-        <a class="btn pri lg" href="app.html#signup">Crear mi tienda<span class="d-only"> gratis</span><span class="arr">→</span></a>
+        <a class="btn pri lg" href="app.html#signup">Crear mi tienda</a>
         <a class="btn lg" href="app.html#login">Ya tengo cuenta</a>
       </div>
       <p class="note"><span>7 días gratis al publicar</span><span>Sin programar</span><span>Sin comisiones por venta</span></p>
-     <p class="from">Planes desde $18.000/mes · sin contrato ni renovación automática</p>
     </div>
   </div>
 </main>
