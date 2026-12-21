@@ -745,6 +745,7 @@ async function loadOrCreateCloudStore(user){
   }
   DB.cur=store.id;
   cloudReady=true;
+  histInit(); // el historial arranca desde la tienda cargada
   renderProj();renderPanel();renderPrev();
 
   if(!remote||!Object.keys(remote||{}).length)await saveCloudConfig();
