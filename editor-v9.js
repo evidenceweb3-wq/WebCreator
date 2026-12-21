@@ -26,13 +26,13 @@ Object.assign(PRESETS,{
 });
 const st=(k,n,d,cat,col,lay,skin,nav,prod,test,steps,mo,a,sec)=>{STYLES[k]={n,d,cat,colors:col,layout:lay,skin,nav,prod,test,steps,mo,sec,apply:{font:a[0],radius:a[1],spacing:a[2],cardStyle:a[3],upper:a[4],headScale:a[5],ls:a[6],grad:a[7],btnStyle:a[8],grain:a[9],titleGrad:a[10],fx:a[11],animate:true}}};
 const E={prod:true,pts:true},B={prod:true};
-st("drop","Drop Urbano","Streetwear: negro, naranja y mosaico","Diseñador","asfalto","catalogo","brutal","bar","mosaic","wall","ticker","epic",["urbana","recto","normal","border",true,120,2,false,"solid",false,false,"none"],E);
-st("pista","Sport Pro","Deporte técnico: azul eléctrico y rejilla","Diseñador","pista","landing","neon","bar","grid","grid","line","soft",["arquitecta","recto","normal","border",true,115,1,true,"solid",false,false,"grid"],E);
+st("drop","Drop Urbano","Streetwear: negro, naranja y mosaico","Diseñador","asfalto","catalogo","brutal","bar","mosaic","wall","ticker","epic",["urbana","recto","normal","border",true,128,2,false,"solid",false,false,"none"],E);
+st("pista","Sport Pro","Deporte técnico: azul eléctrico y rejilla","Diseñador","pista","landing","neon","bar","grid","grid","line","soft",["arquitecta","recto","normal","border",true,118,1,true,"solid",false,false,"grid"],E);
 st("lino","Lino y Seda","Boutique cálida con fotos grandes","Diseñador","lino","editorial","organic","center","lookbook","quote","line","soft",["editorial","suave","amplio","flat",false,115,0,false,"outline",true,false,"none"],E);
 st("cafe","Café de Autor","Carta íntima en tonos tostados","Diseñador","cafe","carta","luxe","center","auto","quote","cards","soft",["romance","suave","amplio","border",false,115,1,false,"solid",true,false,"none"],B);
-st("medit","Mediterránea","Azul profundo, terracota y aire","Diseñador","medit","landing","soft","pill","lookbook","quote","line","soft",["fraunces","redondo","amplio","shadow",false,115,0,false,"solid",false,false,"none"],E);
-st("limpio","Limpio","Fondo claro, grilla ordenada, un acento","Simple","claro","catalogo","base","bar","grid","grid","cards","soft",["moderna","suave","normal","border",false,100,0,false,"solid",false,false,"none"],B);
-st("puro","Blanco Puro","Blanco y negro, sin adornos","Simple","blanco","catalogo","swiss","bar","grid","grid","line","off",["moderna","recto","normal","flat",false,100,0,false,"solid",false,false,"none"],B);
+st("medit","Mediterránea","Azul profundo, terracota y aire","Diseñador","medit","landing","soft","pill","lookbook","wall","line","soft",["fraunces","redondo","amplio","shadow",false,112,0,false,"solid",false,false,"none"],E);
+st("limpio","Limpio","Fondo claro, grilla ordenada, un acento","Simple","claro","catalogo","base","bar","grid","grid","cards","soft",["moderna","suave","normal","border",false,102,0,false,"solid",false,false,"none"],B);
+st("puro","Blanco Puro","Blanco y negro, sin adornos","Simple","blanco","portfolio","swiss","center","grid","quote","line","off",["moderna","recto","normal","flat",false,100,0,false,"solid",false,false,"none"],B);
    const KEEP=["limpio","puro","drop","pista","lino","cafe","medit"];
 Object.keys(STYLES).forEach(k=>{if(!KEEP.includes(k))delete STYLES[k];});
 ["marfil","ivory","italian","emerald","borgona","bordeaux","esmeralda","lilac","powder","peach","stone","olive","paper_rose","midnight","vino","violeta","sunset","coral","menta","verde","tienda","brutal","arcade","terracotta","bosque","titanio","tierra","rosegold"].forEach(k=>delete PRESETS[k]);
@@ -1355,56 +1355,57 @@ const ink=c=>cr(c,"#111111")>cr(c,"#ffffff")?"#111111":"#ffffff";
 /* 40 combinaciones: fondo, texto, principal, secundario, tarjeta */
 const PAL={
  nieve:["#ffffff","#14161a","#2451ff","#ff5a36","#f2f4f8"], crema:["#fbf5ea","#2a1f14","#c2410c","#0f766e","#ffffff"],
- rosa:["#fff1f4","#3b1020","#d6246e","#7c3aed","#ffffff"], menta:["#eefaf4","#0c2b20","#047857","#f59e0b","#ffffff"],
- cielo:["#eef6ff","#0b2545","#0369a1","#f97316","#ffffff"], lila:["#f6f1ff","#241047","#6d28d9","#db2777","#ffffff"],
+ rosa:["#fff1f4","#3b1020","#d6246e","#f472b6","#ffffff"], menta:["#eefaf4","#0c2b20","#047857","#065f46","#ffffff"],
+ cielo:["#eef6ff","#0b2545","#0369a1","#38bdf8","#ffffff"], lila:["#f6f1ff","#241047","#6d28d9","#db2777","#ffffff"],
  hielo:["#f4f8fb","#0f2433","#0e7490","#f43f5e","#ffffff"], arena:["#f6efe4","#33261a","#b45309","#4d7c0f","#fffaf2"],
  salvia:["#f1f5ee","#1d2b1f","#4d7c3a","#c2410c","#ffffff"], lavanda:["#f3f0fb","#251a47","#7c3aed","#0ea5a4","#ffffff"],
  melocoton:["#fff3ec","#3a2218","#c4552b","#0d9488","#ffffff"], limon:["#fbfbe9","#25260f","#65a30d","#c026d3","#ffffff"],
  algodon:["#fdf2f8","#4a0d33","#be185d","#0ea5e9","#ffffff"], gris:["#eceff1","#12181d","#111827","#f97316","#ffffff"],
- oceano:["#e6f4ff","#0a2a43","#0b6bcb","#ff7a59","#ffffff"], sol:["#ffd60a","#161200","#161200","#d7263d","#fff1a8"],
- coral:["#ff5a4f","#1c0503","#fff1d6","#1c0503","#ff776e"], mandarina:["#ff8a1f","#1d0c00","#1d0c00","#fff4d6","#ffa24d"],
+ oceano:["#e6f4ff","#0a2a43","#0b6bcb","#ff7a59","#ffffff"], sol:["#ffd60a","#161200","#161200","#2563eb","#fff1a8"],
+ coral:["#ff5a4f","#1c0503","#fff1d6","#2e7d32","#ff776e"], mandarina:["#ff8a1f","#1d0c00","#1d0c00","#fff4d6","#ffa24d"],
  turquesa:["#19c3b1","#04211d","#04211d","#fff3b0","#46d4c5"], fucsia:["#ff2d87","#1a0010","#1a0010","#fff0f7","#ff5fa3"],
  azulrey:["#1d4ed8","#f3f6ff","#fde047","#ffffff","#2f62e6"], verdelima:["#c6f432","#10170a","#10170a","#ff4d00","#d9fa66"],
  noche:["#0b1020","#eef2ff","#4cc9f0","#f72585","#151c33"], asfaltox:["#101010","#fafaf5","#ff5400","#ffd000","#1c1c1c"],
- bosque:["#0e2a20","#f1f7ee","#c6f432","#ff9f5a","#163b2d"], vinotinto:["#2a0a18","#ffeef2","#ff6b8b","#ffc15e","#3b1224"],
+ bosque:["#0e2a20","#f1f7ee","#c6f432","#38bdf8","#163b2d"], vinotinto:["#2a0a18","#ffeef2","#ff6b8b","#ffc15e","#3b1224"],
  cacao:["#1f130d","#f8ebdc","#e9a15b","#7fc8a9","#2e1d14"], marino:["#062a4a","#f0f8ff","#ffb703","#3ddbd9","#0c3a63"],
- uva:["#1b0b3a","#f5efff","#b388ff","#2ee6a6","#291455"], oro:["#0f0e0c","#f6f1e4","#d4af37","#d94f5c","#1b1914"],
+ uva:["#1b0b3a","#f5efff","#b388ff","#2ee6a6","#291455"], oro:["#0f0e0c","#f6f1e4","#d4af37","#f5d67b","#1b1914"],
  carbon:["#121212","#f2f2f2","#e11d48","#fbbf24","#1e1e1e"], petroleo:["#07252b","#e8fbfb","#2dd4bf","#fb923c","#0d363e"],
  ciruela:["#2b0f2e","#fbeefc","#e879f9","#facc15","#3d1a41"], esmeralda:["#06281d","#eafff5","#34d399","#fbbf24","#0c3a2a"],
  azulprofundo:["#0a1233","#eef2ff","#60a5fa","#f472b6","#121c47"], chocolate:["#24140e","#fbefe3","#f59e0b","#a3e635","#33201a"],
  medianoche:["#050816","#f1f5ff","#22d3ee","#a78bfa","#0d1330"], rojo:["#1a0608","#fff1f2","#fb7185","#fcd34d","#2a0d11"],
- bronce:["#141008","#f7f0e0","#d97706","#84cc16","#211a0d"], neon:["#0a0a0f","#f5f7ff","#39ff14","#ff2bd6","#14141c"]
+ bronce:["#141008","#f7f0e0","#d97706","#84cc16","#211a0d"], neon:["#0a0a0f","#f5f7ff","#39ff14","#ff2bd6","#14141c"], 
+ estudio:["#0b0a1f","#f2f0ff","#a78bfa","#22d3ee","#15132e"]
 };
 Object.entries(PAL).forEach(([k,c])=>PRESETS[k]={cat:"Combos",bg:c[0],tx:c[1],ac:c[2],ac2:c[3],card:c[4]});
 
 /* 8 estilos extra (16 en total), cada uno con su propio armado */
-st("studio","Studio","Portfolio redondeado con mosaico","Diseñador","lila","portfolio","soft","pill","mosaic","grid","cards","soft",["moderna","redondo","amplio","shadow",false,110,0,false,"solid",false,false,"none"],E);
-st("pop","Pop Amarillo","Mercado vibrante con mosaico y cinta","Diseñador","sol","landing","brutal","bar","mosaic","wall","ticker","epic",["urbana","recto","normal","border",true,125,2,false,"solid",false,false,"none"],E);
-st("coral","Coral Fresh","Redondo, alegre y directo","Diseñador","coral","catalogo","soft","pill","grid","quote","cards","soft",["moderna","redondo","normal","shadow",false,110,0,false,"solid",false,false,"none"],E);
-st("menta","Menta Bio","Natural, limpio y con aire","Diseñador","menta","portfolio","organic","center","lookbook","grid","line","soft",["moderna","suave","amplio","flat",false,105,0,false,"solid",false,false,"none"],E);
+st("studio","Studio","Portfolio redondeado con mosaico","Diseñador","estudio","portfolio","soft","pill","mosaic","grid","cards","soft",["moderna","redondo","amplio","shadow",false,108,0,false,"solid",false,false,"none"],E);
+st("pop","Pop Amarillo","Zapatillas vibrantes con grilla y cinta","Diseñador","sol","landing","brutal","bar","grid","grid","ticker","epic",["urbana","recto","normal","border",true,132,2,false,"solid",false,false,"none"],E);
+st("coral","Coral Fresh","Redondo, alegre y directo","Diseñador","coral","catalogo","soft","pill","grid","quote","cards","soft",["moderna","redondo","normal","shadow",false,108,0,false,"solid",false,false,"none"],E);
+st("menta","Menta Bio","Natural, limpio y con aire","Diseñador","menta","portfolio","organic","center","lookbook","grid","line","soft",["fraunces","suave","amplio","flat",false,105,0,false,"solid",false,false,"none"],E);
 st("cielo","Cielo Claro","Claro, técnico y ordenado","Diseñador","cielo","editorial","base","bar","grid","wall","cards","soft",["arquitecta","suave","normal","border",false,110,0,false,"solid",false,false,"none"],E);
 st("rosa","Rosa Dulce","Pastelería y regalos","Diseñador","rosa","carta","soft","center","auto","quote","line","soft",["romance","redondo","amplio","shadow",false,110,0,false,"solid",false,false,"none"],E);
-st("bosque","Bosque","Verde profundo con lima","Diseñador","bosque","landing","organic","center","lookbook","quote","cards","epic",["fraunces","suave","amplio","border",false,115,0,false,"outline",true,false,"none"],E);
-st("vino","Vino Noble","Elegante, vino y dorado","Diseñador","vinotinto","editorial","luxe","center","grid","wall","line","soft",["editorial","recto","amplio","flat",false,120,1,false,"outline",true,false,"none"],E);
-st("oro","Oro Negro","Negro y oro, premium","Diseñador","oro","catalogo","luxe","bar","mosaic","quote","line","epic",["arquitecta","recto","normal","border",true,115,2,false,"solid",true,false,"none"],E);
+st("bosque","Bosque","Verde profundo con lima","Diseñador","bosque","landing","organic","center","lookbook","quote","cards","epic",["fraunces","suave","amplio","border",false,118,0,false,"outline",true,false,"none"],E);
+st("vino","Vino Noble","Elegante, vino y dorado","Diseñador","vinotinto","catalogo","luxe","center","grid","wall","line","soft",["editorial","recto","amplio","flat",false,122,1,false,"outline",true,false,"none"],E);
+st("oro","Oro Negro","Negro y oro, premium","Diseñador","oro","catalogo","luxe","bar","mosaic","quote","line","epic",["arquitecta","recto","normal","border",true,118,2,false,"solid",true,false,"none"],E);
 
 /* colores, layout, skin, nav, productos, opiniones, beneficios de los 8 originales */
 const SET={
  drop:["asfaltox","catalogo","brutal","bar","mosaic","wall","ticker"],
- pista:["noche","landing","neon","bar","grid","grid","line"],
- lino:["crema","editorial","organic","center","lookbook","quote","line"],
- cafe:["cacao","carta","luxe","center","auto","quote","cards"],
- medit:["marino","landing","soft","pill","lookbook","wall","cards"],
- limpio:["nieve","catalogo","base","bar","grid","grid","cards"],
+ pista:["pista","landing","neon","bar","grid","grid","line"],
+ lino:["lino","editorial","organic","center","lookbook","quote","line"],
+ cafe:["cafe","carta","luxe","center","auto","quote","cards"],
+ medit:["medit","landing","soft","pill","lookbook","wall","line"],
+ limpio:["limpio_x","catalogo","base","bar","grid","grid","cards"],
  puro:["blanco","portfolio","swiss","center","grid","quote","line"],
- studio:["lila","portfolio","soft","pill","mosaic","grid","cards"]
+ studio:["estudio","portfolio","soft","pill","mosaic","grid","cards"]
 };
 Object.entries(SET).forEach(([k,a])=>{if(STYLES[k])Object.assign(STYLES[k],{colors:a[0],layout:a[1],skin:a[2],nav:a[3],prod:a[4],test:a[5],steps:a[6]});});
 
    const IMG=SUPABASE_URL+"/storage/v1/object/public/styles/";
 
 /* palettes faithful to each image (must come AFTER the SET line) */
-PRESETS.medit={cat:"Combos",bg:"#f4f1e6",tx:"#16302f",ac:"#0f7f8c",ac2:"#6b7d2a",card:"#ffffff"};
+PRESETS.medit={cat:"Combos",bg:"#e9f6f4",tx:"#0f3b39",ac:"#0f7f8c",ac2:"#6b7d2a",card:"#ffffff"};
 PRESETS.limpio_x={cat:"Combos",bg:"#f3f4fb",tx:"#161a2b",ac:"#4a5bd8",ac2:"#9aa6e8",card:"#ffffff"};
 if(STYLES.medit)STYLES.medit.colors="medit";
 if(STYLES.limpio)STYLES.limpio.colors="limpio_x";
@@ -1415,14 +1416,14 @@ const DEMO={
  pista:["SPORT PRO","Running técnico","Rendimiento en cada paso","Comprar ahora","Zapatillas",[P("Pro Runner Azul","$95.000"),P("Pro Runner Negra","$98.000"),P("Pro Runner Flash","$102.000"),P("Pro Trail","$110.000")]],
  lino:["Lino y Seda","Colección verano","Prendas simples, hechas para durar","Ver colección","Camisas",[P("Camisa Lino Arena","$62.000"),P("Camisa Lino Blanca","$62.000"),P("Camisa Seda","$74.000"),P("Camisa Oversize","$68.000")]],
  cafe:["Café de Autor","Tostado artesanal","Granos elegidos, tostados con calma","Ver cafés","Café",[P("Blend Clásico 250g","$9.800"),P("Etiopía 250g","$12.500"),P("Reserva 250g","$14.000"),P("Descafeinado 250g","$10.500")]],
- medit:["Mediterránea","Aceites y sabores","Sabor del sur, directo a tu mesa","Ver productos","Despensa",[P("Aceite de Oliva 500ml","$14.000"),P("Aceitunas Verdes","$6.500"),P("Aceitunas Negras","$6.500"),P("Aceite Premium 250ml","$9.800")]],
+ medit:["Mediterránea","Escapadas","Aire de mar en cada pieza","Ver colección","Playa",[P("Sombrero de Paja","$18.000"),P("Toalla de Playa","$22.000"),P("Lentes de Sol","$16.000"),P("Bolso de Playa","$34.000")]],
  limpio:["Limpio","Tecnología","Lo esencial, bien hecho","Ver catálogo","Gadgets",[P("Auriculares Pro","$120.000"),P("Smartwatch","$150.000"),P("Funda Azul","$18.000"),P("Cargador Inalámbrico","$22.000")]],
  puro:["Blanco Puro","Hogar","Diseño simple para tu casa","Ver colección","Hogar",[P("Almohadón Lino","$15.000"),P("Bowl Cerámica","$12.000"),P("Set Decorativo","$28.000"),P("Silla Nórdica","$85.000")]],
  studio:["Studio","Creativos","Objetos con personalidad","Explorar","Objetos",[P("Libreta Studio","$8.500"),P("Taza Studio","$7.200"),P("Planta Deco","$11.000"),P("Set Globos","$5.500")]],
- pop:["Pop Amarillo","Remeras","Color en cada look","Elegir mi remera","Remeras",[P("Remera Beige","$16.000"),P("Remera Roja","$16.000"),P("Remera Amarilla","$16.000"),P("Remera Azul","$16.000")]],
- coral:["Coral Fresh","Verano","Vení con onda este verano","Ver novedades","Verano",[P("Campera Negra","$68.000"),P("Campera Liviana","$64.000"),P("Campera Cuero","$92.000"),P("Anteojos de Sol","$24.000")]],
- menta:["Menta Bio","Cuidado natural","Natural, simple y sin vueltas","Ver productos","Bio",[P("Campera Verde","$58.000"),P("Planta Menta","$6.000"),P("Planta Deco","$8.500"),P("Helecho","$7.000")]],
- cielo:["Cielo Claro","Abrigos","Livianos como el aire","Ver abrigos","Abrigos",[P("Buzo Gris","$45.000"),P("Campera Jean","$62.000"),P("Campera Azul","$66.000"),P("Jean Clásico","$58.000")]],
+ pop:["Pop Amarillo","Zapatillas","Color en cada paso","Ver zapatillas","Zapatillas",[P("Runner Azul","$85.000"),P("Runner Roja","$82.000"),P("Urbana Blanca","$78.000"),P("Slip On Negra","$65.000")]],
+ coral:["Coral Fresh","Accesorios de verano","Vení con onda este verano","Ver novedades","Verano",[P("Anteojos de Sol","$24.000"),P("Lentes Aviador","$28.000"),P("Sombrero de Paja","$18.000"),P("Sandalias","$36.000")]],
+ menta:["Menta Bio","Cuidado natural","Natural, simple y sin vueltas","Ver productos","Bio",[P("Aceite Esencial","$8.500"),P("Crema Corporal","$11.000"),P("Sérum Facial","$14.000"),P("Jabón Natural","$4.500")]],
+ cielo:["Cielo Claro","Aire libre","Todo para disfrutar afuera","Ver productos","Aire libre",[P("Manta de Picnic","$18.000"),P("Sombrilla","$26.000"),P("Conservadora","$32.000"),P("Reposera","$45.000")]],
  rosa:["Rosa Dulce","Pastelería","Dulces para cada ocasión","Hacer mi pedido","Dulces",[P("Budín Cacao","$6.500"),P("Cupcake Frutilla","$3.200"),P("Cupcake Chocolate","$3.200"),P("Caja x6","$18.000")]],
  bosque:["Bosque","Outdoor","Equipate para la montaña","Ver equipo","Outdoor",[P("Mochila Trek","$72.000"),P("Mochila Urbana","$58.000"),P("Botella Verde","$14.000"),P("Termo Outdoor","$19.000")]],
  vino:["Vino Noble","Bodega","Etiquetas para brindar","Ver vinos","Vinos",[P("Malbec Reserva","$18.000"),P("Cabernet","$16.500"),P("Blend Noble","$22.000"),P("Gran Reserva","$34.000")]],
@@ -1431,7 +1432,7 @@ const DEMO={
 
 document.addEventListener("click",ev=>{
   const b=ev.target.closest(".t9s[data-style]");if(!b)return;
-  const k=b.dataset.style,D=null;if(!D)return;
+  const k=b.dataset.style,D=DEMO[k];if(!D)return;
   setTimeout(()=>{
     const s=S();if(!s)return;
     const isDemo=u=>!u||String(u).startsWith(IMG);
