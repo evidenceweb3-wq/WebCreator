@@ -1151,7 +1151,7 @@ body.t9-off #t9-tg svg{transform:rotate(180deg)}
 body #tabs.tabs{scrollbar-width:none}
 body #tabs.tabs::-webkit-scrollbar{display:none}
 body .pane-edit::after{left:0!important;right:0!important;height:240px!important;background:radial-gradient(75% 100% at 50% 125%,#0a4fb555,transparent)!important}
-#panel .t9sr .tog{min-height:34px}
+#panel .t9sr .tog{min-height:30px}
 #panel .t9sr .b{min-height:30px}
 .t9in{display:flex;align-items:center;gap:10px}
 .t9in input{flex:1;min-width:0}
@@ -1186,8 +1186,10 @@ body .pane-edit::after{left:0!important;right:0!important;height:240px!important
 .t9gh b{flex:1;font-size:15px}
 .t9gh span{color:var(--mut,#6b7a94);font-size:12px}
 .t9gh .b{width:38px;padding:0!important}
-#panel .t9ls{gap:6px;flex:1 1 auto}
-#panel .t9sr{flex:1 1 0;min-height:40px;max-height:60px;padding:2px 10px}
+#panel:has(.t9ls){overflow:hidden!important;padding-bottom:12px!important}
+#panel:has(.t9ls)::after{display:none!important}
+#panel .t9ls{flex:1 1 0;min-height:0;gap:6px;overflow-y:auto;scrollbar-width:none}
+#panel .t9sr{flex:1 0 36px;min-height:36px;max-height:none;padding:2px 10px}
 #panel iframe[title="Vista previa del mapa"]{height:clamp(200px,32vh,300px)!important}
 @media(prefers-reduced-motion:reduce){.main,#t9-tg svg{transition:none}}
 *{caret-color:transparent}
@@ -1630,7 +1632,6 @@ body #tabs .rb i{font-size:22px}
 .t9lgi{width:80px;height:80px}
 .t9slug{font-size:15px;padding:0 10px;min-height:52px}
 .t9seg button{padding:8px 4px;font-size:12.5px}
-#panel .t9sr{max-height:none!important;flex:none!important}
 #panel iframe[title="Vista previa del mapa"]{height:200px!important}
 .t9card.pub .t9act{grid-template-columns:1fr!important}
 #authGate{padding:12px!important}
