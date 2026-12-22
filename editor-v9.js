@@ -72,7 +72,7 @@ const catSel=(s,i,p)=>`<label class="f"><span>Categoría</span><select data-a="p
 const nuevoProd=c=>Object.assign(NEW_ITEM.productos(),{n:"",p:"",old:"",d:"",badge:"",img:"",cat:c||""});
 const catCard=s=>`<div class="t9card"><b>Nueva categoría</b><div class="t9in"><input id="t9catin" placeholder="Ej: Remeras" maxlength="24"><button class="b pri" data-act="catadd">+ Agregar</button></div><small>Cada categoría es un grupo: agregás los productos adentro.</small></div>`;
 function pProd(s){
-  const row=(p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b>${esc(p.n||"Producto")}</b><span>${esc(p.p||"")}</span></div></summary><div class="bd">${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${A("productos",i,"badge","Etiqueta",p.badge,"Nuevo…")}${catSel(s,i,p)}</div><div class="t9act"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}<span class="sp"></span><button class="b dng" data-rm="productos:${i}">✕</button></div></div></details>`;
+  const row=(p,i)=>`<details class="t9r2" data-t9p="${i}" ${O.has(String(i))?"open":""}><summary><div class="t9th">${p.img?`<img src="${safeHref(p.img)}" alt="">`:esc((p.n||"?")[0])}</div><div class="nm"><b class="${p.n?"":"emp"}">${esc(p.n||"Sin nombre")}</b><span>${esc(p.p||"Sin precio")}</span></div><button type="button" class="t9x" data-t9del="${i}" title="Quitar producto" aria-label="Quitar producto">✕</button><i class="t9chev"></i></summary><div class="bd"><div class="t9ph"><button class="b" data-up="p:${i}">${p.img?"Cambiar foto":"Subir foto"}</button>${p.img?`<button class="b dng" data-clr="p:${i}">Quitar foto</button>`:""}</div>${A("productos",i,"n","Nombre",p.n)}<div class="row2">${A("productos",i,"p","Precio",p.p)}${A("productos",i,"old","Precio anterior",p.old)}</div>${A("productos",i,"d","Descripción",p.d)}<div class="row2">${catSel(s,i,p)}${A("productos",i,"badge","Etiqueta",p.badge,"Ej: Nuevo")}</div></div></details>`;
   const grp=(title,cat,rm)=>{const idx=s.productos.map((p,i)=>[p,i]).filter(x=>(x[0].cat||"")===cat);return `<div class="t9grp"><div class="t9gh"><b>${esc(title)}</b><span>${idx.length} prod.</span>${rm?`<button class="b dng" data-act="catrm" data-c="${esc(cat)}" title="Quitar categoría">✕</button>`:""}</div>${idx.map(x=>row(x[0],x[1])).join("")}<button class="b" data-act="addin" data-c="${esc(cat)}">+ Agregar producto</button></div>`;};
   const cl=catList(s),loose=s.productos.some(p=>!p.cat);
   return head("Productos","Creá una categoría y poné los productos adentro. Cada categoría se ve separada en tu web.")
@@ -571,6 +571,16 @@ document.addEventListener("toggle",ev=>{
     if(d.open){O.clear();O.add(i);document.querySelectorAll(".t9r2[open]").forEach(x=>{if(x!==d)x.open=false;});}
     else O.delete(i);
   }
+},true);
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-t9del]");if(!b)return;
+  ev.preventDefault();ev.stopPropagation();
+  const s=S();if(!s)return;
+  const i=+b.dataset.t9del,p=s.productos[i];if(!p)return;
+  const ok=await UIConfirm({title:"Quitar producto",message:"¿Quitar “"+(p.n||"este producto")+"”? No se puede deshacer.",confirmText:"Quitar",danger:true});
+  if(!ok)return;
+  if(s.demoSeed)delete s.demoSeed;
+  s.productos.splice(i,1);O.clear();commit(true);
 },true);
 const _toast=window.UIToast;
 window.UIToast=function(m){
@@ -1188,6 +1198,20 @@ input,textarea{cursor:text}
 input[type=checkbox],input[type=radio],input[type=color],input[type=file]{cursor:pointer}
 `;
 document.head.appendChild(css);
+const t9pc=document.createElement("style");
+t9pc.textContent=`
+.t9r2>summary{gap:10px}
+.t9r2[open]{border-color:var(--ac,#3d8bff)}
+.t9r2 .nm b.emp{color:var(--mut,#6b7a94);font-weight:600}
+.t9r2 .bd{gap:12px}
+.t9x{flex:none;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--ln2,#1e283d);background:transparent;color:#ff5c6e;font-size:14px;cursor:pointer;transition:background .15s,color .15s}
+.t9x:hover{background:#ff5c6e;border-color:#ff5c6e;color:#fff}
+.t9chev{flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--mut,#6b7a94);transition:transform .2s}
+.t9r2[open] .t9chev{transform:rotate(180deg)}
+.t9ph{display:flex;gap:8px}
+.t9ph .b{flex:1}
+`;
+document.head.appendChild(t9pc);
 
 /* ---------- FAVICON ---------- */
 const FAVS="🛍️ 🛒 🏪 🏷️ 📦 🎁 👕 👗 👟 🧢 👜 💍 👓 ⌚ 💄 💅 💈 🌸 🌿 🪴 🍔 🍕 🍰 🧁 🍫 ☕ 🧉 🍷 🐶 🐱 🧸 ⚽ 🚲 🔧 📱 💻 🎨 ⭐ 🔥 💎".split(" ");
