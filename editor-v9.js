@@ -1878,7 +1878,10 @@ x.textContent=`
 .t9ag .t9seg button{padding:6px 2px;font-size:12px;min-width:0}
 .t9tg3{display:grid;grid-template-columns:1fr;gap:8px}
 .t9tg3 .tog{min-width:0}
-#panel:has(.t9g),#panel:has(.t9pal){overflow:hidden!important}
+#panel:has(.t9g),#panel:has(.t9pal){overflow-y:auto!important}
+#panel .t9g,#panel .t9pal{flex:none!important;height:auto!important;min-height:0!important;grid-template-rows:none!important;align-content:start}
+#panel .t9g>.t9s{height:auto!important;aspect-ratio:7/6}
+#panel .t9pal>button{aspect-ratio:4/5}
 `;
 document.head.appendChild(x);
 })();
