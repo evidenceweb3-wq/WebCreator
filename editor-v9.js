@@ -1882,6 +1882,12 @@ x.textContent=`
 #panel .t9g,#panel .t9pal{flex:none!important;height:auto!important;min-height:0!important;grid-template-rows:none!important;align-content:start}
 #panel .t9g>.t9s{height:auto!important;aspect-ratio:7/6}
 #panel .t9pal>button{aspect-ratio:4/5}
+#panel .t9g,#panel .t9pal{flex:1 0 auto!important}
+#panel .t9g{align-content:space-evenly;gap:12px 10px}
+#panel .t9g>.t9s{aspect-ratio:1/1}
+#panel .t9g .t9s .t9k{background-size:100% 100%!important}
+#panel .t9pal{grid-auto-rows:minmax(56px,1fr);align-content:stretch}
+#panel .t9pal>button{aspect-ratio:auto}
 `;
 document.head.appendChild(x);
 })();
