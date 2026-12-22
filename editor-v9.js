@@ -1179,6 +1179,73 @@ buildSite=function(s){
   return i>-1?h.slice(0,i)+add+h.slice(i):h+add;
 };
 
+/* ---------- FOTOS DE PRODUCTO: siempre 1:1 y completas ---------- */
+function __sq(){
+  var d=document;
+  function set(e,o){for(var k in o)e.style.setProperty(k,o[k],"important");}
+  function css(e){return getComputedStyle(e);}
+  function legible(e){
+    if(!e.matches(".btn,button,.btn *,button *"))set(e,{color:"var(--tx)","text-shadow":"none","-webkit-text-stroke":"0"});
+  }
+  [].forEach.call(d.querySelectorAll('section[id^="productos"]'),function(sec){
+    /* 1) fotos puestas como fondo: pasan a ser <img> */
+    [].forEach.call(sec.querySelectorAll("*"),function(e){
+      if(e.tagName==="IMG")return;
+      var m=css(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/);
+      if(!m||m[1].indexOf("data:image/svg")===0)return;
+      var img=d.createElement("img");img.src=m[1];img.alt="";
+      set(e,{"background-image":"none"});
+      if(e.textContent.trim()){legible(e);[].forEach.call(e.querySelectorAll("*"),legible);}
+      e.insertBefore(img,e.firstChild);
+    });
+    /* 2) cada foto: cuadrada, entera y sin recortes del contenedor */
+    [].forEach.call(sec.querySelectorAll("img"),function(img){
+      var box=img.parentElement,w=img.getBoundingClientRect().width;
+      /* texto encima de la foto: pasa abajo */
+      if(css(img).position==="absolute"){
+        [].forEach.call(box.children,function(c){
+          if(c===img||css(c).position!=="absolute"||c.matches(".t9eb"))return;
+          if(!c.textContent.trim()){set(c,{display:"none"});return;}
+          set(c,{position:"static",background:"none"});
+          legible(c);[].forEach.call(c.querySelectorAll("*"),legible);
+        });
+      }
+      set(img,{position:"static",transform:"none","aspect-ratio":"1 / 1","object-fit":"contain","object-position":"center","min-height":"0","max-height":"none",display:"block",flex:"none"});
+      var bs=css(box),fila=bs.display.indexOf("flex")>-1&&bs.flexDirection.indexOf("row")===0&&box.children.length>1;
+      if(w>0&&w<140)set(img,{width:w+"px",height:w+"px"});          /* miniaturas de lista */
+      else if(fila)set(img,{width:"40%",height:"auto","align-self":"flex-start"});
+      else set(img,{width:"100%",height:"auto","max-width":"560px",margin:"0 auto"});
+      /* soltar alturas fijas hasta llegar a la grilla */
+      for(var e=box;e&&e!==sec&&!e.classList.contains("wrap");e=e.parentElement){
+        var p=e.parentElement,grid=css(p).display.indexOf("grid")>-1;
+        if(css(e).display.indexOf("grid")<0)set(e,{height:"auto","min-height":"0","max-height":"none","aspect-ratio":"auto"});
+        if(grid){
+          set(e,{"grid-row":"auto","grid-column":"auto"});
+          set(p,{"grid-auto-rows":"auto","grid-template-rows":"none"});
+          break;
+        }
+      }
+    });
+  });
+}
+const _bSq=buildSite;
+buildSite=function(s){
+  const h=_bSq(s),sc="<script>("+__sq.toString()+")()<\/script>",i=h.lastIndexOf("</body>");
+  return i>-1?h.slice(0,i)+sc+h.slice(i):h+sc;
+};
+
+/* ---------- NOMBRE EN LA PESTAÑA: el Título de Marca ---------- */
+const _bTit=buildSite;
+buildSite=function(s){
+  let h=_bTit(s);
+  const n=String(s.name||"").trim();
+  if(!n)return h;
+  const t="<title>"+esc(n)+"</title>";
+  return /<title>[\s\S]*?<\/title>/i.test(h)
+    ?h.replace(/<title>[\s\S]*?<\/title>/i,()=>t)
+    :h.replace("</head>",()=>t+"</head>");
+};
+
 /* ---------- 8) Acciones que llegan desde la vista previa ---------- */
 function secAct(s,k,op){
   if(op==="edit"){open9(route(k));return;}
