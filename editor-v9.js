@@ -1042,7 +1042,7 @@ const mi=h.indexOf("animation:mq 32s linear infinite");
   }catch(e){console.error("heroPos:",e);}
     try{
     if(s.logo&&!(h.match(/<section id="nosotros"[\s\S]*?<\/section>/)||[""])[0].includes(safeHref(s.logo))){
-      const lg='<img src="'+safeHref(s.logo)+'" alt="'+esc(s.name||"")+'" loading="lazy" style="display:block;width:min(260px,60%);height:auto;max-height:200px;object-fit:contain;margin:0 auto 18px">';
+      const lg='<img class="t9alogo" src="'+safeHref(s.logo)+'" alt="'+esc(s.name||"")+'" loading="lazy" style="display:block;width:min(260px,60%);height:auto;max-height:200px;object-fit:contain;margin:0 auto 18px">';
       let done=false;
       const at=(s.aboutT||"").trim();
       if(at){
@@ -1187,6 +1187,13 @@ function __sq(){
   function legible(e){
     if(!e.matches(".btn,button,.btn *,button *"))set(e,{color:"var(--tx)","text-shadow":"none","-webkit-text-stroke":"0"});
   }
+  /* logo repetido en Quiénes somos: queda uno solo */
+  [].forEach.call(d.querySelectorAll("img.t9alogo"),function(l){
+    var z=l.closest("section")||l.parentElement.parentElement;
+    if([].some.call(z.querySelectorAll("img"),function(i){return i!==l&&i.src===l.src;}))l.remove();
+  });
+  /* Contacto: sin botón de compra por WhatsApp ni de Instagram */
+  [].forEach.call(d.querySelectorAll('#contacto a.btn[href*="wa.me"],#contacto a.btn[href*="instagram.com"]'),function(a){a.remove();});
   [].forEach.call(d.querySelectorAll('section[id^="productos"]'),function(sec){
     /* 1) fotos puestas como fondo: pasan a ser <img> */
     [].forEach.call(sec.querySelectorAll("*"),function(e){
