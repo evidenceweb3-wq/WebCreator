@@ -1240,6 +1240,43 @@ buildSite=function(s){
   s.seoT="";s.seoD="";
   return _bTit(s);
 };
+/* ---------- PUBLICAR: un solo click ---------- */
+let pubBusy=false,pubPass=false;
+function pubWait(ms){return new Promise(r=>setTimeout(r,ms));}
+function pubBtn(busy,txt){
+  const b=$("bPub");if(!b)return;
+  b.disabled=busy;b.style.opacity=busy?".75":"";
+  if(txt)b.textContent=txt;
+}
+window.addEventListener("click",async ev=>{
+  if(!ev.target.closest("#bPub"))return;
+  if(pubPass){pubPass=false;return;}                 /* segunda pasada: publica */
+  ev.preventDefault();ev.stopImmediatePropagation();
+  if(pubBusy||!S())return;
+  pubBusy=true;pubBtn(true,"⏳ Guardando…");
+  try{
+    /* primero sube las fotos y guarda (máx. 60 s), así no cambian después de publicar */
+    await Promise.race([(async()=>{
+      while(cloudBusy)await pubWait(200);
+      clearTimeout(cloudSaveTimer);
+      await saveCloudConfig();
+    })(),pubWait(60000)]);
+  }catch(e){console.error("guardar antes de publicar:",e);}
+  const antes=S().pub&&S().pub.at,prevToast=window.UIToast;
+  let fin=false;
+  const toast=function(m){
+    if(/publicado|Error al publicar|Iniciá sesión/i.test(String(m)))fin=true;
+    return prevToast.apply(this,arguments);
+  };
+  window.UIToast=toast;
+  pubBtn(false);pubPass=true;$("bPub").click();pubPass=false;
+  pubBtn(true,"⏳ Publicando…");
+  for(let n=0;n<360&&!fin&&(S().pub&&S().pub.at)===antes;n++)await pubWait(250);
+  if(window.UIToast===toast)window.UIToast=prevToast;
+  pubBusy=false;
+  pubBtn(false,S().pub?"🚀 Actualizar":"🚀 Publicar");
+},true);
+
 /* ---------- 8) Acciones que llegan desde la vista previa ---------- */
 function secAct(s,k,op){
   if(op==="edit"){open9(route(k));return;}
