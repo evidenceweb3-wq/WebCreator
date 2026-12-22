@@ -1234,18 +1234,12 @@ buildSite=function(s){
   return i>-1?h.slice(0,i)+sc+h.slice(i):h+sc;
 };
 
-/* ---------- NOMBRE EN LA PESTAÑA: el Título de Marca ---------- */
+/* ---------- NOMBRE EN LA PESTAÑA: borra el SEO viejo y usa el Título de Marca ---------- */
 const _bTit=buildSite;
 buildSite=function(s){
-  let h=_bTit(s);
-  const n=String(s.name||"").trim();
-  if(!n)return h;
-  const t="<title>"+esc(n)+"</title>";
-  return /<title>[\s\S]*?<\/title>/i.test(h)
-    ?h.replace(/<title>[\s\S]*?<\/title>/i,()=>t)
-    :h.replace("</head>",()=>t+"</head>");
+  s.seoT="";s.seoD="";
+  return _bTit(s);
 };
-
 /* ---------- 8) Acciones que llegan desde la vista previa ---------- */
 function secAct(s,k,op){
   if(op==="edit"){open9(route(k));return;}
