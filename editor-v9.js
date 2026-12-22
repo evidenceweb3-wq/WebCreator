@@ -1077,6 +1077,41 @@ function __fix(c){
     }
   }
 
+  /* Contraste kicker y tagline sobre cualquier fondo */
+  [c.kicker,c.tagline].forEach(function(txt){
+    if(!txt||!String(txt).trim())return;
+    var targets=all.filter(function(e){
+      return e.children.length===0&&norm(e.textContent)===norm(txt);
+    });
+    targets.forEach(function(el){
+      var node=el.parentElement,hasImage=false,bgRgb=null;
+      while(node&&node!==d.documentElement){
+        var cs=getComputedStyle(node);
+        if(cs.backgroundImage!=="none"&&cs.backgroundImage!==""){hasImage=true;break;}
+        if(cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"&&cs.backgroundColor!=="transparent"){bgRgb=cs.backgroundColor;break;}
+        node=node.parentElement;
+      }
+      if(hasImage){
+        var fg=getComputedStyle(el).color.match(/\d+/g);
+        var fLum=fg?(0.299*(+fg[0])+0.587*(+fg[1])+0.114*(+fg[2]))/255:0.5;
+        el.style.setProperty("text-shadow",
+          fLum>0.5
+            ?"0 2px 10px rgba(0,0,0,.9), 0 1px 3px rgba(0,0,0,.85)"
+            :"0 2px 10px rgba(255,255,255,.9), 0 1px 3px rgba(255,255,255,.85)",
+          "important");
+      } else if(bgRgb){
+        var bg=bgRgb.match(/\d+/g),fg2=getComputedStyle(el).color.match(/\d+/g);
+        if(bg&&fg2&&bg.length>=3&&fg2.length>=3){
+          var bLum=(0.299*(+bg[0])+0.587*(+bg[1])+0.114*(+bg[2]))/255;
+          var fLum2=(0.299*(+fg2[0])+0.587*(+fg2[1])+0.114*(+fg2[2]))/255;
+          if(Math.abs(bLum-fLum2)<0.35){
+            el.style.setProperty("color",bLum>0.5?"#111":"#fff","important");
+          }
+        }
+      }
+    });
+  });
+
   /* Llamado a la acción: sin botón y más bajo */
   var h=c.cta&&all.filter(function(e){return /^H[2-4]$/.test(e.tagName)&&norm(e.textContent)===norm(c.cta);}).pop();
   if(!h)return;
@@ -1097,7 +1132,7 @@ function __fix(c){
 const _bFix=buildSite;
 buildSite=function(s){
   const h=_bFix(s),sec=s.sections||{};
-  const cfg={pts:sec.pts?(s.points||[]).filter(Boolean):[],cta:sec.cta?(s.ctaT||s.tagline||""):""};
+  const cfg={pts:sec.pts?(s.points||[]).filter(Boolean):[],cta:sec.cta?(s.ctaT||s.tagline||""):"",kicker:s.kicker||"",tagline:s.tagline||""};
   const add='<style>.t9nonum *::before{content:none!important}</style><script>('+__fix.toString()+')('+JSON.stringify(cfg).replace(/</g,"\\u003c")+')<\/script>';
   const i=h.lastIndexOf("</body>");
   return i>-1?h.slice(0,i)+add+h.slice(i):h+add;
