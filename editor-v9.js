@@ -588,15 +588,37 @@ window.UIToast=function(m){
   return _toast.apply(this,arguments);
 };
 
-/* Bloqueo de "Publicar" cuando el plan está suspendido */
-document.addEventListener("click", ev => {
-  if(!ev.target.closest('[data-pub="go"],#bPub')) return;
-  if(window.currentPlanAccess && window.currentPlanAccess.can_write === false){
-    ev.stopImmediatePropagation();
-    ev.preventDefault();
-    if(typeof UIToast === "function") UIToast("Plan suspendido. Renová desde ⭐ Plan.", "err", 4000);
+function t9Dirty(){
+  const s=S();
+  if(!s||!s.pub||!s.pub.url)return false;
+  const k="t9_pubsig2_"+cloudStoreId;
+  const c=Object.assign({},s);delete c.pub;delete c.demoSeed;delete c.t9touched;
+  if(Array.isArray(c.order))c.order=c.order.filter(x=>x!=="gal");
+  const t=JSON.stringify(c,(key,v)=>v&&typeof v==="object"&&!Array.isArray(v)
+    ?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v);
+  let h=5381;
+  for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;
+  const sig=String(h),at=String(s.pub.at||"");
+  let saved=null,savedAt=null,dirty=false;
+  try{saved=localStorage.getItem(k);savedAt=localStorage.getItem(k+"_at");}catch(e){}
+  if(saved===null||savedAt!==at){
+    try{localStorage.setItem(k,sig);localStorage.setItem(k+"_at",at);}catch(e){}
+  }else dirty=saved!==sig;
+  const sub=String(s.pub.url).match(/\/\/([a-z0-9-]+)\.tiendaonline\.site/i);
+  if(sub&&slugInfo.loaded&&slugInfo.sid===cloudStoreId&&slugInfo.slug
+     &&sub[1].toLowerCase()!==slugInfo.slug)dirty=true;
+  return dirty;
+}
+
+window.addEventListener("click",ev=>{
+  if(!ev.target.closest('[data-pub="go"],#bPub'))return;
+  if(window.currentPlanAccess&&window.currentPlanAccess.can_write===false){
+    ev.stopImmediatePropagation();ev.preventDefault();
+    if(typeof UIToast==="function")UIToast("Plan suspendido. Renová desde ⭐ Plan.","err",4000);
+    return;
   }
-}, true);
+  try{window.__t9dirty=t9Dirty();}catch(e){console.warn("[t9dirty]",e);}
+},true);
 
 /* ---------- 6) Panel plegable ---------- */
 const pe=document.querySelector(".pane-edit");
@@ -1195,6 +1217,8 @@ addEventListener("message",ev=>{
   const w=$("pwrap");if(!w||![].slice.call(w.querySelectorAll("iframe")).some(f=>f.contentWindow===ev.source))return;
   const s=S();if(!s)return;
   if(d.a==="ready"){ev.source.postMessage({t9:"on"},"*");return;}
+  if(window.currentPlanAccess&&window.currentPlanAccess.can_write===false){UIToast("Plan suspendido. Renová desde ⭐ Plan.","err",4000);return;}
+  if(d.a==="padd"||(d.a==="prod"&&d.op!=="edit"))delete s.demoSeed;
   if(d.a==="sec")secAct(s,d.k,d.op);
   else if(d.a==="prod")prodAct(s,+d.i,d.op);
   else if(d.a==="padd"){const bp=s.productos[d.i];s.sections.prod=true;s.productos.push(nuevoProd(bp&&bp.cat));commit(true);open9("prod",s.productos.length-1);}
@@ -1618,7 +1642,7 @@ document.addEventListener("click",ev=>{
   setTimeout(()=>{
     const s=S();if(!s)return;
     const isDemo=u=>!u||String(u).startsWith(IMG);
-    const virgin=!s.hero&&!(s.productos||[]).some(p=>p.img);
+    const virgin=!s.t9touched&&!s.hero&&!(s.productos||[]).some(p=>p.img||p.n);
     const untouched=isDemo(s.hero)&&(s.productos||[]).every(p=>isDemo(p.img));
     if(!untouched||!(s.demoSeed||virgin))return;
     s.demoSeed=k;
@@ -1631,8 +1655,10 @@ document.addEventListener("click",ev=>{
   },0);
 });
 document.addEventListener("input",ev=>{
-  if(!ev.target.closest("#panel"))return;
-  const s=S();if(s&&s.demoSeed)delete s.demoSeed;
+  if(!ev.target.closest("#panel")||ev.target.id==="t9slug"||ev.target.id==="t9catin")return;
+  const s=S();if(!s)return;
+  s.t9touched=true;
+  delete s.demoSeed;
 });
 document.addEventListener("click",ev=>{
   if(!ev.target.closest('[data-act="addin"],[data-act="catadd"],[data-act="catrm"],[data-rm]'))return;
@@ -1894,29 +1920,9 @@ setInterval(() => {
     // Publicar / Actualizar / Actualizar cambios (aviso de cambios sin publicar)
     const bPub = document.getElementById('bPub');
     if (bPub && typeof S === 'function' && typeof cloudReady !== "undefined" && cloudReady) {
-        const s = S();
+                const s = S();
         const isPublished = s && s.pub && s.pub.url;
-        let dirty = false;
-        if (isPublished) {
-            const k = "t9_pubsig2_" + cloudStoreId;
-            const c = Object.assign({}, s); delete c.pub; delete c.demoSeed;
-            if (Array.isArray(c.order)) c.order = c.order.filter(x => x !== "gal");
-            // claves ordenadas: el orden no cuenta como cambio
-            const t = JSON.stringify(c, (key, v) => v && typeof v === "object" && !Array.isArray(v)
-                ? Object.fromEntries(Object.keys(v).sort().map(n => [n, v[n]])) : v);
-            let h = 5381;
-            for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
-            const sig = String(h), at = String(s.pub.at || "");
-            let saved = null, savedAt = null;
-            try { saved = localStorage.getItem(k); savedAt = localStorage.getItem(k + "_at"); } catch (e) {}
-            if (saved === null || savedAt !== at) {
-                try { localStorage.setItem(k, sig); localStorage.setItem(k + "_at", at); } catch (e) {}
-            } else dirty = saved !== sig;
-            // link cambiado y todavía sin publicar
-            const sub = String(s.pub.url).match(/\/\/([a-z0-9-]+)\.tiendaonline\.site/i);
-            if (sub && slugInfo.loaded && slugInfo.sid === cloudStoreId && slugInfo.slug
-                && sub[1].toLowerCase() !== slugInfo.slug) dirty = true;
-        }
+        const dirty = t9Dirty();
         window.__t9dirty = dirty;
         bPub.classList.toggle('t9dirty', dirty);
         const targetText = dirty ? 'Actualizar cambios' : (isPublished ? 'Actualizar' : 'Publicar');
