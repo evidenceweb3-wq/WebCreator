@@ -675,7 +675,7 @@ function __th(cfg){
         var add=d.createElement("div");add.className="t9add";
         add.setAttribute("data-sp",ORD.length?ORD[g0]:g0);
         add.innerHTML='<span>+</span><b>Agregar producto</b>';
-        add.style.minHeight=Math.max(last.offsetHeight,160)+"px";
+        add.style.minHeight="180px";
         last.parentNode.insertBefore(add,last.nextSibling);
       }
     });
