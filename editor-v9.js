@@ -1008,6 +1008,54 @@ const mi=h.indexOf("animation:mq 32s linear infinite");
   return h;
 };
 
+/* ---------- AJUSTES: beneficios sin número + CTA compacto ---------- */
+function __fix(c){
+  var d=document;
+  var norm=function(t){return String(t||"").replace(/\s+/g," ").trim();};
+  var all=[].slice.call(d.body.querySelectorAll("*")).filter(function(e){return !e.closest("script,style,.ticker,.t9mq");});
+
+  /* Beneficios: ocultar los números */
+  var found=c.pts.map(function(p){
+    return all.filter(function(e){return norm(e.textContent)===norm(p);}).pop();
+  }).filter(Boolean);
+  if(found.length){
+    var box=found[0].parentElement;
+    while(box&&box!==d.body&&!found.every(function(e){return box.contains(e);}))box=box.parentElement;
+    if(found.length<2)box=found[0].closest("section")||box;
+    if(box&&box!==d.body){
+      box.classList.add("t9nonum");
+      [].forEach.call(box.querySelectorAll("*"),function(e){
+        if(!e.children.length&&/^(0?[1-9]|[①②③])[.)]?$/.test(norm(e.textContent)))e.style.setProperty("display","none","important");
+      });
+    }
+  }
+
+  /* Llamado a la acción: sin botón y más bajo */
+  var h=c.cta&&all.filter(function(e){return /^H[2-4]$/.test(e.tagName)&&norm(e.textContent)===norm(c.cta);}).pop();
+  if(!h)return;
+  var sec=h.closest("section");
+  if(!sec){sec=h.parentElement;while(sec.parentElement!==d.body&&!sec.querySelector(".btn"))sec=sec.parentElement;}
+  if(!sec.querySelector(".btn")||sec.querySelector("h1,[data-cart]"))return;
+  [].forEach.call(sec.querySelectorAll(".btn"),function(b){b.style.setProperty("display","none","important");});
+  var set=function(e,k,v){e.style.setProperty(k,v,"important");};
+  set(h,"margin","0");
+  for(var e=h.parentElement;e;e=e.parentElement){
+    var cs=getComputedStyle(e),bg=cs.backgroundImage!=="none"||cs.backgroundColor!=="rgba(0, 0, 0, 0)";
+    var pad=e===sec?"12px":bg?"22px":"0";
+    set(e,"padding-top",pad);set(e,"padding-bottom",pad);
+    set(e,"min-height","0");set(e,"height","auto");
+    if(e===sec)break;
+  }
+}
+const _bFix=buildSite;
+buildSite=function(s){
+  const h=_bFix(s),sec=s.sections||{};
+  const cfg={pts:sec.pts?(s.points||[]).filter(Boolean):[],cta:sec.cta?(s.ctaT||s.tagline||""):""};
+  const add='<style>.t9nonum *::before{content:none!important}</style><script>('+__fix.toString()+')('+JSON.stringify(cfg).replace(/</g,"\\u003c")+')<\/script>';
+  const i=h.lastIndexOf("</body>");
+  return i>-1?h.slice(0,i)+add+h.slice(i):h+add;
+};
+
 /* ---------- 8) Acciones que llegan desde la vista previa ---------- */
 function secAct(s,k,op){
   if(op==="edit"){open9(route(k));return;}
