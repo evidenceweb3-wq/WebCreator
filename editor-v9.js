@@ -1961,6 +1961,45 @@ buildSite=function(s){
 };
 })();
 
+   /* ---------- TIENDA: hero sin botones · portada baja · productos 2x2 ---------- */
+const _bG=buildSite;
+buildSite=function(s){
+  const old=s.prod;
+  let h;
+  s.prod="grid";
+  try{h=_bG(s);}finally{s.prod=old;}
+
+  const a=h.indexOf("<body"),b=h.indexOf("<section",a);
+  if(a>-1&&b>-1){
+    const top=h.slice(a,b)
+      .replace(/<a class="btn(?: gh)?"[^>]*>[\s\S]*?<\/a>/g,"")
+      .replace(/<(div|header) style="(?=background:linear-gradient)/,'<$1 class="t9top" style="')
+      .replace("aspect-ratio:4/5;border-radius","aspect-ratio:var(--t9ar,4/5);border-radius");
+    h=h.slice(0,a)+top+h.slice(b);
+  }
+
+  const P="html body section[id^=productos] ";
+  const css="<style>@media(max-width:700px){"
+    +"html body{--t9ar:4/3}"
+    +"html body .t9top{min-height:0!important;aspect-ratio:4/3;padding:0!important;display:flex!important;flex-direction:column;justify-content:center}"
+    +"html body .t9top .wrap{flex:none!important;padding-top:12px!important;padding-bottom:12px!important}"
+    +"html body .t9top .wrap div{padding:0!important}"
+    +"html body .t9top h1{font-size:clamp(30px,10vw,44px)!important}"
+    +"html body .t9top p{margin:8px auto 0!important}"
+    +"html body section#beneficios{padding:6px 0!important}"
+    +"html body section[id^=productos]{padding:20px 0!important}"
+    +P+".wrap>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 10px!important}"
+    +P+".card{min-width:0;background:none!important;border:0!important;box-shadow:none!important;transform:none!important}"
+    +P+".card img{padding:0!important;border-radius:10px!important}"
+    +P+".card>div:nth-child(2){padding:8px 0 0!important}"
+    +P+".card h3{font-size:15px!important}"
+    +P+".card p{display:none}"
+    +P+".card>div:nth-child(2)>div:last-child{flex-direction:column;align-items:stretch!important;gap:6px!important}"
+    +P+".card .btn{width:100%;padding:10px 4px!important;font-size:13px!important;box-shadow:none!important}"
+    +"}</style>";
+  return h.replace("</head>",()=>css+"</head>");
+};
+
 /* ---------- 10) Arranque ---------- */
 try{if(localStorage.getItem("t9_off")==="1")document.body.classList.add("t9-off");}catch(e){}
 tg.title=document.body.classList.contains("t9-off")?"Mostrar panel":"Ocultar panel";tg.setAttribute("aria-label",tg.title);
