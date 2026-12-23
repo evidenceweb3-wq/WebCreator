@@ -850,8 +850,9 @@ function __th(cfg){
         if(el){
       if(el._t9orig==null)el._t9orig=el.textContent;
       el.textContent="✓ Agregado";
+      el.classList.add("ok");
       clearTimeout(el._t9tm);
-      el._t9tm=setTimeout(function(){el.textContent=el._t9orig;el._t9orig=null;},900);
+      el._t9tm=setTimeout(function(){el.textContent=el._t9orig;el._t9orig=null;el.classList.remove("ok");},900);
     }
     btn.style.transition="transform .18s";btn.style.transform="scale(1.18)";setTimeout(function(){btn.style.transform="";},200);
   }
@@ -1228,7 +1229,7 @@ function __sq(){
         var p=e.parentElement,grid=css(p).display.indexOf("grid")>-1;
         if(css(e).display.indexOf("grid")<0)set(e,{height:"auto","min-height":"0","max-height":"none","aspect-ratio":"auto"});
         if(grid){
-          set(e,{"grid-row":"auto","grid-column":"auto"});
+          if(!e.classList.contains("card"))set(e,{"grid-row":"auto","grid-column":"auto"});
           set(p,{"grid-auto-rows":"auto","grid-template-rows":"none"});
           break;
         }
@@ -1979,7 +1980,13 @@ buildSite=function(s){
   }
 
   const P="html body section[id^=productos] ";
-  const css="<style>@media(max-width:700px){"
+  const css="<style>"
+    +P+".card h3{font-weight:700!important;opacity:1!important;margin:0 0 4px!important}"
+    +P+".card div:has(>[data-cart]){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important}"
+    +P+".card [data-cart]{width:100%!important;min-height:44px;margin:0!important;white-space:nowrap;border-radius:10px!important;transition:background .2s,transform .1s}"
+    +P+".card [data-cart]:active{transform:scale(.97)}"
+    +P+".card [data-cart].ok{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important}"
+    +"@media(max-width:700px){"
     +"html body{--t9ar:4/3}"
     +"html body .t9top{min-height:auto!important;aspect-ratio:4/3;padding:0!important;display:flex!important;flex-direction:column;justify-content:center}"
     +"html body .t9top .wrap{flex:none!important;padding-top:12px!important;padding-bottom:12px!important}"
@@ -1999,6 +2006,32 @@ buildSite=function(s){
     +P+".card .btn{width:100%;padding:10px 4px!important;font-size:13px!important;box-shadow:none!important}"
     +"}</style>";
   return h.replace("</head>",()=>css+"</head>");
+};
+
+/* ---------- ARMADO POR ESTILO: [tipo, columnas PC, columnas celu, texto] ----------
+   g = grilla · l = lista (foto al costado) · f = primer producto destacado */
+const ARR={
+  drop:["f",4,2,"left"],   pista:["g",4,2,"left"],   lino:["g",2,1,"center"], cafe:["l",2,1,"left"],
+  medit:["g",3,1,"center"],limpio:["g",3,2,"left"],  puro:["g",4,2,"center"], studio:["f",3,2,"center"],
+  pop:["g",2,2,"left"],    coral:["g",3,2,"center"], menta:["g",2,1,"left"],  cielo:["l",1,1,"left"],
+  rosa:["l",2,1,"center"], bosque:["f",2,1,"left"],  vino:["l",1,1,"center"], oro:["f",3,2,"left"]
+};
+const _bArr=buildSite;
+buildSite=function(s){
+  const h=_bArr(s);
+  const ks=Object.keys(STYLES).filter(k=>STYLES[k].layout===s.layout&&STYLES[k].skin===s.skin);
+  const a=ARR[ks.find(k=>STYLES[k].nav===s.nav)||ks[0]];
+  if(!a)return h;
+  const [mode,pc,mob,al]=a;
+  const P="html body section[id^=productos] ",G=P+"div:has(>.card)",C=P+".card";
+  const row=c=>c+"{display:grid!important;grid-template-columns:38% minmax(0,1fr)!important;align-items:center;gap:14px}"
+    +c+">div:nth-child(2){padding:0 8px!important}";
+  let css=P+"h2,"+C+">div:nth-child(2){text-align:"+al+"!important}"
+    +G+"{display:grid!important;grid-template-columns:repeat("+pc+",minmax(0,1fr))!important;gap:22px!important;max-width:"+(pc===1?720:pc===2?820:1100)+"px;margin-left:auto!important;margin-right:auto!important}"
+    +"@media(max-width:700px){"+G+"{grid-template-columns:repeat("+mob+",minmax(0,1fr))!important;gap:18px 10px!important}}";
+  if(mode==="l")css+=row(C);
+  if(mode==="f")css+=C+":first-child{grid-column:1/-1!important}@media(min-width:701px){"+row(C+":first-child")+"}";
+  return h.replace("</head>",()=>"<style>"+css+"</style></head>");
 };
 
 /* ---------- 10) Arranque ---------- */
