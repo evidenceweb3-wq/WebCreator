@@ -1673,29 +1673,57 @@ const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>(v/=255)<=.03928?v/12.92:Math
 const cr=(a,b)=>{a=hx(a);b=hx(b);if(!a||!b)return 21;const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
 const ink=c=>cr(c,"#111111")>cr(c,"#ffffff")?"#111111":"#ffffff";
 
-/* 40 combinaciones: fondo, texto, principal, secundario, tarjeta */
+/* 49 combinaciones (7x7): fondo, texto, principal, secundario, tarjeta */
 const PAL={
- nieve:["#ffffff","#14161a","#2451ff","#ff5a36","#f2f4f8"], crema:["#fbf5ea","#2a1f14","#c2410c","#0f766e","#ffffff"],
- rosa:["#fff1f4","#3b1020","#d6246e","#f472b6","#ffffff"], menta:["#eefaf4","#0c2b20","#047857","#065f46","#ffffff"],
- cielo:["#eef6ff","#0b2545","#0369a1","#38bdf8","#ffffff"], lila:["#f6f1ff","#241047","#6d28d9","#db2777","#ffffff"],
- hielo:["#f4f8fb","#0f2433","#0e7490","#f43f5e","#ffffff"], arena:["#f6efe4","#33261a","#b45309","#4d7c0f","#fffaf2"],
- salvia:["#f1f5ee","#1d2b1f","#4d7c3a","#c2410c","#ffffff"], lavanda:["#f3f0fb","#251a47","#7c3aed","#0ea5a4","#ffffff"],
- melocoton:["#fff3ec","#3a2218","#c4552b","#0d9488","#ffffff"], limon:["#fbfbe9","#25260f","#65a30d","#c026d3","#ffffff"],
- algodon:["#fdf2f8","#4a0d33","#be185d","#0ea5e9","#ffffff"], gris:["#eceff1","#12181d","#111827","#f97316","#ffffff"],
- oceano:["#e6f4ff","#0a2a43","#0b6bcb","#ff7a59","#ffffff"], sol:["#ffd60a","#161200","#161200","#2563eb","#fff1a8"],
- coral:["#ff5a4f","#1c0503","#fff1d6","#2e7d32","#ff776e"], mandarina:["#ff8a1f","#1d0c00","#1d0c00","#fff4d6","#ffa24d"],
- turquesa:["#19c3b1","#04211d","#04211d","#fff3b0","#46d4c5"], fucsia:["#ff2d87","#1a0010","#1a0010","#fff0f7","#ff5fa3"],
- azulrey:["#1d4ed8","#f3f6ff","#fde047","#ffffff","#2f62e6"], verdelima:["#c6f432","#10170a","#10170a","#ff4d00","#d9fa66"],
- noche:["#0b1020","#eef2ff","#4cc9f0","#f72585","#151c33"], asfaltox:["#101010","#fafaf5","#ff5400","#ffd000","#1c1c1c"],
- bosque:["#0e2a20","#f1f7ee","#c6f432","#38bdf8","#163b2d"], vinotinto:["#2a0a18","#ffeef2","#ff6b8b","#ffc15e","#3b1224"],
- cacao:["#1f130d","#f8ebdc","#e9a15b","#7fc8a9","#2e1d14"], marino:["#062a4a","#f0f8ff","#ffb703","#3ddbd9","#0c3a63"],
- uva:["#1b0b3a","#f5efff","#b388ff","#2ee6a6","#291455"], oro:["#0f0e0c","#f6f1e4","#d4af37","#f5d67b","#1b1914"],
- carbon:["#121212","#f2f2f2","#e11d48","#fbbf24","#1e1e1e"], petroleo:["#07252b","#e8fbfb","#2dd4bf","#fb923c","#0d363e"],
- ciruela:["#2b0f2e","#fbeefc","#e879f9","#facc15","#3d1a41"], esmeralda:["#06281d","#eafff5","#34d399","#fbbf24","#0c3a2a"],
- azulprofundo:["#0a1233","#eef2ff","#60a5fa","#f472b6","#121c47"], chocolate:["#24140e","#fbefe3","#f59e0b","#a3e635","#33201a"],
- medianoche:["#050816","#f1f5ff","#22d3ee","#a78bfa","#0d1330"], rojo:["#1a0608","#fff1f2","#fb7185","#fcd34d","#2a0d11"],
- bronce:["#141008","#f7f0e0","#d97706","#84cc16","#211a0d"], neon:["#0a0a0f","#f5f7ff","#39ff14","#ff2bd6","#14141c"], 
- estudio:["#0b0a1f","#f2f0ff","#a78bfa","#22d3ee","#15132e"]
+ noche:["#0b1020","#eef2ff","#4cc9f0","#f72585","#151c33"],
+ synthwave:["#1a0533","#fdf0ff","#ff2a9d","#00f0ff","#2a0a4f"],
+ cyber:["#07070c","#f4f7ff","#fcee0a","#00e5ff","#13131f"],
+ matrix:["#020a05","#e8ffee","#00ff66","#b6ff00","#0a1a10"],
+ lava:["#140503","#fff1ea","#ff3d00","#ffc400","#240a06"],
+ aurora:["#04121f","#ecfdff","#00ffb3","#8b5cff","#0a2033"],
+ galaxia:["#0c0624","#f3efff","#8f5bff","#ff5fd2","#180f3a"],
+ miami:["#120a2e","#fff5fb","#ff5c8a","#2de2e6","#1f1247"],
+ plasma:["#13001f","#fbeaff","#d100ff","#ff8a00","#240536"],
+ toxico:["#0d0f0a","#f6ffe8","#b4ff00","#9d4edd","#191d12"],
+ ferrari:["#120202","#fff3f3","#ff1e1e","#ffd100","#210707"],
+ electrico:["#020b2d","#eef4ff","#2f7bff","#ffe600","#0a1747"],
+ tokio:["#0f0a1a","#fff0f6","#ff0055","#00ffd5","#1c132e"],
+ vulcano:["#1c0a00","#fff4e6","#ff7a00","#ff2d55","#2e1403"],
+ glaciar:["#031a24","#eafcff","#5ce1ff","#c4f1ff","#08303f"],
+ jade:["#021f1a","#e9fff9","#00d9a3","#ffcf5c","#06352c"],
+ royal:["#12063a","#f4f0ff","#ffd700","#a770ff","#1e0f57"],
+ sangre:["#0f0003","#ffecef","#e50039","#ff9f1c","#1f0409"],
+ platino:["#0e0f12","#f7f8fa","#e5e7eb","#5b8cff","#1a1c22"],
+ cobre:["#15100d","#fff1e8","#e07a3f","#2ec4b6","#221a15"],
+ selva:["#06190c","#f0fff2","#7ddf37","#ff9e00","#0c2a15"],
+ abismo:["#00141f","#e6fbff","#00b4d8","#ff6b6b","#002436"],
+ uvaneon:["#17042b","#f7ecff","#c04cff","#39ff88","#270a45"],
+ atardecer:["#2b0a3d","#fff2ea","#ff7b54","#ffd56b","#3d1354"],
+ grafiti:["#111111","#ffffff","#ff3cac","#c6ff00","#1d1d1d"],
+ titanio:["#101418","#eef3f8","#38bdf8","#f97316","#1b222a"],
+ chicle:["#ff4fa3","#21000f","#21000f","#fff200","#ff78b9"],
+ limaneon:["#d4ff00","#101400","#101400","#7b2cff","#e2ff4d"],
+ electroazul:["#2233ff","#ffffff","#fff200","#ff4fd8","#3d4cff"],
+ naranjapop:["#ff5a00","#160600","#160600","#00e0ff","#ff7a30"],
+ ultravioleta:["#5b16d6","#ffffff","#c6ff3d","#ff8fd0","#6d2be6"],
+ rojofuego:["#d90429","#ffffff","#ffd60a","#111111","#e4213f"],
+ aqua:["#00d5c8","#00201e","#00201e","#ff2e63","#45e2d8"],
+ amarillorock:["#ffcc00","#120e00","#120e00","#e6005c","#ffdb4d"],
+ nieve:["#ffffff","#0b0d12","#2451ff","#ff3d71","#f2f4f8"],
+ crema:["#fff6e6","#24150a","#e8420c","#006d5b","#ffffff"],
+ hielo:["#eef7ff","#071a33","#0057ff","#00c2a8","#ffffff"],
+ perla:["#faf7ff","#1b0d33","#7b2cff","#ff6a00","#ffffff"],
+ blush:["#fff0f3","#33000f","#e6004c","#7b2cff","#ffffff"],
+ asfaltox:["#101010","#fafaf5","#ff5400","#ffd000","#1c1c1c"],
+ estudio:["#0b0a1f","#f2f0ff","#a78bfa","#22d3ee","#15132e"],
+ sol:["#ffd60a","#161200","#161200","#2563eb","#fff1a8"],
+ coral:["#ff5a4f","#1c0503","#fff1d6","#2e7d32","#ff776e"],
+ menta:["#eefaf4","#0c2b20","#047857","#065f46","#ffffff"],
+ cielo:["#eef6ff","#0b2545","#0369a1","#38bdf8","#ffffff"],
+ rosa:["#fff1f4","#3b1020","#d6246e","#f472b6","#ffffff"],
+ bosque:["#0e2a20","#f1f7ee","#c6f432","#38bdf8","#163b2d"],
+ vinotinto:["#2a0a18","#ffeef2","#ff6b8b","#ffc15e","#3b1224"],
+ oro:["#0f0e0c","#f6f1e4","#d4af37","#f5d67b","#1b1914"]
 };
 Object.entries(PAL).forEach(([k,c])=>PRESETS[k]={cat:"Combos",bg:c[0],tx:c[1],ac:c[2],ac2:c[3],card:c[4]});
 
@@ -1810,12 +1838,31 @@ document.addEventListener("click",ev=>{
 function fitGrid(){
   const g=document.querySelector("#panel .t9g,#panel .t9pal"),p=$("panel");
   if(!g||!p)return;
+  if(g.classList.contains("t9pal")){fitPal(g,p);return;}
   const gt=g.getBoundingClientRect().top;
   let bottom=Math.min(p.getBoundingClientRect().bottom,innerHeight);
   const tb=$("tabs");
   if(tb){const t=tb.getBoundingClientRect().top;if(t>gt)bottom=Math.min(bottom,t);}
   g.style.flex="none";
   g.style.height=Math.max(240,Math.floor(bottom-gt-20))+"px";
+}
+function fitPal(g,p){
+  const set=(k,v)=>g.style.setProperty(k,v,"important");
+  let bottom=Math.min(p.getBoundingClientRect().bottom,innerHeight);
+  const tb=$("tabs"),top=g.getBoundingClientRect().top;
+  if(tb){const t=tb.getBoundingClientRect().top;if(t>top)bottom=Math.min(bottom,t);}
+  const n=g.children.length,gap=8,W=g.clientWidth-6,H=Math.floor(bottom-top-22);
+  let cols=7,size=0;
+  for(let c=5;c<=10;c++){
+    const r=Math.ceil(n/c),s=Math.floor(Math.min((W-gap*(c-1))/c,(H-gap*(r-1))/r));
+    if(s>size){size=s;cols=c;}
+  }
+  if(size<44){cols=W<420?5:7;size=Math.floor((W-gap*(cols-1))/cols);}
+  set("grid-template-columns","repeat("+cols+","+size+"px)");
+  set("grid-auto-rows",size+"px");
+  set("justify-content","space-between");
+  set("align-content","space-between");
+  set("height",Math.max(H,Math.ceil(n/cols)*(size+gap)-gap+6)+"px");
 }
 const _rpFit=renderPanel;
 renderPanel=function(){
@@ -1833,7 +1880,18 @@ buildSite=function(s){
   try{
     const out=_bc(s);
     if(typeof out!=="string")return out;
-    const css=`<style>html body footer,html body .wh-site-footer{background:color-mix(in srgb,${c.ac} 28%,${c.bg})!important;color:${c.tx}!important;border-top:4px solid ${c.ac2}!important;text-shadow:0 1px 1px rgba(0,0,0,.12)}</style>`;
+    let css=`<style>html body footer,html body .wh-site-footer{background:color-mix(in srgb,${c.ac} 28%,${c.bg})!important;color:${c.tx}!important;border-top:4px solid ${c.ac2}!important;text-shadow:0 1px 1px rgba(0,0,0,.12)}</style>`;
+    const a2=c.ac2,k2=ink(a2);
+    const extra=`<style>
+html body .t9hx small{display:inline-block!important;background:${a2}!important;color:${k2}!important;padding:6px 14px;border-radius:99px;text-shadow:none!important}
+html body .t9mq,html body div:has(>div>[style*="animation:mq "]){background:${a2}!important;color:${k2}!important}
+html body div:has(>div>[style*="animation:mq "]) *{color:${k2}!important}
+html body section[id^=productos] h2::after{content:"";display:block;width:64px;height:6px;margin:12px auto 0;border-radius:99px;background:${a2}}
+html body section[id^=productos] div.card{border-bottom:4px solid ${a2}!important}
+html body .wcbd{background:${a2}!important;color:${k2}!important}
+html body [data-cart]:hover{background:${a2}!important;border-color:${a2}!important;color:${k2}!important}
+</style>`;
+    css+=extra;
     return out.includes("</head>")?out.replace("</head>",css+"</head>"):out+css;
   }finally{c.tx=tx;c.card=card;}
 };
