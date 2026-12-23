@@ -1673,57 +1673,27 @@ const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>(v/=255)<=.03928?v/12.92:Math
 const cr=(a,b)=>{a=hx(a);b=hx(b);if(!a||!b)return 21;const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
 const ink=c=>cr(c,"#111111")>cr(c,"#ffffff")?"#111111":"#ffffff";
 
-/* 49 combinaciones (7x7): fondo, texto, principal, secundario, tarjeta */
+/* las primeras 28 se muestran (7x4); las otras las usan los estilos */
 const PAL={
- noche:["#0b1020","#eef2ff","#4cc9f0","#f72585","#151c33"],
- synthwave:["#1a0533","#fdf0ff","#ff2a9d","#00f0ff","#2a0a4f"],
- cyber:["#07070c","#f4f7ff","#fcee0a","#00e5ff","#13131f"],
- matrix:["#020a05","#e8ffee","#00ff66","#b6ff00","#0a1a10"],
- lava:["#140503","#fff1ea","#ff3d00","#ffc400","#240a06"],
- aurora:["#04121f","#ecfdff","#00ffb3","#8b5cff","#0a2033"],
- galaxia:["#0c0624","#f3efff","#8f5bff","#ff5fd2","#180f3a"],
- miami:["#120a2e","#fff5fb","#ff5c8a","#2de2e6","#1f1247"],
- plasma:["#13001f","#fbeaff","#d100ff","#ff8a00","#240536"],
- toxico:["#0d0f0a","#f6ffe8","#b4ff00","#9d4edd","#191d12"],
- ferrari:["#120202","#fff3f3","#ff1e1e","#ffd100","#210707"],
- electrico:["#020b2d","#eef4ff","#2f7bff","#ffe600","#0a1747"],
- tokio:["#0f0a1a","#fff0f6","#ff0055","#00ffd5","#1c132e"],
- vulcano:["#1c0a00","#fff4e6","#ff7a00","#ff2d55","#2e1403"],
- glaciar:["#031a24","#eafcff","#5ce1ff","#c4f1ff","#08303f"],
- jade:["#021f1a","#e9fff9","#00d9a3","#ffcf5c","#06352c"],
- royal:["#12063a","#f4f0ff","#ffd700","#a770ff","#1e0f57"],
- sangre:["#0f0003","#ffecef","#e50039","#ff9f1c","#1f0409"],
- platino:["#0e0f12","#f7f8fa","#e5e7eb","#5b8cff","#1a1c22"],
- cobre:["#15100d","#fff1e8","#e07a3f","#2ec4b6","#221a15"],
- selva:["#06190c","#f0fff2","#7ddf37","#ff9e00","#0c2a15"],
- abismo:["#00141f","#e6fbff","#00b4d8","#ff6b6b","#002436"],
- uvaneon:["#17042b","#f7ecff","#c04cff","#39ff88","#270a45"],
- atardecer:["#2b0a3d","#fff2ea","#ff7b54","#ffd56b","#3d1354"],
- grafiti:["#111111","#ffffff","#ff3cac","#c6ff00","#1d1d1d"],
- titanio:["#101418","#eef3f8","#38bdf8","#f97316","#1b222a"],
- chicle:["#ff4fa3","#21000f","#21000f","#fff200","#ff78b9"],
- limaneon:["#d4ff00","#101400","#101400","#7b2cff","#e2ff4d"],
- electroazul:["#2233ff","#ffffff","#fff200","#ff4fd8","#3d4cff"],
- naranjapop:["#ff5a00","#160600","#160600","#00e0ff","#ff7a30"],
- ultravioleta:["#5b16d6","#ffffff","#c6ff3d","#ff8fd0","#6d2be6"],
- rojofuego:["#d90429","#ffffff","#ffd60a","#111111","#e4213f"],
- aqua:["#00d5c8","#00201e","#00201e","#ff2e63","#45e2d8"],
- amarillorock:["#ffcc00","#120e00","#120e00","#e6005c","#ffdb4d"],
- nieve:["#ffffff","#0b0d12","#2451ff","#ff3d71","#f2f4f8"],
- crema:["#fff6e6","#24150a","#e8420c","#006d5b","#ffffff"],
- hielo:["#eef7ff","#071a33","#0057ff","#00c2a8","#ffffff"],
- perla:["#faf7ff","#1b0d33","#7b2cff","#ff6a00","#ffffff"],
- blush:["#fff0f3","#33000f","#e6004c","#7b2cff","#ffffff"],
- asfaltox:["#101010","#fafaf5","#ff5400","#ffd000","#1c1c1c"],
- estudio:["#0b0a1f","#f2f0ff","#a78bfa","#22d3ee","#15132e"],
- sol:["#ffd60a","#161200","#161200","#2563eb","#fff1a8"],
- coral:["#ff5a4f","#1c0503","#fff1d6","#2e7d32","#ff776e"],
- menta:["#eefaf4","#0c2b20","#047857","#065f46","#ffffff"],
- cielo:["#eef6ff","#0b2545","#0369a1","#38bdf8","#ffffff"],
- rosa:["#fff1f4","#3b1020","#d6246e","#f472b6","#ffffff"],
- bosque:["#0e2a20","#f1f7ee","#c6f432","#38bdf8","#163b2d"],
- vinotinto:["#2a0a18","#ffeef2","#ff6b8b","#ffc15e","#3b1224"],
- oro:["#0f0e0c","#f6f1e4","#d4af37","#f5d67b","#1b1914"]
+ grafito:["#111317","#f2f3f5","#8ab4ff","#c7d2e0","#1b1e24"], tinta:["#0c1220","#eef2f8","#7aa2f7","#f2c28b","#151d2e"],
+ pizarra:["#172026","#edf3f5","#7fd1c7","#f0b48a","#212c33"], humo:["#1c1b1f","#f4f1f6","#c3b1e1","#a8d5ba","#27252b"],
+ espresso:["#1b1410","#f6ede3","#d9a679","#a8b89a","#271d17"], negrooro:["#0e0d0b","#f5f0e4","#cfae62","#e9dcb8","#191713"],
+ carbonrosa:["#161214","#f8eef1","#e8a0ae","#d9c2a3","#211b1e"], oceano:["#0a2533","#eaf6f8","#5cc8d7","#f2cc8f","#123443"],
+ pino:["#11261f","#eef5ee","#9ccfa0","#e9c48a","#1a352c"], ciruelam:["#261627","#f7edf5","#e3a1c8","#a9b8f0","#342035"],
+ borgona:["#2a1015","#fbeeee","#e8958f","#e6c58c","#3a181e"], indigo:["#171a3a","#eef0ff","#a5b4fc","#f9a8d4","#22264d"],
+ petroleom:["#082a2c","#e8f6f4","#4fd1b5","#ffb38a","#10393b"], oliva:["#222515","#f4f3e4","#c5cf7a","#e3a86b","#2e321e"],
+ marfil:["#faf7f0","#2b2620","#8a6a45","#7d8f69","#ffffff"], niebla:["#f3f5f8","#1d2633","#3b5b92","#c0785a","#ffffff"],
+ salviam:["#f1f4ee","#223026","#4f7359","#b9785c","#ffffff"], rubor:["#fbf1f0","#3a2226","#a8505f","#8a7ab5","#ffffff"],
+ lino2:["#f4eee6","#33271d","#9a5b3c","#56766f","#fffaf4"], brisa:["#eef6f7","#12303a","#1f7a8c","#d9795d","#ffffff"],
+ lila2:["#f5f2fb","#2a2140","#6b54a8","#b8628a","#ffffff"], terracota:["#a4472f","#fff6ee","#ffe0bd","#2f4b45","#b55439"],
+ azulmar:["#1f4e79","#f4f8fc","#ffd9a0","#9fd8df","#2a5d8c"], esmeralda2:["#14594a","#f1faf5","#f4d58d","#a8e6cf","#1d6b5a"],
+ mostaza:["#e3b23c","#221a06","#3d2c12","#8c3b2a","#eec25c"], durazno2:["#f6c7a8","#3b1f14","#8f3d27","#2f5d62","#fad6bf"],
+ lavanda2:["#cbbfe6","#221a3b","#4a3585","#8f3f6b","#d9d0ee"], celeste2:["#b9dcea","#0f2a38","#15597a","#9a4a32","#cbe7f1"],
+ asfaltox:["#101010","#fafaf5","#ff5400","#ffd000","#1c1c1c"], estudio:["#0b0a1f","#f2f0ff","#a78bfa","#22d3ee","#15132e"],
+ sol:["#ffd60a","#161200","#161200","#2563eb","#fff1a8"], coral:["#ff5a4f","#1c0503","#fff1d6","#2e7d32","#ff776e"],
+ menta:["#eefaf4","#0c2b20","#047857","#065f46","#ffffff"], cielo:["#eef6ff","#0b2545","#0369a1","#38bdf8","#ffffff"],
+ rosa:["#fff1f4","#3b1020","#d6246e","#f472b6","#ffffff"], bosque:["#0e2a20","#f1f7ee","#c6f432","#38bdf8","#163b2d"],
+ vinotinto:["#2a0a18","#ffeef2","#ff6b8b","#ffc15e","#3b1224"], oro:["#0f0e0c","#f6f1e4","#d4af37","#f5d67b","#1b1914"]
 };
 Object.entries(PAL).forEach(([k,c])=>PRESETS[k]={cat:"Combos",bg:c[0],tx:c[1],ac:c[2],ac2:c[3],card:c[4]});
 
@@ -1816,13 +1786,13 @@ pStyle=function(s){
     const ks=Object.keys(STYLES).filter(x=>STYLES[x].layout===s.layout&&STYLES[x].skin===s.skin),on=k===(ks.find(x=>STYLES[x].nav===s.nav)||ks[0]);
     return `<button class="t9s${on?" on":""}" data-style="${k}" title="${esc(v.n)}" aria-label="${esc(v.n)}"><div class="t9k" style="background-image:url('${IMG}${k}-thumb.png')"></div></button>`;
   }).join("")}</div>`;
-  else if(tab3==="col")b=`<div class="t9pal">${Object.keys(PAL).map(k=>{
+  else if(tab3==="col")b=`<div class="t9pal">${Object.keys(PAL).slice(0,28).map(k=>{
     const p=PRESETS[k],on=s.colors.bg===p.bg&&s.colors.ac===p.ac&&s.colors.ac2===p.ac2;
     return `<button data-preset="${k}" title="${k}" aria-label="${k}" class="${on?"on":""}" style="--b:${p.bg};--t:${p.tx};--a:${p.ac};--a2:${p.ac2}"><i>Aa</i><span></span><span></span></button>`;
-  }).join("")}</div>`;
+  }).join("")}</div><div class="t9card"><div class="t9col" style="grid-template-columns:repeat(3,1fr)">${F("Principal","colors.ac",s.colors.ac,"color")}${F("Fondo","colors.bg",s.colors.bg,"color")}${F("Secundario","colors.ac2",s.colors.ac2,"color")}</div></div>`;
   else{
     const ks=Object.keys(STYLES).filter(k=>STYLES[k].layout===s.layout&&STYLES[k].skin===s.skin),key=ks.find(k=>STYLES[k].nav===s.nav)||ks[0];
-    b=`<div class="t9card"><div class="t9col" style="grid-template-columns:repeat(3,1fr)">${F("Principal","colors.ac",s.colors.ac,"color")}${F("Fondo","colors.bg",s.colors.bg,"color")}${F("Secundario","colors.ac2",s.colors.ac2,"color")}</div>`
+    b=`<div class="t9card">`
     +`<div class="t9ag">${SEL("Fuente","font",s.font,FN)}${sg("Bordes","radius",s.radius,{recto:"Rect.",suave:"Suave",redondo:"Redond."})}${sg("Tarjetas","cardStyle",s.cardStyle,{border:"Borde",flat:"Plano",shadow:"Sombra"})}${sg("Botones","btnStyle",s.btnStyle,{solid:"Sólido",outline:"Contorno"})}</div>`
     +`<div class="t9tg3">${TOG("Mayúsculas","upper",!!s.upper)}</div>`
     +(key?`<button class="b" data-style="${key}">↺ Restablecer estilo</button>`:"")+`</div>`;
@@ -1834,35 +1804,24 @@ document.addEventListener("click",ev=>{
   tab3=b.dataset.stab;renderPanel();
 });
 
-/* estira la grilla hasta casi el borde inferior, sin scroll */
+/* grilla cuadrada que entra entera en el panel, sin scroll */
 function fitGrid(){
   const g=document.querySelector("#panel .t9g,#panel .t9pal"),p=$("panel");
   if(!g||!p)return;
-  if(g.classList.contains("t9pal")){fitPal(g,p);return;}
-  const gt=g.getBoundingClientRect().top;
-  let bottom=Math.min(p.getBoundingClientRect().bottom,innerHeight);
-  const tb=$("tabs");
-  if(tb){const t=tb.getBoundingClientRect().top;if(t>gt)bottom=Math.min(bottom,t);}
-  g.style.flex="none";
-  g.style.height=Math.max(240,Math.floor(bottom-gt-20))+"px";
-}
-function fitPal(g,p){
   const set=(k,v)=>g.style.setProperty(k,v,"important");
-  let bottom=Math.min(p.getBoundingClientRect().bottom,innerHeight);
-  const tb=$("tabs"),top=g.getBoundingClientRect().top;
+  p.scrollTop=0;
+  const cols=g.classList.contains("t9pal")?7:4,gap=8,rows=Math.ceil(g.children.length/cols);
+  const top=g.getBoundingClientRect().top,tb=$("tabs");
+  let bottom=Math.min(p.getBoundingClientRect().bottom,innerHeight),after=0;
   if(tb){const t=tb.getBoundingClientRect().top;if(t>top)bottom=Math.min(bottom,t);}
-  const n=g.children.length,gap=8,W=g.clientWidth-6,H=Math.floor(bottom-top-22);
-  let cols=7,size=0;
-  for(let c=5;c<=10;c++){
-    const r=Math.ceil(n/c),s=Math.floor(Math.min((W-gap*(c-1))/c,(H-gap*(r-1))/r));
-    if(s>size){size=s;cols=c;}
-  }
-  if(size<44){cols=W<420?5:7;size=Math.floor((W-gap*(cols-1))/cols);}
+  for(let e=g.nextElementSibling;e;e=e.nextElementSibling)after+=e.offsetHeight+14;
+  const W=g.clientWidth-6,H=bottom-top-after-22;
+  const size=Math.max(28,Math.floor(Math.min((W-gap*(cols-1))/cols,(H-gap*(rows-1))/rows)));
+  set("flex","none");set("height","auto");set("gap",gap+"px");
   set("grid-template-columns","repeat("+cols+","+size+"px)");
   set("grid-auto-rows",size+"px");
-  set("justify-content","space-between");
-  set("align-content","space-between");
-  set("height",Math.max(H,Math.ceil(n/cols)*(size+gap)-gap+6)+"px");
+  set("justify-content","center");
+  set("align-content","start");
 }
 const _rpFit=renderPanel;
 renderPanel=function(){
