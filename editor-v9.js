@@ -1673,27 +1673,60 @@ const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>(v/=255)<=.03928?v/12.92:Math
 const cr=(a,b)=>{a=hx(a);b=hx(b);if(!a||!b)return 21;const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
 const ink=c=>cr(c,"#111111")>cr(c,"#ffffff")?"#111111":"#ffffff";
 
-/* las primeras 28 se muestran (7x4); las otras las usan los estilos */
+/* las primeras 42 se muestran; las otras las usan los estilos */
 const PAL={
- grafito:["#111317","#f2f3f5","#8ab4ff","#c7d2e0","#1b1e24"], tinta:["#0c1220","#eef2f8","#7aa2f7","#f2c28b","#151d2e"],
- pizarra:["#172026","#edf3f5","#7fd1c7","#f0b48a","#212c33"], humo:["#1c1b1f","#f4f1f6","#c3b1e1","#a8d5ba","#27252b"],
- espresso:["#1b1410","#f6ede3","#d9a679","#a8b89a","#271d17"], negrooro:["#0e0d0b","#f5f0e4","#cfae62","#e9dcb8","#191713"],
- carbonrosa:["#161214","#f8eef1","#e8a0ae","#d9c2a3","#211b1e"], oceano:["#0a2533","#eaf6f8","#5cc8d7","#f2cc8f","#123443"],
- pino:["#11261f","#eef5ee","#9ccfa0","#e9c48a","#1a352c"], ciruelam:["#261627","#f7edf5","#e3a1c8","#a9b8f0","#342035"],
- borgona:["#2a1015","#fbeeee","#e8958f","#e6c58c","#3a181e"], indigo:["#171a3a","#eef0ff","#a5b4fc","#f9a8d4","#22264d"],
- petroleom:["#082a2c","#e8f6f4","#4fd1b5","#ffb38a","#10393b"], oliva:["#222515","#f4f3e4","#c5cf7a","#e3a86b","#2e321e"],
- marfil:["#faf7f0","#2b2620","#8a6a45","#7d8f69","#ffffff"], niebla:["#f3f5f8","#1d2633","#3b5b92","#c0785a","#ffffff"],
- salviam:["#f1f4ee","#223026","#4f7359","#b9785c","#ffffff"], rubor:["#fbf1f0","#3a2226","#a8505f","#8a7ab5","#ffffff"],
- lino2:["#f4eee6","#33271d","#9a5b3c","#56766f","#fffaf4"], brisa:["#eef6f7","#12303a","#1f7a8c","#d9795d","#ffffff"],
- lila2:["#f5f2fb","#2a2140","#6b54a8","#b8628a","#ffffff"], terracota:["#a4472f","#fff6ee","#ffe0bd","#2f4b45","#b55439"],
- azulmar:["#1f4e79","#f4f8fc","#ffd9a0","#9fd8df","#2a5d8c"], esmeralda2:["#14594a","#f1faf5","#f4d58d","#a8e6cf","#1d6b5a"],
- mostaza:["#e3b23c","#221a06","#3d2c12","#8c3b2a","#eec25c"], durazno2:["#f6c7a8","#3b1f14","#8f3d27","#2f5d62","#fad6bf"],
- lavanda2:["#cbbfe6","#221a3b","#4a3585","#8f3f6b","#d9d0ee"], celeste2:["#b9dcea","#0f2a38","#15597a","#9a4a32","#cbe7f1"],
- asfaltox:["#101010","#fafaf5","#ff5400","#ffd000","#1c1c1c"], estudio:["#0b0a1f","#f2f0ff","#a78bfa","#22d3ee","#15132e"],
- sol:["#ffd60a","#161200","#161200","#2563eb","#fff1a8"], coral:["#ff5a4f","#1c0503","#fff1d6","#2e7d32","#ff776e"],
- menta:["#eefaf4","#0c2b20","#047857","#065f46","#ffffff"], cielo:["#eef6ff","#0b2545","#0369a1","#38bdf8","#ffffff"],
- rosa:["#fff1f4","#3b1020","#d6246e","#f472b6","#ffffff"], bosque:["#0e2a20","#f1f7ee","#c6f432","#38bdf8","#163b2d"],
- vinotinto:["#2a0a18","#ffeef2","#ff6b8b","#ffc15e","#3b1224"], oro:["#0f0e0c","#f6f1e4","#d4af37","#f5d67b","#1b1914"]
+ blanco_azul:["#ffffff","#0d1117","#1f4fff","#ff3b30","#f1f4fa"],
+ noche_lima:["#0c0d10","#f4f6f0","#c8ff2e","#7a5cff","#181a20"],
+ rojo_full:["#d7263d","#ffffff","#ffe8a3","#14213d","#e23d52"],
+ crema_verde:["#f7f0df","#1f2a1c","#1f6f43","#e4572e","#fffaf0"],
+ azul_electrico:["#1b36d8","#ffffff","#ffd60a","#ff7ab6","#2a46e6"],
+ rosa_chicle:["#ffc2d9","#3a0620","#c2005a","#4b2cc4","#ffd9e8"],
+ negro_naranja:["#111111","#fafafa","#ff6a00","#00c2ff","#1e1e1e"],
+ amarillo:["#ffd23f","#1a1400","#1a1400","#d7263d","#ffdf73"],
+ violeta:["#3d1a78","#f7f2ff","#ff9de2","#5ef2c8","#4d278f"],
+ menta_coral:["#d8f5e6","#07301f","#d9442f","#126b56","#ecfbf4"],
+ marino_oro:["#0b1a33","#f3f5fa","#e8b84a","#6fa8ff","#142746"],
+ naranja_full:["#ff6b35","#1c0b00","#1c0b00","#fff1d0","#ff8559"],
+ gris_rojo:["#ececec","#141414","#d00000","#141414","#ffffff"],
+ bosque_ambar:["#12372a","#f2f7ee","#ffb000","#9be564","#1b4a39"],
+ celeste:["#bfe6ff","#06263d","#005bbb","#e8590c","#d9f0ff"],
+ vino_rosa:["#4a0e2b","#fff0f5","#ff85a1","#ffd166","#5e1839"],
+ negro_fucsia:["#0b0710","#fbf5ff","#ff2e93","#25e6e6","#18101f"],
+ arena:["#ead7b7","#2e1f0f","#8c3b12","#1f5f66","#f4e6cc"],
+ turquesa:["#00a6a6","#021d1d","#021d1d","#fff3c4","#1fbaba"],
+ lima_full:["#b8f200","#121a00","#121a00","#5b21b6","#c9f73d"],
+ chocolate_menta:["#2b1a12","#fbf0e4","#7be0b0","#ff9f68","#3b261b"],
+ lavanda:["#e4dcff","#1e1145","#5a32d6","#d6336c","#f1ecff"],
+ verde_neon:["#04110a","#eafff1","#22ff88","#ffe14d","#0b2214"],
+ terracota:["#b5502f","#fff7ef","#ffe1a8","#123c3a","#c2603f"],
+ azul_hielo:["#f0f7ff","#0a1f44","#0a66ff","#00b894","#ffffff"],
+ ciruela_sol:["#2e0f3a","#fceeff","#ffcf33","#ff5d8f","#40184f"],
+ coral_full:["#ff7f6e","#2a0600","#2a0600","#fff0e6","#ff978a"],
+ grafito_cian:["#1f252d","#f0f4f8","#22d3ee","#f472b6","#2b333d"],
+ papel_negro:["#fbfaf7","#0a0a0a","#0a0a0a","#b08d57","#ffffff"],
+ petroleo_coral:["#053b45","#eaffff","#ff7a66","#7ee8d0","#0b4e5a"],
+ purpura_neon:["#14002b","#f6eaff","#b517ff","#39ffcf","#22083f"],
+ mostaza_azul:["#e9a800","#171000","#0f2a6b","#fff4d1","#f0ba2e"],
+ verde_oliva:["#5a6420","#fbfbea","#f6d365","#ffffff","#69752a"],
+ rojo_noche:["#17070a","#fff1f1","#ff3b4e","#ffb84d","#260d12"],
+ durazno:["#ffd8be","#3d1808","#b23a0e","#2b5f75","#ffe7d6"],
+ magenta_full:["#c4127d","#ffffff","#ffe45e","#29085c","#d42a8c"],
+ negro_rojo:["#050505","#ffffff","#ff1f3d","#f5c400","#151515"],
+ cielo_naranja:["#8fd3ff","#05233b","#d9480f","#3a1fa8","#b5e3ff"],
+ tinta_menta:["#111a33","#effcf6","#5dffb0","#ff7ad9","#1b2747"],
+ blanco_morado:["#fbf9ff","#160a2e","#6d28d9","#f59e0b","#ffffff"],
+ cafe_rosa:["#3b2a2a","#fff3ee","#ffa5b0","#9fe0c9","#4c3838"],
+ oliva_crema:["#ecefd5","#222807","#556b12","#b5387a","#f7f9e6"],
+ asfaltox:["#101010","#fafaf5","#ff5400","#ffd000","#1c1c1c"],
+ estudio:["#0b0a1f","#f2f0ff","#a78bfa","#22d3ee","#15132e"],
+ sol:["#ffd60a","#161200","#161200","#2563eb","#fff1a8"],
+ coral:["#ff5a4f","#1c0503","#fff1d6","#2e7d32","#ff776e"],
+ menta:["#eefaf4","#0c2b20","#047857","#065f46","#ffffff"],
+ cielo:["#eef6ff","#0b2545","#0369a1","#38bdf8","#ffffff"],
+ rosa:["#fff1f4","#3b1020","#d6246e","#f472b6","#ffffff"],
+ bosque:["#0e2a20","#f1f7ee","#c6f432","#38bdf8","#163b2d"],
+ vinotinto:["#2a0a18","#ffeef2","#ff6b8b","#ffc15e","#3b1224"],
+ oro:["#0f0e0c","#f6f1e4","#d4af37","#f5d67b","#1b1914"]
 };
 Object.entries(PAL).forEach(([k,c])=>PRESETS[k]={cat:"Combos",bg:c[0],tx:c[1],ac:c[2],ac2:c[3],card:c[4]});
 
@@ -1786,7 +1819,7 @@ pStyle=function(s){
     const ks=Object.keys(STYLES).filter(x=>STYLES[x].layout===s.layout&&STYLES[x].skin===s.skin),on=k===(ks.find(x=>STYLES[x].nav===s.nav)||ks[0]);
     return `<button class="t9s${on?" on":""}" data-style="${k}" title="${esc(v.n)}" aria-label="${esc(v.n)}"><div class="t9k" style="background-image:url('${IMG}${k}-thumb.png')"></div></button>`;
   }).join("")}</div>`;
-  else if(tab3==="col")b=`<div class="t9pal">${Object.keys(PAL).slice(0,28).map(k=>{
+  else if(tab3==="col")b=`<div class="t9pal">${Object.keys(PAL).slice(0,42).map(k=>{
     const p=PRESETS[k],on=s.colors.bg===p.bg&&s.colors.ac===p.ac&&s.colors.ac2===p.ac2;
     return `<button data-preset="${k}" title="${k}" aria-label="${k}" class="${on?"on":""}" style="--b:${p.bg};--t:${p.tx};--a:${p.ac};--a2:${p.ac2}"><i>Aa</i><span></span><span></span></button>`;
   }).join("")}</div><div class="t9card"><div class="t9col" style="grid-template-columns:repeat(3,1fr)">${F("Principal","colors.ac",s.colors.ac,"color")}${F("Fondo","colors.bg",s.colors.bg,"color")}${F("Secundario","colors.ac2",s.colors.ac2,"color")}</div></div>`;
@@ -1797,31 +1830,36 @@ pStyle=function(s){
     +`<div class="t9tg3">${TOG("Mayúsculas","upper",!!s.upper)}</div>`
     +(key?`<button class="b" data-style="${key}">↺ Restablecer estilo</button>`:"")+`</div>`;
   }
-  return head("Estilo","")+tabs+b;
+  return (tab3==="aj"?head("Estilo",""):"")+tabs+b;
 };
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-stab]");if(!b)return;
   tab3=b.dataset.stab;renderPanel();
 });
 
-/* grilla cuadrada que entra entera en el panel, sin scroll */
+/* cuadrados 1:1 que llenan el panel, sin scroll */
 function fitGrid(){
   const g=document.querySelector("#panel .t9g,#panel .t9pal"),p=$("panel");
   if(!g||!p)return;
   const set=(k,v)=>g.style.setProperty(k,v,"important");
   p.scrollTop=0;
-  const cols=g.classList.contains("t9pal")?7:4,gap=8,rows=Math.ceil(g.children.length/cols);
+  const pal=g.classList.contains("t9pal"),n=g.children.length,gap=pal?8:10;
   const top=g.getBoundingClientRect().top,tb=$("tabs");
   let bottom=Math.min(p.getBoundingClientRect().bottom,innerHeight),after=0;
   if(tb){const t=tb.getBoundingClientRect().top;if(t>top)bottom=Math.min(bottom,t);}
-  for(let e=g.nextElementSibling;e;e=e.nextElementSibling)after+=e.offsetHeight+14;
-  const W=g.clientWidth-6,H=bottom-top-after-22;
-  const size=Math.max(28,Math.floor(Math.min((W-gap*(cols-1))/cols,(H-gap*(rows-1))/rows)));
-  set("flex","none");set("height","auto");set("gap",gap+"px");
+  for(let e=g.nextElementSibling;e;e=e.nextElementSibling)after+=e.offsetHeight+(parseFloat(getComputedStyle(p).rowGap)||0);
+  const W=g.clientWidth-6,H=Math.floor(bottom-top-after-(parseFloat(getComputedStyle(p).paddingBottom)||0)-2);
+  let cols=4,size=0;
+  (pal?[6,7,14]:[4]).forEach(c=>{
+    const r=Math.ceil(n/c),s=Math.floor(Math.min((W-gap*(c-1))/c,(H-6-gap*(r-1))/r));
+    if(s>size){size=s;cols=c;}
+  });
+  size=Math.max(24,size);
+  set("flex","none");set("height",H+"px");set("gap",gap+"px");
   set("grid-template-columns","repeat("+cols+","+size+"px)");
   set("grid-auto-rows",size+"px");
-  set("justify-content","center");
-  set("align-content","start");
+  set("justify-content","space-evenly");
+  set("align-content","space-evenly");
 }
 const _rpFit=renderPanel;
 renderPanel=function(){
@@ -1910,8 +1948,11 @@ x.textContent=`
 #panel .t9g,#panel .t9pal{flex:1 0 auto!important}
 #panel .t9g{align-content:space-evenly;gap:12px 10px}
 #panel .t9g>.t9s{aspect-ratio:1/1}
-#panel .t9g .t9s .t9k{background-size:100% 100%!important}
 #panel .t9pal{grid-auto-rows:minmax(56px,1fr);align-content:stretch}
+#panel:has(.t9g),#panel:has(.t9pal){overflow:hidden!important;padding-bottom:10px!important;gap:10px!important}
+#panel:has(.t9g)::after,#panel:has(.t9pal)::after{display:none!important}
+#panel .t9g .t9s .t9k{background-size:cover!important}
+#panel .t9pal+.t9card{padding:10px 14px}
 #panel .t9pal>button{aspect-ratio:auto}
 `;
 document.head.appendChild(x);
