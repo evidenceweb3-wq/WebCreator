@@ -1951,7 +1951,7 @@ x.textContent=`
 #panel .t9pal{grid-auto-rows:minmax(56px,1fr);align-content:stretch}
 #panel:has(.t9g),#panel:has(.t9pal){overflow:hidden!important;padding-bottom:10px!important;gap:10px!important}
 #panel:has(.t9g)::after,#panel:has(.t9pal)::after{display:none!important}
-#panel .t9g .t9s .t9k{background-size:cover!important}
+#panel .t9g .t9s .t9k{background-size:100% 100%!important}
 #panel .t9pal+.t9card{padding:10px 14px}
 #panel .t9pal>button{aspect-ratio:auto}
 `;
