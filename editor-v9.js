@@ -1778,7 +1778,7 @@ pStyle=function(s){
   const tabs=`<div class="t9seg">${[["dis","Diseño"],["col","Colores"],["aj","Ajustes"]].map(([k,l])=>`<button data-stab="${k}" class="${k===tab3?"on":""}">${l}</button>`).join("")}</div>`;
   let b="";
   if(tab3==="dis")b=`<div class="t9g">${Object.entries(STYLES).map(([k,v])=>{
-    const p=PRESETS[v.colors]||PRESETS.blanco,on=s.layout===v.layout&&s.skin===v.skin;
+    const ks=Object.keys(STYLES).filter(x=>STYLES[x].layout===s.layout&&STYLES[x].skin===s.skin),on=k===(ks.find(x=>STYLES[x].nav===s.nav)||ks[0]);
     return `<button class="t9s${on?" on":""}" data-style="${k}" title="${esc(v.n)}" aria-label="${esc(v.n)}"><div class="t9k" style="background-image:url('${IMG}${k}-thumb.png')"></div></button>`;
   }).join("")}</div>`;
   else if(tab3==="col")b=`<div class="t9pal">${Object.keys(PAL).map(k=>{
@@ -1786,7 +1786,7 @@ pStyle=function(s){
     return `<button data-preset="${k}" title="${k}" aria-label="${k}" class="${on?"on":""}" style="--b:${p.bg};--t:${p.tx};--a:${p.ac};--a2:${p.ac2}"><i>Aa</i><span></span><span></span></button>`;
   }).join("")}</div>`;
   else{
-    const key=Object.keys(STYLES).find(k=>STYLES[k].layout===s.layout&&STYLES[k].skin===s.skin);
+    const ks=Object.keys(STYLES).filter(k=>STYLES[k].layout===s.layout&&STYLES[k].skin===s.skin),key=ks.find(k=>STYLES[k].nav===s.nav)||ks[0];
     b=`<div class="t9card"><div class="t9col" style="grid-template-columns:repeat(3,1fr)">${F("Principal","colors.ac",s.colors.ac,"color")}${F("Fondo","colors.bg",s.colors.bg,"color")}${F("Secundario","colors.ac2",s.colors.ac2,"color")}</div>`
     +`<div class="t9ag">${SEL("Fuente","font",s.font,FN)}${sg("Bordes","radius",s.radius,{recto:"Rect.",suave:"Suave",redondo:"Redond."})}${sg("Tarjetas","cardStyle",s.cardStyle,{border:"Borde",flat:"Plano",shadow:"Sombra"})}${sg("Botones","btnStyle",s.btnStyle,{solid:"Sólido",outline:"Contorno"})}</div>`
     +`<div class="t9tg3">${TOG("Mayúsculas","upper",!!s.upper)}</div>`
@@ -1928,6 +1928,18 @@ body #tabs .rb i{font-size:22px}
 .t9card.pub .t9act{grid-template-columns:1fr!important}
 #authGate{padding:12px!important}
 .authCard{padding:22px 16px!important}
+.top{align-items:center!important}
+.top .logo{margin-right:auto!important;flex:none}
+#bSignOut,#bView,#bPlans,#bPub{box-sizing:border-box;height:42px!important;flex:none;margin:0!important;border-radius:12px!important;white-space:nowrap}
+#bView,#bPlans{width:42px!important;min-width:42px;padding:0!important;font-size:0!important;text-align:center}
+#bPlans *{display:none!important}
+#bView::before{content:"👁";font-size:19px}
+body.show-prev #bView::before{content:"✏️"}
+#bPlans::before{content:"⭐";font-size:19px}
+#bPub{position:relative;padding:0 14px!important;font-size:14px!important}
+#bPub.t9dirty::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ffb020;border:2px solid #05070d}
+#t9-tg{display:none!important}
+body .pane-edit::after{display:none!important}
 }`;
 document.head.appendChild(mq);
 
@@ -2114,7 +2126,7 @@ setInterval(() => {
         const dirty = t9Dirty();
         window.__t9dirty = dirty;
         bPub.classList.toggle('t9dirty', dirty);
-        const targetText = dirty ? 'Actualizar cambios' : (isPublished ? 'Actualizar' : 'Publicar');
+        const targetText = dirty && innerWidth > 900 ? 'Actualizar cambios' : (isPublished ? 'Actualizar' : 'Publicar');
         if (!bPub.disabled && /Publicar|Actualizar/.test(bPub.textContent) && bPub.textContent.replace(/^\W+/, '').trim() !== targetText) {
             bPub.innerHTML = '🚀 ' + targetText;
         }
