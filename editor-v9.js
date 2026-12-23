@@ -704,7 +704,7 @@ function __th(cfg){
     if(hbHost){
       if(getComputedStyle(hbHost).position==="static")hbHost.style.position="relative";
       var hb=d.createElement("div");hb.className="t9hb";
-      hb.innerHTML=(tg?'<span>↕ Arrastrá la imagen</span>':'')+'<button data-o="edit">✎ Editar</button>';
+      hb.innerHTML=(tg?'<span>↕ Arrastrá la imagen</span><button data-o="full">'+(cfg.f?"◧ Foto al lado":"⛶ Ancho completo")+'</button>':'')+'<button data-o="edit">✎ Editar</button>';
       hbHost.appendChild(hb);
     }
     if(tg){
@@ -736,7 +736,7 @@ function __th(cfg){
     d.addEventListener("click",function(e){
       var eb=e.target.closest(".t9eb"),hbtn=e.target.closest(".t9hb button"),ad=e.target.closest(".t9add");
       if(eb){e.preventDefault();e.stopPropagation();var c=eb.closest("[data-t9p]");send({a:"prod",i:+c.getAttribute("data-t9p"),op:"edit"});return;}
-      if(hbtn){e.preventDefault();e.stopPropagation();send({a:"sec",k:"brand",op:"edit"});return;}
+      if(hbtn){e.preventDefault();e.stopPropagation();send(hbtn.getAttribute("data-o")==="full"?{a:"heroFull"}:{a:"sec",k:"brand",op:"edit"});return;}
       if(ad){e.preventDefault();e.stopPropagation();send({a:"padd",i:+ad.getAttribute("data-sp")});return;}
       var a=e.target.closest("a[href]");
       if((a&&a.getAttribute("href").charAt(0)!=="#")||e.target.closest("button.btn:not([data-cart])")){e.preventDefault();e.stopPropagation();}
@@ -1071,7 +1071,7 @@ const mi=h.indexOf("animation:mq 32s linear infinite");
   }catch(e){console.error("about logo:",e);}
   try{
     if(s===S()){
-      const sc="<script>("+__th.toString()+")("+JSON.stringify({p:(s.heroPos==null?50:s.heroPos),h:!!s.hero,hu:s.hero||"",o:ord9})+")<\/script>",i=h.lastIndexOf("</body>");
+      const sc="<script>("+__th.toString()+")("+JSON.stringify({p:(s.heroPos==null?50:s.heroPos),h:!!s.hero,f:s.heroFull!==false,hu:s.hero||"",o:ord9})+")<\/script>",i=h.lastIndexOf("</body>");
       h=i>-1?h.slice(0,i)+sc+h.slice(i):h+sc;
     }
   }catch(e){console.error("editor-v9 preview:",e);}
@@ -1337,6 +1337,7 @@ addEventListener("message",ev=>{
   else if(d.a==="prod")prodAct(s,+d.i,d.op);
   else if(d.a==="padd"){const bp=s.productos[d.i];s.sections.prod=true;s.productos.push(nuevoProd(bp&&bp.cat));commit(true);open9("prod",s.productos.length-1);}
   else if(d.a==="addsec")pickSec(s);
+  else if(d.a==="heroFull"){s.heroFull=s.heroFull===false;commit(true);}
   else if(d.a==="heroPos"){
     s.heroPos=Math.max(0,Math.min(100,+d.v||0));
     commit(false);
@@ -2071,7 +2072,7 @@ function __hero(c){
   while(t.parentElement&&t.parentElement!==d.body&&!t.parentElement.querySelector("h2,.card,[data-cart],nav,.wc-hb"))t=t.parentElement;
   var f=getComputedStyle(h1),font={fontFamily:f.fontFamily,fontWeight:f.fontWeight,fontStyle:f.fontStyle,textTransform:f.textTransform};
   var keep=[].slice.call(t.querySelectorAll("nav,.wc-hb"));
-  var box=el("div","t9hx"+(c.hero?" foto":"")),tx=el("div","t9hx-t"),h=el("h1");
+  var box=el("div","t9hx"+(c.hero?(c.full?" full":" foto"):"")),tx=el("div","t9hx-t"),h=el("h1");
   if(c.kicker)tx.appendChild(el("small","",c.kicker));
   for(var k in font)h.style[k]=font[k];
   tx.appendChild(h);
@@ -2113,20 +2114,28 @@ function __hero(c){
     +".t9hx h1{margin:0!important;padding:0!important;line-height:1.02!important;letter-spacing:-.01em!important;color:var(--tx)!important;-webkit-text-stroke:0!important;text-shadow:none!important}"
     +".t9hx p{margin:18px 0 0!important;font-size:18px;line-height:1.5;opacity:.8}"
     +".t9hx-f{position:relative;min-width:0}.t9hx-f>img{display:block;width:100%;aspect-ratio:4/3;max-height:440px;object-fit:cover;border-radius:var(--r,16px)}"
-    +"@media(max-width:700px){.t9hx{padding:28px 16px;gap:22px}.t9hx.foto{grid-template-columns:minmax(0,1fr);text-align:center}.t9hx p{font-size:16px}}";
-  d.head.appendChild(st);
+    +".t9hx.full{position:relative;max-width:none;padding:0;gap:0;min-height:clamp(420px,72vh,640px);align-content:center;justify-items:center;overflow:hidden}"
+    +".t9hx.full .t9hx-f{position:absolute;inset:0}"
+    +".t9hx.full .t9hx-f>img{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}"
+    +".t9hx.full .t9hx-f::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.42);pointer-events:none}"
+    +".t9hx.full .t9hx-t{position:relative;z-index:2;box-sizing:border-box;width:100%;max-width:960px;padding:48px 24px;color:#fff;pointer-events:none;text-shadow:0 2px 16px rgba(0,0,0,.55)}"
+    +".t9hx.full h1{color:#fff!important;text-shadow:0 2px 24px rgba(0,0,0,.45)!important}"
+    +".t9hx.full small{color:#fff}.t9hx.full p{opacity:.95}"
+    +"@media(max-width:700px){.t9hx.full{min-height:360px}.t9hx.full .t9hx-t{padding:32px 16px}}"
+    +"@media(max-width:700px){.t9hx:not(.full){padding:28px 16px;gap:22px}.t9hx.foto{grid-template-columns:minmax(0,1fr);text-align:center}.t9hx p{font-size:16px}}";
+     d.head.appendChild(st);
 
   /* título: nunca se sale de su columna */
   var words=c.name.trim().split(/\s+/);
   function fit(){
     var w=tx.clientWidth;if(!w)return;
-    var pc=window.innerWidth>700,max=pc?84:48,min=pc?56:36;
+    var pc=window.innerWidth>700,max=pc?(c.full&&c.hero?104:84):48,min=pc?56:36;
     function medir(lines){
       h.textContent="";
       var ss=lines.map(function(l){
         var s=el("span","",l);
         s.style.cssText="display:block;width:max-content;white-space:nowrap;padding-right:.1em";
-        if(!c.hero||!pc)s.style.margin="0 auto";
+        if(!c.hero||c.full||!pc)s.style.margin="0 auto";
         h.appendChild(s);return s;
       });
       h.style.setProperty("font-size",max+"px","important");
@@ -2150,7 +2159,7 @@ function __hero(c){
 const _bHero=buildSite;
 buildSite=function(s){
   const h=_bHero(s);
-  const cfg={name:s.name||"",kicker:s.kicker||"",tagline:s.tagline||"",hero:s.hero||"",logo:s.logo||"",pos:s.heroPos==null?50:+s.heroPos};
+  const cfg={name:s.name||"",kicker:s.kicker||"",tagline:s.tagline||"",hero:s.hero||"",logo:s.logo||"",pos:s.heroPos==null?50:+s.heroPos,full:s.heroFull!==false};
   const sc="<script>("+__hero.toString()+")("+JSON.stringify(cfg).replace(/</g,"\\u003c")+")<\/script>",i=h.lastIndexOf("</body>");
   return i>-1?h.slice(0,i)+sc+h.slice(i):h+sc;
 };
